@@ -341,38 +341,76 @@
     return Object.assign(base, { text: "All set! Tend beds, forage, or serve Wet Food to end the day.", targetTab: "", targetAction: "" });
   }
 
-  // BUG-18: DOM-free major-actions check before sleeping (Wet Food confirmation prompt)
+  // US-4.29 readiness: always read cat display name from SQLite cats table
+  function getCatName(catId) {
+    if (!catId) return "";
+    const row = ctx.qOne("SELECT name FROM cats WHERE cat_id = ?", [catId]);
+    return row && row.name ? row.name : "";
+  }
+
+  // US-4.47: Priority auto-snap helper: Soil Test -> Weed & Sort -> Ready to Harvest -> open plantable slots (skipping finished/Soil Prep beds)
+  function getFirstAttentionPlotId() {
+    const plots = ctx.qAll("SELECT * FROM plots WHERE unlocked = 1 ORDER BY bed_number ASC, unlock_day ASC");
+    if (!plots.length) return null;
+    for (const p of plots) {
+      if (p.tested_today === 0) return p.plot_id;
+    }
+    for (const p of plots) {
+      const rem = ctx.qOne("SELECT slot_id FROM plot_plants WHERE plot_id = ? AND remnant_id != '' LIMIT 1", [p.plot_id]);
+      if (rem) return p.plot_id;
+    }
+    for (const p of plots) {
+      const slots = ctx.qAll("SELECT * FROM plot_plants WHERE plot_id = ?", [p.plot_id]);
+      const hasReady = slots.some((s) => {
+        if (s.remnant_id || s.crop_id === "CROP_EMPTY" || s.crop_id === "CROP_WEEDY") return false;
+        const c = ctx.H.getPlantById(s.crop_id);
+        return c && !ctx.H.isSlotExhausted(c, s) && ctx.H.getHarvestPreview(c, s, getEffectiveSpotSoil(p, s)).canHarvest;
+      });
+      if (hasReady) return p.plot_id;
+    }
+    for (const p of plots) {
+      if (isBedPrepBlocked(p)) continue;
+      const open = ctx.qOne("SELECT slot_id FROM plot_plants WHERE plot_id = ? AND remnant_id = '' AND crop_id = 'CROP_EMPTY' LIMIT 1", [p.plot_id]);
+      if (open) return p.plot_id;
+    }
+    return null;
+  }
+
+  // BUG-18 + US-4.51: DOM-free major-actions check with actionable jump targets
   function getRemainingMajorActions() {
     const items = [];
-    if (ctx.getFlag("pending_gate_id", "")) items.push("Open pending Crew Story Decision (Yard)");
-    if (ctx.getFlag("feeder_checked_today", "0") !== "1") items.push("Check the East Porch Bird Feeder (Yard)");
-    if (ctx.getFlag("compost_ready", "0") === "1") items.push("Gather cured Rich Compost (Yard)");
+    const add = (label, targetType, targetId, cta = "Go") => {
+      items.push({ label, targetType, targetId, cta });
+    };
+    if (ctx.getFlag("pending_gate_id", "")) add("Open pending Crew Story Decision", "yard", "decision", "Go");
+    if (ctx.getFlag("feeder_checked_today", "0") !== "1") add("Check the East Porch Bird Feeder", "yard", "feeder", "Go");
+    if (ctx.getFlag("compost_ready", "0") === "1") add("Gather cured Rich Compost", "yard", "compost", "Go");
     const bioStage = ctx.getIntFlag("biochar_stage", 0);
-    if (bioStage === 1 || bioStage === 2) items.push(`Finish mid-burn Fire Pit Biochar (Step ${bioStage}/3)`);
-    if (ctx.getFlag("GARDEN_CLEARED", "0") !== "1") items.push("Clear the Overgrown Yard Edge (Day 1 setup)");
+    if (bioStage === 1 || bioStage === 2) add(`Finish mid-burn Fire Pit Biochar (Step ${bioStage}/3)`, "yard", "fire_pit", "Go");
+    if (ctx.getFlag("GARDEN_CLEARED", "0") !== "1") add("Clear the Overgrown Yard Edge", "yard", "clear_fog", "Go");
     const tr = ctx.qOne("SELECT unlocked FROM cats WHERE cat_id = 'CAT_TREEGLE'");
-    if (!tr || tr.unlocked !== 1) items.push("Call Treegle Outside (Day 1 setup)");
-    if (ctx.getFlag("COMPOST_FIXED", "0") !== "1") items.push("Rebuild the Cedar Compost Bin (Day 1 setup)");
-    if (ctx.getFlag("COLD_FRAME_BUILT", "0") !== "1") items.push("Build the Mini Sun-Box Cold Frame (Day 1 setup)");
+    if (!tr || tr.unlocked !== 1) add(`Call ${getCatName("CAT_TREEGLE") || "Treegle"} Outside`, "yard", "call_treegle", "Go");
+    if (ctx.getFlag("COMPOST_FIXED", "0") !== "1") add("Rebuild the Cedar Compost Bin", "yard", "compost", "Go");
+    if (ctx.getFlag("COLD_FRAME_BUILT", "0") !== "1") add("Build the Mini Sun-Box Cold Frame", "yard", "cold_frame", "Go");
     const unlockedPlots = ctx.qAll("SELECT * FROM plots WHERE unlocked = 1 ORDER BY bed_number ASC, unlock_day ASC");
     for (const p of unlockedPlots) {
-      if (p.tested_today === 0) items.push(`Run Soil Test on ${p.name}`);
+      if (p.tested_today === 0) add(`${p.name} · Soil Test`, "plot", p.plot_id, "Go Test");
       const slots = ctx.qAll("SELECT * FROM plot_plants WHERE plot_id = ?", [p.plot_id]);
       const remCount = slots.filter((s) => !!s.remnant_id).length;
-      if (remCount > 0) items.push(`Weed & Sort ${remCount} leftover plant${remCount === 1 ? "" : "s"} in ${p.name}`);
+      if (remCount > 0) add(`${p.name} · ${remCount} to sort`, "plot", p.plot_id, "Go Sort");
       const readyHarvests = slots.filter((s) => {
         if (s.remnant_id || s.crop_id === "CROP_EMPTY" || s.crop_id === "CROP_WEEDY") return false;
         const c = ctx.H.getPlantById(s.crop_id);
         return c && !ctx.H.isSlotExhausted(c, s) && ctx.H.getHarvestPreview(c, s, getEffectiveSpotSoil(p, s)).canHarvest;
       }).length;
-      if (readyHarvests > 0) items.push(`Harvest ${readyHarvests} ready crop${readyHarvests === 1 ? "" : "s"} in ${p.name}`);
+      if (readyHarvests > 0) add(`${p.name} · ${readyHarvests} ready`, "plot", p.plot_id, "Go Harvest");
       if (!isBedPrepBlocked(p)) {
         const emptyPlantable = slots.filter((s) => !s.remnant_id && s.crop_id === "CROP_EMPTY").length;
-        if (emptyPlantable > 0) items.push(`Plant ${emptyPlantable} open spot${emptyPlantable === 1 ? "" : "s"} in ${p.name}`);
+        if (emptyPlantable > 0) add(`${p.name} · ${emptyPlantable} open`, "plot", p.plot_id, "Go Plant");
       }
     }
     if (ctx.qOne("SELECT skill_id FROM crew_skills WHERE status = 'READY_TO_UNLOCK' LIMIT 1")) {
-      items.push("Unlock a ready Cat Skill in Crew tab (+2 Max Energy)");
+      add("Unlock a ready Cat Skill (+2 Max Energy)", "crew", "skills", "Go Crew");
     }
     return items;
   }
@@ -400,6 +438,7 @@
     addItemQty,
     findAvailableGreen,
     getActiveCat,
+    getCatName,
     calcCostForCat,
     calcCost,
     getEffectiveSpotSoil,
@@ -412,6 +451,7 @@
     triggerDiscoveryRoll,
     isDayReadyForWetFood,
     getGuidanceState,
+    getFirstAttentionPlotId,
     getRemainingMajorActions,
     getWateringBaseCost,
     isPlantingIntroSeen,

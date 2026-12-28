@@ -11,11 +11,12 @@
     ctx.triggerHaptic(10);
     ctx.renderAll();
     if (!next) return;
+    if (ctx.getFlag("seen_overview_first_bed", "0") !== "1" && ctx.openOverviewModal) {
+      ctx.openOverviewModal("first_bed", true, false);
+      return;
+    }
     if (!ctx.isPlantingIntroSeen()) {
-      // BUG-12 + US-1.9 Part 2: show first_bed once, chaining planting_first_visit cleanly on close
-      if (ctx.getFlag("seen_overview_first_bed", "0") !== "1" && ctx.openOverviewModal) {
-        ctx.openOverviewModal("first_bed", true, false);
-      } else if (ctx.startSpotlightTour) {
+      if (ctx.startSpotlightTour) {
         ctx.startSpotlightTour("planting_first_visit", false);
       } else {
         ctx.setFlag("spotlight_seen_planting_first_visit", "1");
@@ -287,11 +288,12 @@
     ctx.renderAll();
     ctx.saveDb();
     if (earnedPt) ctx.maybeOpenUnlockModal("skill_points");
+    else if (ctx.maybeOpenSkillFork && ctx.maybeOpenSkillFork()) return true;
     else if (plot && plot.is_cold_frame && ctx.maybeOpenOverview) ctx.maybeOpenOverview("cold_frame_dora");
     return true;
   }
 
-  function harvestSlot(slotId) {
+  function harvestSlot(slotId, opts = {}) {
     const slot = ctx.qOne("SELECT * FROM plot_plants WHERE slot_id = ?", [slotId]);
     if (!slot) return false;
     const plant = ctx.H.getPlantById(slot.crop_id);
@@ -307,13 +309,14 @@
     const crowdPenalty = ctx.isPlotCrowded(allSlots) ? -1 : 0;
 
     const res = ctx.H.resolveHarvest(plant, slot, effSoil, guild.yieldBonus + crowdPenalty);
-    if (!res.ok) { ctx.showToast(res.preview.reason, "warn"); return false; }
-    if (!ctx.spendStamina(1, "scout", false, `Harvesting ${plant.label}`)) return false;
+    if (!res.ok) { if (!opts.skipFollowup) ctx.showToast(res.preview.reason, "warn"); return false; }
+    if (!opts.skipStamina && !ctx.spendStamina(1, "scout", false, `Harvesting ${plant.label}`)) return false;
 
     let earnedPt = null;
-    ctx.withTx(() => {
+    const runBody = () => {
       for (const it of res.items) ctx.addItemQty(it.item_id, it.qty);
       ctx.setFlag("total_harvests", ctx.getIntFlag("total_harvests", 0) + 1);
+      if (ctx.recordBedHarvest) ctx.recordBedHarvest(plot.plot_id);
       ctx.bumpDailyStat("harvested", 1);
       if (res.clearsSlot) {
         ctx.execSql("UPDATE plot_plants SET crop_id = 'CROP_EMPTY', days_grown = 0, growth_stage = 0, yield_bonus = 0, harvests_this_cycle = 0, harvest_cooldown_left = 0, last_plant_family = ? WHERE slot_id = ?",
@@ -330,22 +333,25 @@
       }
       const itemSummary = res.items.map((x) => `+${x.qty} ${x.item_id.replace("ITEM_", "").replace(/_/g, " ")}`).join(", ");
       ctx.addLog("Harvest", `${plant.label} (${res.grade})`, `${itemSummary}. ${res.exhausted ? "Cycle complete. Chop & Drop to feed soil!" : `Regrows in ${res.cooldownDays}d.`}`);
-      ctx.showToast(`Harvested ${plant.label}: ${itemSummary}`);
-    });
+      if (!opts.skipFollowup) ctx.showToast(`Harvested ${plant.label}: ${itemSummary}`);
+    };
+    if (opts.skipTx) runBody(); else ctx.withTx(runBody);
 
-    ctx.triggerHaptic([14, 24, 18]);
-    ctx.renderAll();
-    ctx.saveDb();
-    if (earnedPt) ctx.maybeOpenUnlockModal("skill_points");
-    else ctx.maybeOpenUnlockModal("harvest_chop_drop");
-    return true;
+    if (!opts.skipRender) { ctx.triggerHaptic([14, 24, 18]); ctx.renderAll(); }
+    if (!opts.skipSave) ctx.saveDb();
+    if (!opts.skipFollowup) {
+      if (earnedPt) ctx.maybeOpenUnlockModal("skill_points");
+      else if (ctx.maybeOpenSkillFork && ctx.maybeOpenSkillFork()) return true;
+      else ctx.maybeOpenUnlockModal("harvest_chop_drop");
+    }
+    return opts.skipFollowup ? { ok: true, earnedPt } : true;
   }
 
-  function chopDropSlot(slotId) {
+  function chopDropSlot(slotId, opts = {}) {
     const slot = ctx.qOne("SELECT * FROM plot_plants WHERE slot_id = ?", [slotId]);
     if (!slot || slot.crop_id === "CROP_EMPTY") return false;
     const plant = ctx.H.getPlantById(slot.crop_id);
-    if (!ctx.spendStamina(1, "heavy", false, "Chop & Drop")) return false;
+    if (!opts.skipStamina && !ctx.spendStamina(1, "heavy", false, "Chop & Drop")) return false;
 
     const stage = ctx.clamp(slot.growth_stage || 0, 0, 5);
     const m = ctx.PLANT_PACK.stageActionMultipliers.chop_drop[stage];
@@ -354,7 +360,7 @@
     const tapSkillBonus = (isTaproot && ctx.hasActiveSkill("SKILL_TAPROOT_SPADE")) ? -2 : 0;
     let earnedPt = null;
 
-    ctx.withTx(() => {
+    const runBody = () => {
       ctx.execSql(`
         UPDATE plots SET
           n = MIN(100, ROUND(n + ?)), p = MIN(100, ROUND(p + ?)), k = MIN(100, ROUND(k + ?)),
@@ -363,21 +369,22 @@
           season_mulch_events = season_mulch_events + 1, season_taproot_events = season_taproot_events + ?
         WHERE plot_id = ?
       `, [m.n + (isFixer ? 8 : 0), m.p, m.k, m.clay - (isTaproot ? 3 : 0) + tapSkillBonus, m.om, m.mulch, plant ? plant.family : "None", isTaproot ? 1 : 0, slot.plot_id]);
-      if (m.mulch > 0) {
-        ctx.execSql("UPDATE plot_plants SET is_mulched = 1 WHERE plot_id = ?", [slot.plot_id]);
-      }
+      if (m.mulch > 0) ctx.execSql("UPDATE plot_plants SET is_mulched = 1 WHERE plot_id = ?", [slot.plot_id]);
       ctx.execSql("UPDATE plot_plants SET crop_id = 'CROP_EMPTY', remnant_id = '', days_grown = 0, growth_stage = 0, yield_bonus = 0, harvests_this_cycle = 0, harvest_cooldown_left = 0, spot_n_mod = 0, spot_p_mod = 0, spot_k_mod = 0, spot_water_mod = 0, spot_clay_mod = 0, last_plant_family = ? WHERE slot_id = ?",
         [plant ? plant.family : "None", slotId]);
       ctx.setFlag("total_chop_drops", ctx.getIntFlag("total_chop_drops", 0) + 1);
       earnedPt = ctx.awardXp("chop_drop", "SKILL_TAPROOT_SPADE");
       ctx.addLog("Chop & Drop", `Cut ${plant ? plant.label : "Plant"}`, `Left roots in soil to loosen clay and added +${m.mulch} in free green mulch.`);
-    });
-    ctx.triggerHaptic(14);
-    ctx.showToast(`Chop & Drop: Free mulch (+${m.mulch} in) & fed soil`);
-    ctx.renderAll();
-    ctx.saveDb();
-    if (earnedPt) ctx.maybeOpenUnlockModal("skill_points");
-    return true;
+    };
+    if (opts.skipTx) runBody(); else ctx.withTx(runBody);
+    if (!opts.skipRender) {
+      ctx.triggerHaptic(14);
+      ctx.showToast(`Chop & Drop: Free mulch (+${m.mulch} in) & fed soil`);
+      ctx.renderAll();
+    }
+    if (!opts.skipSave) ctx.saveDb();
+    if (!opts.skipFollowup && earnedPt) ctx.maybeOpenUnlockModal("skill_points");
+    return opts.skipFollowup ? { ok: true, earnedPt } : true;
   }
 
   function ripOutSlot(slotId) {
