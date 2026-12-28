@@ -1119,3 +1119,181 @@ button.decision-choice-btn.is-secondary:active {
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
+
+/* v6.3.0: Compact button resource counter (US-4.45) */
+.btn-cost-res {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+/* v6.3.0: Soil Prep bed state (US-4.47) */
+.plot-card.soil-prep-card {
+  background: #f6f2ea;
+  border-color: #c2b6a3;
+  border-style: dashed;
+}
+.badge.prep-badge {
+  background: #ece5d8;
+  color: #4f4335;
+  border: 1px solid #c2b6a3;
+}
+.soil-prep-note {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #efe8db;
+  border: 1px solid #c6b9a4;
+  color: #3f3428;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+/* v6.3.0: Calm Cat Dock exhausted red vs. available green states (US-4.48) */
+.cat-btn.exhausted-active,
+.cat-btn.active.exhausted-active {
+  background: #fee2e2;
+  border: 2px solid #b91c1c;
+  color: #7f1d1d;
+}
+.cat-btn.exhausted-active .cat-name,
+.cat-btn.exhausted-active .cat-stat {
+  color: #7f1d1d;
+}
+.cat-btn.available {
+  border: 2px solid #15803d;
+  box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.16);
+}
+
+/* v6.3.0: Cozy plant tile cues & strict one-cue priority (US-4.50) */
+.plant-tile {
+  position: relative;
+}
+.plant-tile.harvest-ready {
+  border-color: #2f855a;
+  box-shadow: 0 0 0 2px rgba(47, 133, 90, 0.22), 0 3px 10px rgba(217, 155, 38, 0.18);
+}
+.plant-tile.chop-ready {
+  background: #fdf6ea;
+  border-color: #d99b26;
+}
+.badge.chop-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #fef3c7;
+  color: #78350f;
+  border: 1px solid #d99b26;
+}
+.badge.chop-pill .micro-icon {
+  width: 14px;
+  height: 14px;
+}
+.tile-corner-cue {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  pointer-events: none;
+}
+.tile-corner-cue.water {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+.tile-corner-cue.water .micro-icon {
+  width: 13px;
+  height: 13px;
+}
+.tile-corner-cue.crowd {
+  color: #991b1b;
+  background: #fee2e2;
+  border: 1px solid #dc2626;
+}
+
+/* v6.3.0: Interactive collapsed slot pills as sibling buttons (US-4.52) */
+button.slot-pill {
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 28px;
+  line-height: 1.1;
+}
+button.slot-pill:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 1px;
+}
+button.slot-pill.ready {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #15803d;
+}
+button.slot-pill.chop {
+  background: #fef3c7;
+  color: #78350f;
+  border-color: #d99b26;
+}
+button.slot-pill.chop .micro-icon {
+  width: 12px;
+  height: 12px;
+}
+button.slot-pill.prepped,
+button.slot-pill:disabled {
+  background: #ebe4d7;
+  color: #6b5e4e;
+  border-color: #c7baa6;
+  cursor: default;
+  opacity: 0.82;
+}
+
+/* v6.3.0: Wet Food actionable jump rows (US-4.51) */
+div.pending-action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 6px;
+  padding-left: 0;
+}
+.pending-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: #f5efe4;
+  border: 1px solid #d5c7b2;
+}
+.pending-action-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 0;
+}
+
+/* v6.3.0: Brief focus highlight for jumpToTask (US-4.47 / US-4.51) */
+@keyframes purr-focus-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.55); }
+  50% { box-shadow: 0 0 0 5px rgba(21, 128, 61, 0.25); }
+  100% { box-shadow: 0 0 0 0 rgba(21, 128, 61, 0); }
+}
+.focus-highlight {
+  animation: purr-focus-pulse 0.9s ease-out 2;
+  border-color: var(--forest);
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-highlight {
+    animation: none;
+    outline: 2px solid var(--forest);
+    outline-offset: 2px;
+  }
+}
+

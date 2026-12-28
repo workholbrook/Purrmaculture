@@ -450,3 +450,39 @@ body.large-text .ov-callout {
   border-color: #4ea86d;
 }
 :root[data-theme="dark"] .purr-spot-title { color: #99eab4; }
+
+/* v6.3.0 dark mode overrides */
+:root[data-theme="dark"] .plot-card.soil-prep-card { background: #231e19; border-color: #6b5d4d; }
+:root[data-theme="dark"] .badge.prep-badge { background: #2e2720; color: #dfd4c3; border-color: #6d5f4e; }
+:root[data-theme="dark"] .soil-prep-note { background: #2c251e; border-color: #6a5c4b; color: #e5dac9; }
+:root[data-theme="dark"] .cat-btn.exhausted-active,
+:root[data-theme="dark"] .cat-btn.active.exhausted-active {
+  background: #451a1a;
+  border-color: #f87171;
+  color: #fecaca;
+}
+:root[data-theme="dark"] .cat-btn.exhausted-active .cat-name,
+:root[data-theme="dark"] .cat-btn.exhausted-active .cat-stat { color: #fecaca; }
+:root[data-theme="dark"] .cat-btn.available {
+  border-color: #4ade80;
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.22);
+}
+:root[data-theme="dark"] .plant-tile.harvest-ready {
+  border-color: #4ade80;
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.24), 0 3px 10px rgba(251, 191, 36, 0.16);
+}
+:root[data-theme="dark"] .plant-tile.chop-ready { background: #332512; border-color: #d99b26; }
+:root[data-theme="dark"] .badge.chop-pill { background: #3e2b0d; color: #fde68a; border-color: #d99b26; }
+:root[data-theme="dark"] .tile-corner-cue.water { color: #93c5fd; background: #1e3a5f; }
+:root[data-theme="dark"] .tile-corner-cue.crowd { color: #fecaca; background: #451a1a; border-color: #f87171; }
+:root[data-theme="dark"] button.slot-pill.ready { background: #163621; color: #9df0b8; border-color: #4ade80; }
+:root[data-theme="dark"] button.slot-pill.chop { background: #3e2b0d; color: #fde68a; border-color: #d99b26; }
+:root[data-theme="dark"] button.slot-pill.prepped,
+:root[data-theme="dark"] button.slot-pill:disabled {
+  background: #28221c;
+  color: #a89986;
+  border-color: #54493c;
+}
+:root[data-theme="dark"] .pending-action-row { background: #26201a; border-color: var(--border); }
+:root[data-theme="dark"] .pending-action-label { color: var(--ink); }
+
