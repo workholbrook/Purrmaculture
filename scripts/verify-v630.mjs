@@ -439,8 +439,8 @@ check("US-4.50 Chop+clippers micro-icon & US-4.52 interactive collapsed sibling 
   assert.ok(quickHtml.includes('data-action="quick-chop-slot"'), "QUICK_CLOSED must upgrade Chop pill to quick-chop-slot");
 });
 
-// 8. US-4.53 What's New copy hygiene & gating
-check("US-4.53 RELEASE_NOTES zero internal jargon & version gating", () => {
+// 8. US-4.53 What's New copy hygiene, visual highlights, progressive disclosure & gating
+check("US-4.53 RELEASE_NOTES zero internal jargon, visual highlights & toggleable details", () => {
   const r = createRuntime();
   const rn = r.sandbox.PURR_CONFIG.RELEASE_NOTES[r.sandbox.PURR_CONFIG.APP_VERSION];
   assert.ok(rn, "RELEASE_NOTES entry missing for current APP_VERSION");
@@ -448,12 +448,29 @@ check("US-4.53 RELEASE_NOTES zero internal jargon & version gating", () => {
   for (const banned of ["US-", "BUG-", "TD-", "PR #", ".js", "SQLite", "CSP"]) {
     assert.ok(!text.includes(banned), `RELEASE_NOTES contains forbidden internal token: ${banned}`);
   }
+  assert.ok(Array.isArray(rn.highlights) && rn.highlights.length === 4 && rn.highlights.length <= 5, "Must have 4 visual highlights");
+  for (const h of rn.highlights) {
+    assert.ok(h.iconType && h.iconKey && h.title && h.blurb, `Incomplete highlight item: ${JSON.stringify(h)}`);
+  }
+  assert.ok(rn.details && Array.isArray(rn.details.updates) && rn.details.updates.length > 0, "Must have details.updates");
+  assert.ok(rn.details.fixes && Array.isArray(rn.details.comingNext), "Must have details.fixes and details.comingNext");
+
   r.setFlag("splash_seen", "0");
   assert.equal(r.sandbox.PURR_UI_STORY.openWhatsNewModal(true), false, "Must skip auto-open on Day 0 fresh Intro");
   r.setFlag("splash_seen", "1");
   r.setFlag("last_seen_app_version", "6.2.0-c2b-spring-mvp");
   assert.equal(r.sandbox.PURR_UI_STORY.openWhatsNewModal(true), true, "Must auto-open once for returning player");
+  const initialHtml = r.getLastModal().html;
+  assert.ok(initialHtml.includes("wn-highlight-card") && initialHtml.includes('data-sprite-key="cat_hope"'), "Initial splash must show visual highlight cards");
+  assert.ok(initialHtml.includes("Full Patch Details") && initialHtml.includes("Let's Garden!"), "Initial splash must show toggle and primary CTA");
+  assert.ok(!initialHtml.includes("Mechanics &amp; UI Updates"), "Initial splash must hide full details until toggled");
   assert.equal(r.getFlag("last_seen_app_version"), "6.3.0-spring-mvp");
+
+  assert.equal(r.sandbox.PURR_UI_STORY.openWhatsNewModal(false, true), true, "Details toggle must open cleanly");
+  const detailsHtml = r.getLastModal().html;
+  assert.ok(detailsHtml.includes("Mechanics &amp; UI Updates") && detailsHtml.includes("Back to Highlights"), "Details view must show full updates and back toggle");
+  assert.ok(detailsHtml.includes("Coming Next") && detailsHtml.includes("Fixes &amp; Stability"), "Details view must show fixes and Coming Next");
+
   r.clearModal();
   assert.equal(r.sandbox.PURR_UI_STORY.openWhatsNewModal(true), false, "Must not re-open once seen");
 });

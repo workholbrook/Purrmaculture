@@ -192,7 +192,8 @@
     register("bulk-harvest-bed", (el) => api.bulkHarvestBed(el.dataset.plotId));
     register("bulk-chop-bed", (el) => api.bulkChopDropBed(el.dataset.plotId));
     register("jump-to-task", (el) => api.jumpToTask(el.dataset.targetType || "yard", el.dataset.targetId || ""));
-    register("open-whats-new", () => api.openWhatsNewModal(false));
+    register("open-whats-new", () => api.openWhatsNewModal(false, false));
+    register("toggle-whats-new-details", (el) => api.openWhatsNewModal(false, el.dataset.showDetails === "1"));
 
     register("craft-tea", (el) => api.craftTea(el.dataset.kind));
     register("use-stash-item", (el) => api.useStashItem(el.dataset.itemId));

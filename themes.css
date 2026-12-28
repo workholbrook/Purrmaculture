@@ -485,4 +485,9 @@ body.large-text .ov-callout {
 }
 :root[data-theme="dark"] .pending-action-row { background: #26201a; border-color: var(--border); }
 :root[data-theme="dark"] .pending-action-label { color: var(--ink); }
+:root[data-theme="dark"] .wn-highlight-card { background: #26201a; border-color: var(--border); }
+:root[data-theme="dark"] .wn-icon-box { background: #193122; border-color: #40925c; color: #9df0b8; }
+:root[data-theme="dark"] .wn-highlight-title { color: var(--ink); }
+:root[data-theme="dark"] .wn-highlight-blurb { color: #d6cbb9; }
+
 

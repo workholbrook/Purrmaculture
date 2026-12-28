@@ -1297,3 +1297,61 @@ div.pending-action-list {
   }
 }
 
+/* v6.3.0 hotfix: Visual What's New splash cards (US-4.53) */
+.wn-highlight-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wn-highlight-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: #f5efe4;
+  border: 1px solid #d5c7b2;
+}
+.wn-icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #e8f2e4;
+  border: 1px solid #bfd4b7;
+  color: var(--forest);
+  flex-shrink: 0;
+}
+.wn-icon-box svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+.wn-icon-box.is-micro svg {
+  width: 20px;
+  height: 20px;
+}
+.wn-highlight-text {
+  min-width: 0;
+  flex: 1;
+}
+.wn-highlight-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+.wn-highlight-blurb {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.35;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.wn-details-toggle {
+  align-self: center;
+}
+
+
