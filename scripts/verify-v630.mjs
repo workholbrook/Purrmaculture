@@ -182,6 +182,10 @@ function createRuntime(initialSchemaVersion = null) {
     renderSpriteHeader: sandbox.PURR_UI_CORE.renderSpriteHeader,
     renderQuickCatBanner: sandbox.PURR_UI_CORE.renderQuickCatBanner,
     renderResIcon: sandbox.PURR_UI_CORE.renderResIcon,
+    renderThemeSelector: sandbox.PURR_UI_CORE.renderThemeSelector,
+    setThemeMode: sandbox.PURR_UI_CORE.setThemeMode,
+    renderTextSizeSelector: sandbox.PURR_UI_CORE.renderTextSizeSelector,
+    setTextSize: sandbox.PURR_UI_CORE.setTextSize,
     renderPill: sandbox.PURR_UI_PILLS.renderPill,
     renderWindowPill: sandbox.PURR_UI_PILLS.renderWindowPill,
     renderGuildPill: sandbox.PURR_UI_PILLS.renderGuildPill,
@@ -439,8 +443,8 @@ check("US-4.50 Chop+clippers micro-icon & US-4.52 interactive collapsed sibling 
   assert.ok(quickHtml.includes('data-action="quick-chop-slot"'), "QUICK_CLOSED must upgrade Chop pill to quick-chop-slot");
 });
 
-// 8. US-4.53 What's New copy hygiene, visual highlights, progressive disclosure & gating
-check("US-4.53 RELEASE_NOTES zero internal jargon, visual highlights & toggleable details", () => {
+// 8. US-4.53 What's New cozy visual modal, changelog.html, Intro Text Size & Roadmap sync
+check("US-4.53 visual What's New modal, changelog.html & vercel.json header", () => {
   const r = createRuntime();
   const rn = r.sandbox.PURR_CONFIG.RELEASE_NOTES[r.sandbox.PURR_CONFIG.APP_VERSION];
   assert.ok(rn, "RELEASE_NOTES entry missing for current APP_VERSION");
@@ -452,8 +456,6 @@ check("US-4.53 RELEASE_NOTES zero internal jargon, visual highlights & toggleabl
   for (const h of rn.highlights) {
     assert.ok(h.iconType && h.iconKey && h.title && h.blurb, `Incomplete highlight item: ${JSON.stringify(h)}`);
   }
-  assert.ok(rn.details && Array.isArray(rn.details.updates) && rn.details.updates.length > 0, "Must have details.updates");
-  assert.ok(rn.details.fixes && Array.isArray(rn.details.comingNext), "Must have details.fixes and details.comingNext");
 
   r.setFlag("splash_seen", "0");
   assert.equal(r.sandbox.PURR_UI_STORY.openWhatsNewModal(true), false, "Must skip auto-open on Day 0 fresh Intro");
@@ -461,18 +463,44 @@ check("US-4.53 RELEASE_NOTES zero internal jargon, visual highlights & toggleabl
   r.setFlag("last_seen_app_version", "6.2.0-c2b-spring-mvp");
   assert.equal(r.sandbox.PURR_UI_STORY.openWhatsNewModal(true), true, "Must auto-open once for returning player");
   const initialHtml = r.getLastModal().html;
-  assert.ok(initialHtml.includes("wn-highlight-card") && initialHtml.includes('data-sprite-key="cat_hope"'), "Initial splash must show visual highlight cards");
-  assert.ok(initialHtml.includes("Full Patch Details") && initialHtml.includes("Let's Garden!"), "Initial splash must show toggle and primary CTA");
-  assert.ok(!initialHtml.includes("Mechanics &amp; UI Updates"), "Initial splash must hide full details until toggled");
+  assert.ok(initialHtml.includes("wn-highlight-card") && initialHtml.includes('data-sprite-key="cat_hope"'), "Modal must show visual highlight cards");
+  assert.ok(initialHtml.includes('href="./changelog.html"') && initialHtml.includes("Let's Garden!"), "Modal must link to ./changelog.html and show Let's Garden!");
+  assert.ok(!initialHtml.includes("Mechanics &amp; UI Updates"), "Modal must never render wall-of-text details inline");
   assert.equal(r.getFlag("last_seen_app_version"), "6.3.0-spring-mvp");
-
-  assert.equal(r.sandbox.PURR_UI_STORY.openWhatsNewModal(false, true), true, "Details toggle must open cleanly");
-  const detailsHtml = r.getLastModal().html;
-  assert.ok(detailsHtml.includes("Mechanics &amp; UI Updates") && detailsHtml.includes("Back to Highlights"), "Details view must show full updates and back toggle");
-  assert.ok(detailsHtml.includes("Coming Next") && detailsHtml.includes("Fixes &amp; Stability"), "Details view must show fixes and Coming Next");
 
   r.clearModal();
   assert.equal(r.sandbox.PURR_UI_STORY.openWhatsNewModal(true), false, "Must not re-open once seen");
+
+  // Standalone changelog.html checks
+  const clHtml = read("changelog.html");
+  assert.ok(clHtml.includes("script-src-attr 'none'"), "changelog.html must enforce strict CSP");
+  assert.ok(!/\bon[a-z]+=/i.test(clHtml) && !clHtml.includes('style="'), "changelog.html must have zero inline handlers/styles");
+  assert.ok(clHtml.includes('href="./index.html"'), "changelog.html must link back to ./index.html");
+  for (const m of clHtml.matchAll(/(?:src|href)="(\.\/[^"]+)"/g)) {
+    if (!m[1].endsWith(".html")) assert.ok(m[1].endsWith("?v=630"), `changelog.html asset missing ?v=630: ${m[1]}`);
+  }
+  const vj = JSON.parse(read("vercel.json"));
+  const clHeader = (vj.headers || []).find((h) => h.source === "/changelog.html");
+  assert.ok(clHeader && clHeader.headers.some((x) => x.key === "Cache-Control" && x.value.includes("must-revalidate")), "vercel.json must revalidate /changelog.html");
+});
+
+check("Intro Card 1 renders Theme + Standard/Large Text picker & plannedReleases/ROADMAP synced", () => {
+  const r = createRuntime();
+  r.sandbox.PURR_UI_STORY.showIntroModal(true, 0);
+  const introHtml = r.getLastModal().html;
+  assert.ok(introHtml.includes('data-action="set-theme-mode"'), "Intro Card 1 must include Theme selector");
+  assert.ok(introHtml.includes('data-action="set-text-size"') && introHtml.includes("Standard") && introHtml.includes("Large Text"), "Intro Card 1 must include Standard / Large Text picker");
+  r.sandbox.PURR_UI_CORE.setTextSize("large", "intro");
+  assert.equal(r.getFlag("large_text_enabled"), "1", "setTextSize('large') must persist large_text_enabled='1'");
+  r.sandbox.PURR_UI_CORE.setTextSize("standard", "intro");
+  assert.equal(r.getFlag("large_text_enabled"), "0", "setTextSize('standard') must persist large_text_enabled='0'");
+
+  const pr = r.sandbox.PURR_CONFIG.getSpringData().plannedReleases;
+  assert.ok(pr.currentVersion.includes("6.3.0"), "plannedReleases.currentVersion must be 6.3.0");
+  assert.ok(pr.milestones.some((m) => m.tag.includes("Live Now") && m.tag.includes("6.3.0")), "plannedReleases must list v6.3.0 as Live Now");
+  assert.ok(pr.milestones.some((m) => m.tag.includes("Next Up") && m.tag.includes("6.4.0")), "plannedReleases must list v6.4.0 as Next Up");
+  const roadmap = read("docs/ROADMAP.md");
+  assert.ok(roadmap.includes("v6.3.0 (Current / Live)") && roadmap.includes("v6.4.0 (Next Up)"), "docs/ROADMAP.md must list v6.3.0 Current/Live and v6.4.0 Next Up");
 });
 
 // 9. BUG-19 all 4 fixes

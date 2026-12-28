@@ -159,6 +159,29 @@
     }).join("")}</div>`;
   }
 
+  function setTextSize(size, source = "") {
+    const isLarge = size === "large";
+    if (ctx && ctx.getDb && ctx.getDb()) {
+      ctx.setFlag("large_text_enabled", isLarge ? "1" : "0");
+    }
+    applyAccessibilityPrefs();
+    triggerHaptic(10);
+    if (ctx && ctx.getDb && ctx.getDb()) ctx.saveDb();
+    if (source === "intro" && ctx.stepIntro) ctx.stepIntro(0);
+    else if (source === "settings" && ctx.openSettings) ctx.openSettings();
+  }
+
+  function renderTextSizeSelector(source = "settings") {
+    const isLarge = !!(ctx && ctx.getDb && ctx.getDb() && ctx.getFlag("large_text_enabled", "0") === "1");
+    const opts = [
+      { id: "standard", label: "Standard", hint: "Default size", active: !isLarge },
+      { id: "large", label: "Large Text", hint: "Easier reading", active: isLarge }
+    ];
+    return `<div class="text-size-seg-row" role="group" aria-label="Text size">${opts.map((o) =>
+      `<button class="theme-seg-btn text-size-btn ${o.active ? "active" : ""}" data-action="set-text-size" data-size="${o.id}" data-size-source="${ctx.esc(source)}" aria-pressed="${o.active ? "true" : "false"}"><span>${ctx.esc(o.label)}</span><span class="theme-seg-sub">${ctx.esc(o.hint)}</span></button>`
+    ).join("")}</div>`;
+  }
+
   function applyAccessibilityPrefs() {
     if (typeof document === "undefined" || !document.body) return;
     document.body.classList.toggle("large-text", ctx.getFlag("large_text_enabled", "0") === "1");
@@ -404,6 +427,8 @@
     applyThemePref,
     setThemeMode,
     renderThemeSelector,
+    setTextSize,
+    renderTextSizeSelector,
     applyAccessibilityPrefs,
     applyWeatherAtmosphere,
     toggleLargeText,

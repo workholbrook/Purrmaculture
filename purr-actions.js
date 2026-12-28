@@ -124,6 +124,7 @@
     });
 
     register("set-theme-mode", (el) => api.setThemeMode(el.dataset.themeMode || "system", el.dataset.themeSource || ""));
+    register("set-text-size", (el) => api.setTextSize(el.dataset.size || "standard", el.dataset.sizeSource || ""));
     register("toggle-large-text", () => api.toggleLargeText());
     register("toggle-haptics", () => api.toggleHaptics());
     register("toggle-weather-fx", () => api.toggleWeatherFx());
@@ -192,8 +193,7 @@
     register("bulk-harvest-bed", (el) => api.bulkHarvestBed(el.dataset.plotId));
     register("bulk-chop-bed", (el) => api.bulkChopDropBed(el.dataset.plotId));
     register("jump-to-task", (el) => api.jumpToTask(el.dataset.targetType || "yard", el.dataset.targetId || ""));
-    register("open-whats-new", () => api.openWhatsNewModal(false, false));
-    register("toggle-whats-new-details", (el) => api.openWhatsNewModal(false, el.dataset.showDetails === "1"));
+    register("open-whats-new", () => api.openWhatsNewModal(false));
 
     register("craft-tea", (el) => api.craftTea(el.dataset.kind));
     register("use-stash-item", (el) => api.useStashItem(el.dataset.itemId));

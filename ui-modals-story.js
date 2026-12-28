@@ -27,6 +27,7 @@
           </div>
         </div>
         <div class="theme-intro-wrap">${ctx.renderThemeSelector ? ctx.renderThemeSelector("intro") : ""}</div>
+        <div class="text-size-intro-wrap">${ctx.renderTextSizeSelector ? ctx.renderTextSizeSelector("intro") : ""}</div>
         <p class="u-body modal-intro-tight">${esc(card.body)}</p>
       `;
     } else if (card.isCrewGrid) {
@@ -390,7 +391,7 @@
     `;
   }
 
-  function openWhatsNewModal(autoCheck = false, showDetails = false) {
+  function openWhatsNewModal(autoCheck = false) {
     const notesMap = ctx.RELEASE_NOTES || {};
     const rn = notesMap[ctx.APP_VERSION];
     if (!rn) return false;
@@ -404,36 +405,15 @@
     ctx.saveDb();
     ctx.setModalReopen(null);
     const esc = ctx.esc;
-    const det = rn.details || {};
-    let bodyHtml = "";
-
-    if (showDetails) {
-      const updatesHtml = (det.updates || []).map((t) => `<li>${esc(t)}</li>`).join("");
-      const nextHtml = (det.comingNext || []).map((t) => `<span class="badge blue">${esc(t)}</span>`).join(" ");
-      bodyHtml = `
-        <div class="u-mb-8"><span class="badge green">v${esc(rn.version)}</span> <strong class="u-name-sm">${esc(rn.subtitle)}</strong></div>
-        <div class="card-sub u-note-bold u-mb-4">Mechanics &amp; UI Updates</div>
-        <ul class="u-alert-list u-mb-8">${updatesHtml}</ul>
-        <div class="tip-banner u-block u-mb-8"><strong>Fixes &amp; Stability:</strong> ${esc(det.fixes || "")}</div>
-        <div class="card-sub u-note-bold u-mb-4">Coming Next</div>
-        <div class="u-chip-row u-mb-10">${nextHtml}</div>
-        <div class="u-stack-sm">
-          <button class="act-btn secondary u-full" data-action="toggle-whats-new-details" data-show-details="0">Back to Highlights</button>
-          <button class="act-btn primary u-full" data-action="close-modal">Let's Garden!</button>
-        </div>
-      `;
-    } else {
-      const cardsHtml = (rn.highlights || []).map(renderWhatsNewHighlightCard).join("");
-      bodyHtml = `
-        <div class="u-mb-8"><span class="badge green">v${esc(rn.version)}</span> <strong class="u-name-sm">${esc(rn.subtitle)}</strong></div>
-        <div class="wn-highlight-list">${cardsHtml}</div>
-        <div class="u-stack-sm u-mt-10">
-          <button class="act-btn primary u-full" data-action="close-modal">Let's Garden!</button>
-          <button class="act-btn secondary compact wn-details-toggle" data-action="toggle-whats-new-details" data-show-details="1">Full Patch Details</button>
-        </div>
-      `;
-    }
-    ctx.openModal(rn.title, bodyHtml, true);
+    const cardsHtml = (rn.highlights || []).map(renderWhatsNewHighlightCard).join("");
+    ctx.openModal(rn.title, `
+      <div class="u-mb-8"><span class="badge green">v${esc(rn.version)}</span> <strong class="u-name-sm">${esc(rn.subtitle)}</strong></div>
+      <div class="wn-highlight-list">${cardsHtml}</div>
+      <div class="u-stack-sm u-mt-10">
+        <button class="act-btn primary u-full" data-action="close-modal">Let's Garden!</button>
+      </div>
+      <div class="privacy-link-row"><a class="privacy-link-subtle" href="./changelog.html" target="_blank" rel="noopener noreferrer">Full Patch &amp; Technical Details</a></div>
+    `, true);
     return true;
   }
 

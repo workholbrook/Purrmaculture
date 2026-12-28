@@ -219,6 +219,8 @@
       applyThemePref: UI_CORE.applyThemePref,
       setThemeMode: UI_CORE.setThemeMode,
       renderThemeSelector: UI_CORE.renderThemeSelector,
+      setTextSize: UI_CORE.setTextSize,
+      renderTextSizeSelector: UI_CORE.renderTextSizeSelector,
       applyAccessibilityPrefs: UI_CORE.applyAccessibilityPrefs,
       applyWeatherAtmosphere: UI_CORE.applyWeatherAtmosphere,
       renderStoplightPill: UI_CORE.renderStoplightPill,

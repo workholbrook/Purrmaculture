@@ -1354,4 +1354,19 @@ div.pending-action-list {
   align-self: center;
 }
 
+/* v6.3.0 hotfix: Intro 2-way Text Size selector (>= 44px touch targets) */
+.text-size-intro-wrap {
+  margin: 0 0 10px;
+}
+.text-size-seg-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.text-size-btn {
+  min-height: 44px;
+  justify-content: center;
+}
+
+
 

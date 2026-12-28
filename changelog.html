@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self';" />
+<title>Changelog - Purr-maculture</title>
+<script src="./theme-init.js?v=630"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="./styles.css?v=630" />
+<link rel="stylesheet" href="./themes.css?v=630" />
+</head>
+<body class="privacy-page">
+<main class="privacy-wrap">
+  <div class="privacy-header">
+    <div>
+      <h1 class="privacy-title">Patch Notes &amp; Changelog</h1>
+      <p class="privacy-meta">Purr-maculture v6.3.0-spring-mvp &middot; Full Mechanics &amp; Release History</p>
+    </div>
+    <a class="act-btn primary compact" href="./index.html">Back to Game</a>
+  </div>
+
+  <section class="privacy-card">
+    <h2>v6.3.0 (Current) - Plots, Skill Choice &amp; Cozy Polish</h2>
+    <ul>
+      <li><strong>Hope's Late-Spring Skill Choice:</strong> Once Beds 1 to 5 are open, planted, and each harvested at least once on Days 10 to 12, choose a team-wide upgrade! Pick <em>Quick Harvest</em> (1-tap harvest or chop on closed beds at normal per-plant energy cost) or <em>Bulk Bed Actions</em> (Harvest All and Chop &amp; Drop All inside open beds, saving 1 energy when tending 4 or more plants at once). Hope also gains +2 Max Energy (idempotently applied once). The unchosen branch can unlock later in Season 2.</li>
+      <li><strong>Interactive Collapsed Garden Beds:</strong> Every slot pill on a closed bed is now directly tappable as an isolated button without opening the bed. Empty plantable spots open the Seed Picker, Soil Prep spots stay calmly disabled, leftover weeds open Weed &amp; Sort, and planted crops open Plant Actions (or run 1-tap Harvest / Chop when Quick Harvest is unlocked).</li>
+      <li><strong>Compact Resource &amp; Live Energy Badges:</strong> Action buttons across Plots, Yard, Stash, and Garden Modals now show compact icon-first resource counters and live cat-adjusted energy costs that update as you switch cats.</li>
+      <li><strong>Clear Soil Prep Beds &amp; Plots Auto-Snap:</strong> Freshly sorted beds show a calm <em>Soil Prep &middot; Plant Tomorrow</em> status badge and resting styling. Switching to the Plots tab gently opens the first bed that needs attention (Soil Test, Weed &amp; Sort, Ready Harvest, or open plantable spots).</li>
+      <li><strong>Calm Cat Dock Energy States:</strong> When your selected cat is at 0 energy, their dock box highlights in red while other unlocked crew members with energy show a calm green outline. During normal play, the dock stays quiet.</li>
+      <li><strong>Cozy Plant Tile Cues (Chop + Clippers):</strong> Finished crops replace the old "Spent" label with a friendly <em>Chop</em> badge, a pruning clippers micro-icon, and a soft amber border. Flowering crops needing a watering bonus show a subtle blue droplet corner cue.</li>
+      <li><strong>One-Tap Bedtime Jump Links:</strong> The Wet Food confirmation modal now turns waiting chores into scannable rows with direct jump buttons that take you straight to the exact bed or yard station with a brief focus highlight.</li>
+      <li><strong>Visual What's New &amp; Intro Text Size Picker:</strong> Opening What's New always shows 4 cozy visual highlights with sprites and links here for full notes. The first Intro Display screen now pairs Standard / Large Text right beneath Theme selection.</li>
+    </ul>
+  </section>
+
+  <section class="privacy-card">
+    <h2>Fixes &amp; Stability (v6.3.0)</h2>
+    <ul>
+      <li>Fixed first-bed overview reliability so it is never skipped silently when plot detail flags are already set.</li>
+      <li>Persisted natural Chippy visit days cleanly so spacing stays consistent across reloads.</li>
+      <li>Prevented Companion/Helper plants from showing the green recommended highlight inside Primary Seed Picker slots.</li>
+      <li>Included non-zero Stash inventory counts and Perennial Berry Patch state in the voluntary Day 14 playtest telemetry export.</li>
+      <li>Added idempotent save schema migration from 6.2c and 6.2c2a to 6.3 with zero wipe of existing saves.</li>
+    </ul>
+  </section>
+
+  <section class="privacy-card">
+    <h2>Coming Next</h2>
+    <ul>
+      <li><strong>v6.4.0 (Next Up):</strong> Interactive Greens &amp; Browns Compost Mixer, 3-Tier Harvest Quality, Dedicated Per-Plant &amp; Herb Sprites, and Scannable Morning Digest.</li>
+      <li><strong>v6.5.0 (Planned):</strong> Tiered Exploration, Beyond the Yard, Spring XP Polish, and Offline App Support.</li>
+      <li><strong>Future Seasons:</strong> Summer, Autumn, and Winter story packs plus multi-region plant catalogs.</li>
+    </ul>
+  </section>
+
+  <section class="privacy-card">
+    <h2>Earlier Milestones</h2>
+    <ul>
+      <li><strong>v6.2.0-c2b:</strong> System/Light/Dark themes, 5-part just-in-time onboarding overviews, simplified plant tiles, and standalone Privacy Policy page.</li>
+      <li><strong>v6.2.0-c2a:</strong> Modular architecture, strict event delegation, spotlight tours, story expansion pack, Beds 1 to 5 standardization, Perennial Berry Patch, and flexible Fence Swap.</li>
+      <li><strong>v6.2.0-c1 / c:</strong> 28-energy crew rebalance, per-cat skill trees, stoplight soil tests, Large Text mode, haptics toggle, and End-of-Day Wet Food banner.</li>
+    </ul>
+    <div class="btn-row">
+      <a class="act-btn secondary" href="./index.html">Back to Game</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

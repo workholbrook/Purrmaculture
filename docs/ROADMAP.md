@@ -1,12 +1,12 @@
 # Purrmaculture Roadmap
 
-**Live Baseline (`main`):** `v6.2.0-c1-spring-mvp` (PR #7 merged Dec 19, 2026; PR #8 pipeline/CI merged Dec 23, 2026; Save Schema `"6.2c"`; GitHub Pre-Release tag `mvp-6.2.0-c`)  
-**In Review (`origin/dev` -> PR #9):** `v6.2.0-c2a-spring-mvp` (Save Schema `"6.2c2a"`; open PR #9 targeting `main`)  
+**Current / Live (`dev` -> PR #15):** `v6.3.0-spring-mvp` (Save Schema `"6.3"`; standalone `./changelog.html` & `./privacy.html`)  
+**Previous Baseline (`main`):** `v6.2.0-c2b-spring-mvp` (PR #14 merged Dec 28, 2026)  
 **Live Host:** https://workholbrook.github.io/Purrmacutlure/  
 **North Star Milestone 1:** Full 14-Day Spring Season 1 playable web build on itch.io ($0 upfront / Pay What You Want + optional Ko-fi tips)  
-**Source Tracker:** `Purrmaculture 6.2 Active Backlog & Review` (Google Drive)
+**Source Tracker:** `Purrmaculture Active Backlog & Review` (Google Drive)
 
-> **Hygiene note (Dec 24, 2026):** Drive's `Purrmaculture/6.2c/index.html` is an older `v6.2.0-c` snapshot (141 KB). Never overwrite `main` or `dev` with it. `origin/dev` is currently active with PR #9 open against `main` (Pass 1, Pass 2, and Polish Pass); do not push directly to `dev` or `main` or modify PR #9.
+> **Hygiene note:** Drive's `Purrmaculture/6.2c/index.html` is an older `v6.2.0-c` snapshot (141 KB). Never overwrite `main` or `dev` with it.
 
 ---
 
@@ -46,25 +46,32 @@
 
 ---
 
-## Remaining Work Queue
+## Release Cadence & Upcoming Queue
 
-### Next Up (`v6.2.0-c2b` / Pass 3 & Polish)
-- **`US-1.7` / `US-4.25`:** System / Light / Dark mode toggle
-- **`US-1.9`:** Just-in-time 5-part onboarding & harvest overview modals (Katie Clock feedback)
-- **`US-4.41`:** Further simplified plant cards (Roland feedback)
-- **Inline `style="` cleanup & ratchet tightening:** Eliminate remaining inline `style="` attributes (down from 124 baseline to 3 on `origin/dev`, targeted for 0 on Pass 3 prep) and tighten CI ratchet once verified
-- **Local Verification Tooling:** Reusable Node test runner (`scripts/verify-local.mjs`) using `node:sqlite` (`DatabaseSync`) for schema init, `6.2c -> 6.2c2a` migration idempotency, and CI hygiene checks
-- **`US-11.3`:** Formal static web hosting (Vercel/Cloudflare Preview URLs + `/privacy.html`)
+### **v6.3.0 (Current / Live):** Plots, Hope's Skill Choice & Cozy Polish
+- Chooseable team-wide Skill Fork (`QUICK_CLOSED` vs. `BULK_OPEN`) with idempotent Hope `+2` Max Energy milestone.
+- Interactive collapsed garden bed slot pills (isolated sibling `<button>` elements).
+- Compact icon-first resource counters & live cat-adjusted `N⚡` badges across all energy-costing actions.
+- Calm Cat Dock energy states (red selected exhausted, green available backups only when selected is at 0).
+- Clippers `Chop` micro-icon cue & strict one-cue priority on the locked 2-across plant tile grid.
+- Wet Food one-tap jump links, clear `Soil Prep · Plant Tomorrow` beds, and Plots transition auto-snap.
+- Visual-first What's New splash linking to standalone `./changelog.html`, plus Intro Display Standard / Large Text picker.
 
-### Offline Packaging, Strict CSP & Tech Debt
-- **`TD-03` / `US-11.1` (Offline PWA):** Vendor `sql-wasm.js` / `sql-wasm.wasm` locally in `./vendor/`, self-host or fall back off Google Fonts for cold offline start, add `manifest.json`, safe-area polish, and versioned `sw.js` Network-First Service Worker.
-- **Stage 2 Strict CSP:** Remove `'unsafe-inline'` from `style-src` (requires replacing dynamic `<style id="purr-spotlight-vars">` and zero inline `style="` attributes) and remove external CDNs (`cdnjs.cloudflare.com`, `fonts.googleapis.com`, `fonts.gstatic.com`) once vendored locally.
-- **`TD-05` CSS Split:** Split `styles.css` (953L) into `css/base.css` and `css/components.css` (`<= 500L` each).
-- **`TD-06` (CI Expansion):** Expand `.github/workflows/checks.yml` with ESLint, automated SQLite migration & 1,000-day headless soak tests, and trigger coverage on `dev` PRs as well as `main`; tighten inline `style="` ratchet to `0`.
-- **`US-4.27` / `US-4.28`:** Compressed `.webp` scene banners/sprites in `./assets/` with inline SVG fallbacks.
-- **World & Almanac (`6.2C-4`):** `US-6.4` to `6.6`, `US-7.4`, `US-9.9`, `US-9.11` (Hope's Birthday), `US-9.12`, `US-9.15`.
-- **Pre-Launch & Milestone 1:** `US-11.2` (Ko-fi), `US-11.5` (External Roadmap Hub), `US-11.4` (itch.io HTML5 ZIP PWYW release with `index.html` at exact root).
-- **Future `6.3+`:** `TD-07` (`EXPLAIN QUERY PLAN` + `plant-engine.js`), `US-10.3` (My Garden Tracker Bed Editor integration), Season 2 to 4 packs.
+### **v6.4.0 (Next Up):** Compost, Quality, Sprites & Morning Digest
+- Interactive Greens & Browns Compost Mixer.
+- 3-Tier Harvest Quality.
+- Dedicated Per-Plant & Herb Sprites.
+- Scannable Morning Digest.
+
+### **v6.5.0 (Planned):** Exploration, XP Polish & Offline PWA
+- Tiered Exploration & Beyond the Yard.
+- Spring XP Polish.
+- Offline PWA Support (`./vendor/` `sql-wasm`, `manifest.json`, Network-First `sw.js`, Stage 2 Strict CSP).
+
+### Seasonal Milestones & Multi-Region
+- **Summer, Autumn, Winter:** Full seasonal story packs and Year 2 per-plant care.
+- **Multi-Region Catalogs:** Additional regional plant packs compiled upstream from My Garden Tracker.
+- **Pre-Launch & Milestone 1:** Ko-fi tips, external roadmap hub, and itch.io HTML5 ZIP PWYW launch (`index.html` at exact root).
 
 ---
 

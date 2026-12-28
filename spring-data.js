@@ -241,29 +241,29 @@
     // US-4.22: In-Game Planned Releases & Roadmap (Suggested by Tester Nate Harris)
     plannedReleases: {
       suggestedBy: "Nate Harris",
-      currentVersion: "v6.2.0-c-spring-mvp",
-      nextReleaseTitle: "Next Up: Season 1 Public Beta on itch.io & Offline App",
-      nextReleaseSummary: "We are polishing the full 14-day Spring Season 1 experience so you can install Purrmaculture right to your phone home screen, play completely offline, and support the backyard cats on itch.io with a Pay-What-You-Want release.",
+      currentVersion: "v6.3.0-spring-mvp",
+      nextReleaseTitle: "Next Up: v6.4.0 Compost Mixer, Quality & Sprites",
+      nextReleaseSummary: "We are polishing the full 14-day Spring Season 1 experience with hands-on compost mixing, richer plant art, and offline play right from your phone home screen.",
       milestones: [
         {
-          tag: "Live Now (6.2C)",
-          title: "Balanced Energy, Per-Cat Skill Trees & Plain-English Guides",
-          detail: "28-energy crew pacing, per-tree skill points (+2 Max Energy per unlock), 3-tier stoplight soil tests, short mechanic unlock modals, and Day 14 telemetry sharing."
+          tag: "Live Now (v6.3.0)",
+          title: "Plots, Hope's Skill Choice & Cozy Polish",
+          detail: "Chooseable team-wide skill fork, interactive closed beds, compact resource and live energy badges, red and green Cat Dock cues, clippers Chop icons, Wet Food jump links, and visual What's New."
         },
         {
-          tag: "Next Pass (6.2C Polish)",
-          title: "Light & Dark Themes, Large Text & Neighborhood Visitors",
-          detail: "System/Light/Dark mode prompt, larger readable text option, 3-tab Log Book, Miss Brenda's Porch, and Hope's Day 14 Birthday celebration."
+          tag: "Next Up (v6.4.0)",
+          title: "Compost Mixer, 3-Tier Quality & Dedicated Sprites",
+          detail: "Interactive Greens and Browns Compost Mixer, 3-tier harvest quality, dedicated per-plant and herb sprites, and a scannable Morning Digest."
         },
         {
-          tag: "Milestone 1 (v1.0.0)",
-          title: "Full 14-Day Spring Release (itch.io + Offline PWA)",
-          detail: "Installable full-screen web app with local offline SQLite, formal HTTPS hosting, and public $0 Pay-What-You-Want itch.io launch."
+          tag: "Planned (v6.5.0)",
+          title: "Tiered Exploration, Spring XP Polish & Offline App",
+          detail: "Deeper Beyond-the-Yard exploring, Spring XP tuning, and installable offline PWA support so your garden runs without a connection."
         },
         {
           tag: "Future Seasons",
-          title: "Summer, Autumn, Winter & Year 2 Deep Systems",
-          detail: "Seasonal story packs, 5-level progressive soil/weather detail unlocks, optional cat customization (suggested by Jeremy Porter), and Year 2 per-plant care."
+          title: "Summer, Autumn, Winter & Multi-Region Catalogs",
+          detail: "Full seasonal story packs, multi-region plant catalogs, Year 2 per-plant care, and optional cat customization."
         }
       ]
     },
