@@ -120,7 +120,10 @@
     FLAG_CRABAPPLE_DISCOVERED: "0", FLAG_STAGE1_OPEN: "0", FLAG_STAGE2_OPEN: "0",
     FLAG_BERRY_PATCH_OPEN: "0", FLAG_SB03B_ELIGIBLE: "0", FLAG_BRENDA_TEASED: "0",
     FELIX_STANCE: "", CHIPPY_MET_TREEGLE: "0", CHIPPY_MET_DORA: "0",
-    CHIPPY_MET_HOPE: "0", CHIPPY_MET_DOC: "0", chippy_last_visit_day: "0"
+    CHIPPY_MET_HOPE: "0", CHIPPY_MET_DOC: "0", chippy_last_visit_day: "0",
+    skill_fork_bed_actions: "", skill_fork_bed_actions_seen: "0",
+    skill_fork_bed_actions_energy_granted: "0", harvested_plot_ids_json: "[]",
+    last_seen_app_version: ""
   };
 
   const REMNANT_POOL_KEYS = [
@@ -371,6 +374,19 @@
       for (const [fk, fv] of Object.entries(DEFAULT_FLAGS)) {
         if (ctx.getFlag(fk, "") === "") ctx.setFlag(fk, fv);
       }
+      // Backfill per-bed mature harvests for US-2.7 without wiping existing saves
+      let harvestedBeds = [];
+      try {
+        const parsed = JSON.parse(ctx.getFlag("harvested_plot_ids_json", "[]") || "[]");
+        if (Array.isArray(parsed)) harvestedBeds = parsed.filter(Boolean);
+      } catch (_) {
+        harvestedBeds = [];
+      }
+      const bedSet = new Set(harvestedBeds);
+      for (const r of ctx.qAll("SELECT DISTINCT plot_id FROM plot_plants WHERE (harvests_this_cycle > 0 OR last_harvest_day > 0)")) {
+        if (r.plot_id && BED_NAMES[r.plot_id]) bedSet.add(r.plot_id);
+      }
+      ctx.setFlag("harvested_plot_ids_json", JSON.stringify(Array.from(bedSet).sort()));
       ensureSpringItems();
       autoRegisterPlantItems();
       ctx.execSql("UPDATE inventory SET sprite_key = 'item_dry_leaves' WHERE item_id = 'ITEM_LEAVES'");
