@@ -181,6 +181,18 @@
     register("qa-trigger-overview", (el) => api.qaTriggerOverview(el.dataset.overviewId));
     register("qa-trigger-spotlight", (el) => api.qaTriggerSpotlight(el.dataset.tourId));
     register("qa-reset-spotlights", () => api.qaResetSpotlights());
+    register("qa-trigger-skill-fork", () => {
+      api.closeModal();
+      if (api.openSkillForkModal) api.openSkillForkModal(true);
+    });
+
+    register("choose-skill-fork", (el) => api.chooseBranch(el.dataset.branch));
+    register("quick-harvest-slot", (el) => api.harvestSlot(el.dataset.slotId));
+    register("quick-chop-slot", (el) => api.chopDropSlot(el.dataset.slotId));
+    register("bulk-harvest-bed", (el) => api.bulkHarvestBed(el.dataset.plotId));
+    register("bulk-chop-bed", (el) => api.bulkChopDropBed(el.dataset.plotId));
+    register("jump-to-task", (el) => api.jumpToTask(el.dataset.targetType || "yard", el.dataset.targetId || ""));
+    register("open-whats-new", () => api.openWhatsNewModal(false));
 
     register("craft-tea", (el) => api.craftTea(el.dataset.kind));
     register("use-stash-item", (el) => api.useStashItem(el.dataset.itemId));

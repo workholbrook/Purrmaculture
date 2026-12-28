@@ -71,6 +71,7 @@
 
   function finishIntro() {
     ctx.setFlag("splash_seen", "1");
+    ctx.setFlag("last_seen_app_version", ctx.APP_VERSION);
     ctx.closeModal();
     ctx.switchTab("yard");
     ctx.selectCat("CAT_HOPE");
@@ -352,6 +353,7 @@
     } else if (logTab === "releases") {
       const pr = ctx.SPRING.plannedReleases;
       contentHtml = `
+        <button class="act-btn primary compact u-full u-mb-8" data-action="open-whats-new">What's New in v${esc(ctx.APP_VERSION_SHORT || "6.3.0")}</button>
         <div class="takeaway-box u-mt-0"><strong>${esc(pr.nextReleaseTitle)}</strong><br>${esc(pr.nextReleaseSummary)}</div>
         ${renderMilestoneList(pr.milestones)}
         <p class="card-sub">Suggested by playtester ${esc(pr.suggestedBy)}.</p>
@@ -369,6 +371,34 @@
         : `<p class="card-sub">No log entries yet.</p>`;
     }
     ctx.openModal("Backyard Log Book", tabsHtml + contentHtml);
+  }
+
+  function openWhatsNewModal(autoCheck = false) {
+    const notesMap = ctx.RELEASE_NOTES || {};
+    const rn = notesMap[ctx.APP_VERSION];
+    if (!rn) return false;
+    const lastSeen = ctx.getFlag("last_seen_app_version", "");
+    if (autoCheck) {
+      if (ctx.getFlag("splash_seen", "0") !== "1") return false;
+      if (lastSeen === ctx.APP_VERSION) return false;
+      if (ctx.isModalOpen && ctx.isModalOpen()) return false;
+    }
+    ctx.setFlag("last_seen_app_version", ctx.APP_VERSION);
+    ctx.saveDb();
+    ctx.setModalReopen(null);
+    const esc = ctx.esc;
+    const hiHtml = (rn.highlights || []).map((t) => `<li>${esc(t)}</li>`).join("");
+    const nextHtml = (rn.comingNext || []).map((t) => `<span class="badge blue">${esc(t)}</span>`).join(" ");
+    ctx.openModal(rn.title, `
+      <div class="u-mb-8"><span class="badge green">v${esc(rn.version)}</span> <strong class="u-name-sm">${esc(rn.subtitle)}</strong></div>
+      <div class="card-sub u-note-bold u-mb-4">Mechanics &amp; UI Updates</div>
+      <ul class="u-alert-list u-mb-8">${hiHtml}</ul>
+      <div class="tip-banner u-block u-mb-8"><strong>Fixes &amp; Stability:</strong> ${esc(rn.fixes)}</div>
+      <div class="card-sub u-note-bold u-mb-4">Coming Next</div>
+      <div class="u-chip-row u-mb-10">${nextHtml}</div>
+      <button class="act-btn primary u-full" data-action="close-modal">Start Playing</button>
+    `, true);
+    return true;
   }
 
   function openSettings() {
@@ -390,6 +420,7 @@
         <button class="act-btn ${largeTextOn ? "selected" : "secondary"}" data-action="toggle-large-text">Large Text: ${largeTextOn ? "On" : "Off"}</button>
         <button class="act-btn ${hapticsOn ? "selected" : "secondary"}" data-action="toggle-haptics">Haptic Vibration: ${hapticsOn ? "On" : "Off"}</button>
         <button class="act-btn ${wxFxOn ? "selected" : "secondary"}" data-action="toggle-weather-fx">Weather Effects: ${wxFxOn ? "On" : "Off"}</button>
+        <button class="act-btn secondary" data-action="open-whats-new">What's New (v${ctx.esc(ctx.APP_VERSION_SHORT || "6.3.0")})</button>
         <button class="act-btn secondary" data-action="open-planned-releases">Planned Releases &amp; Roadmap</button>
         <button class="act-btn secondary" data-action="replay-intro">Replay Intro</button>
         ${ctx.ENABLE_PLAYTEST_MODAL
@@ -407,6 +438,6 @@
     init(c) { ctx = c; },
     showIntroModal, stepIntro, finishIntro, openUnlockModal, openFieldGuide,
     openFrostWatchModal, openSleepModal, openMorningBriefingModal, openDecisionResultModal,
-    openDay14PlaytestModal, openPlannedReleases, openLogBook, buildUnlockedGuidesHtml, openSettings
+    openDay14PlaytestModal, openPlannedReleases, openWhatsNewModal, openLogBook, buildUnlockedGuidesHtml, openSettings
   };
 })();

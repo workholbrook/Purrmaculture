@@ -23,6 +23,7 @@
   const TABS_YARD = window.PURR_UI_TABS_YARD;
   const TABS_PLOTS = window.PURR_UI_TABS_PLOTS;
   const ACTIONS = window.PURR_ACTIONS;
+  const SKILL_FORK = window.PURR_SKILL_FORK;
 
   const PLANT_PACK = CFG.getPlantPack(CFG.REGION_ID);
   const H = CFG.ensurePackHelpers(PLANT_PACK);
@@ -45,6 +46,39 @@
     if (main) main.scrollTop = 0;
   }
 
+  function applyFocusHighlight(selector) {
+    if (typeof document === "undefined" || !selector) return;
+    const el = document.querySelector(selector);
+    if (!el) return;
+    if (typeof el.scrollIntoView === "function") {
+      try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) {}
+    }
+    el.classList.remove("focus-highlight");
+    void el.offsetWidth;
+    el.classList.add("focus-highlight");
+    setTimeout(() => { el.classList.remove("focus-highlight"); }, 1800);
+  }
+
+  // US-4.47 + US-4.51: Shared navigation helper for auto-snap & Wet Food jump buttons
+  function jumpToTask(targetType, targetId = "") {
+    UI_CORE.closeModal();
+    if (targetType === "plot") {
+      activeTab = "plots";
+      if (targetId) expandedPlotId = targetId;
+      renderAll();
+      if (targetId) applyFocusHighlight(`[data-plot-card-id="${targetId}"]`);
+      return true;
+    }
+    if (targetType === "crew") {
+      switchTab("crew");
+      return true;
+    }
+    activeTab = "yard";
+    renderAll();
+    if (targetId) applyFocusHighlight(`[data-yard-station="${targetId}"]`);
+    return true;
+  }
+
   function renderAll() {
     UI_CORE.applyAccessibilityPrefs();
     UI_CORE.applyWeatherAtmosphere();
@@ -62,10 +96,17 @@
   }
 
   function switchTab(tab) {
+    const prevTab = activeTab;
     activeTab = tab || "yard";
     UI_CORE.triggerHaptic(10);
     if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
       window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    // Guardrail 4: Auto-snap ONLY on tab transition to Plots, and never if a Spotlight tour is active
+    const tourActive = !!(SPOTLIGHT && SPOTLIGHT.isTourActive && SPOTLIGHT.isTourActive());
+    if (activeTab === "plots" && prevTab !== "plots" && !tourActive && CORE.getFirstAttentionPlotId) {
+      const snapId = CORE.getFirstAttentionPlotId();
+      if (snapId) expandedPlotId = snapId;
     }
     renderAll();
     if (activeTab === "plots") {
@@ -164,6 +205,7 @@
       renderEfficiencyPill: UI_PILLS.renderEfficiencyPill,
       renderRotationPill: UI_PILLS.renderRotationPill,
       renderCrowdPill: UI_PILLS.renderCrowdPill,
+      formatActionCost: UI_PILLS.formatActionCost,
       showToast: UI_CORE.showToast,
       isModalOpen: UI_CORE.isModalOpen,
       openModal: UI_CORE.openModal,
@@ -201,20 +243,35 @@
       addItemQty: CORE.addItemQty,
       findAvailableGreen: CORE.findAvailableGreen,
       getActiveCat: CORE.getActiveCat,
+      getCatName: CORE.getCatName,
       calcCostForCat: CORE.calcCostForCat,
       calcCost: CORE.calcCost,
       getEffectiveSpotSoil: CORE.getEffectiveSpotSoil,
       isPlotCrowded: CORE.isPlotCrowded,
       hasActiveSkill: CORE.hasActiveSkill,
+      bumpActionSeq: CORE.bumpActionSeq,
       spendStamina: CORE.spendStamina,
       awardXp: CORE.awardXp,
       unlockSkill: CORE.unlockSkill,
       triggerDiscoveryRoll: CORE.triggerDiscoveryRoll,
       isDayReadyForWetFood: CORE.isDayReadyForWetFood,
+      getFirstAttentionPlotId: CORE.getFirstAttentionPlotId,
       getRemainingMajorActions: CORE.getRemainingMajorActions,
       getWateringBaseCost: CORE.getWateringBaseCost,
       isPlantingIntroSeen: CORE.isPlantingIntroSeen,
       isBedPrepBlocked: CORE.isBedPrepBlocked,
+      recordBedHarvest: SKILL_FORK ? SKILL_FORK.recordBedHarvest : null,
+      getSelectedBranch: SKILL_FORK ? SKILL_FORK.getSelectedBranch : null,
+      getBranchMeta: SKILL_FORK ? SKILL_FORK.getBranchMeta : null,
+      calcBulkEnergyCost: SKILL_FORK ? SKILL_FORK.calcBulkEnergyCost : null,
+      getBulkEligibleSlots: SKILL_FORK ? SKILL_FORK.getBulkEligibleSlots : null,
+      openSkillForkModal: SKILL_FORK ? SKILL_FORK.openSkillForkModal : null,
+      maybeOpenSkillFork: SKILL_FORK ? SKILL_FORK.maybeOpenSkillFork : null,
+      chooseBranch: SKILL_FORK ? SKILL_FORK.chooseBranch : null,
+      bulkHarvestBed: SKILL_FORK ? SKILL_FORK.bulkHarvestBed : null,
+      bulkChopDropBed: SKILL_FORK ? SKILL_FORK.bulkChopDropBed : null,
+      harvestSlot: GARDEN.harvestSlot,
+      chopDropSlot: GARDEN.chopDropSlot,
       getTodayCritter: YARD.getTodayCritter,
       collectMorningGardenAlerts: RHYTHM.collectMorningGardenAlerts,
       findNextStoryForTrigger: SIM_STORY.findNextStoryForTrigger,
@@ -253,11 +310,13 @@
       openSleepModal: UI_STORY.openSleepModal,
       openDecisionResultModal: UI_STORY.openDecisionResultModal,
       openDay14PlaytestModal: UI_STORY.openDay14PlaytestModal,
+      openWhatsNewModal: UI_STORY.openWhatsNewModal,
       openSettings: UI_STORY.openSettings,
       stepIntro: UI_STORY.stepIntro,
       openPlantDetailModal: UI_GARDEN.openPlantDetailModal,
       openColdFrameUpgradeModal: UI_GARDEN.openColdFrameUpgradeModal,
       renderEodReadyBanner: TABS_YARD.renderEodReadyBanner,
+      jumpToTask,
       switchTab,
       selectCat,
       renderAll,
@@ -267,12 +326,12 @@
   }
 
   function wireModules(ctx) {
-    for (const mod of [SPR, DB, SCHEMA, CORE, YARD, GARDEN, SIM_STORY, RHYTHM, SPOTLIGHT, UI_PILLS, UI_CORE, UI_OVERVIEWS, UI_GARDEN, UI_STORY, STORY_EVENTS, QA_DRAWER, TABS_YARD, TABS_PLOTS]) {
+    for (const mod of [SPR, DB, SCHEMA, CORE, SKILL_FORK, YARD, GARDEN, SIM_STORY, RHYTHM, SPOTLIGHT, UI_PILLS, UI_CORE, UI_OVERVIEWS, UI_GARDEN, UI_STORY, STORY_EVENTS, QA_DRAWER, TABS_YARD, TABS_PLOTS]) {
       if (mod && typeof mod.init === "function") mod.init(ctx);
     }
     if (RHYTHM && RHYTHM.setHooks) RHYTHM.setHooks({ scrollToTop });
     window.PURR_UI = Object.assign({}, SPR, UI_PILLS, UI_CORE, UI_OVERVIEWS, UI_GARDEN, UI_STORY, STORY_EVENTS, SPOTLIGHT, QA_DRAWER);
-    ACTIONS.bind(Object.assign({}, ctx, YARD, GARDEN, SIM_STORY, RHYTHM, UI_GARDEN, UI_STORY, STORY_EVENTS));
+    ACTIONS.bind(Object.assign({}, ctx, SKILL_FORK, YARD, GARDEN, SIM_STORY, RHYTHM, UI_GARDEN, UI_STORY, STORY_EVENTS));
   }
 
   function bindSystemThemeListener() {
@@ -316,6 +375,10 @@
       if (!v.valid) console.warn("Region pack warnings:", v.errors);
       renderAll();
       UI_STORY.showIntroModal(false, 0);
+      // Guardrail 6: Auto-open What's New once for returning players only when no modal is already open
+      if (!UI_CORE.isModalOpen() && UI_STORY.openWhatsNewModal) {
+        UI_STORY.openWhatsNewModal(true);
+      }
     } catch (err) {
       const main = document.getElementById("app-main");
       if (main) main.innerHTML = `<div class="card"><h3>Boot Error</h3><p>${CFG.esc(err && err.message ? err.message : err)}</p></div>`;

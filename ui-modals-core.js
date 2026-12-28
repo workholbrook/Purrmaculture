@@ -352,17 +352,27 @@
     return `<span class="res-icon">${ctx.getSpriteSvg(spriteKey)}</span>`;
   }
 
-  // BUG-18: Wet Food major-actions confirmation modal (up to 5 items + "+X more")
+  // BUG-18 + US-4.51: Wet Food major-actions confirmation modal with one-tap jump links
   function openPendingActionsModal(items = []) {
     const esc = ctx.esc;
-    const shown = items.slice(0, 5);
+    const shown = items.slice(0, 6);
     const extra = Math.max(0, items.length - shown.length);
-    const listHtml = `<ul class="pending-action-list">${shown.map((t) => `<li>${esc(t)}</li>`).join("")}${extra > 0 ? `<li>+${extra} more waiting today</li>` : ""}</ul>`;
+    const rowHtml = shown.map((it) => {
+      if (typeof it === "string") {
+        return `<div class="pending-action-row"><span class="pending-action-label">${esc(it)}</span></div>`;
+      }
+      return `<div class="pending-action-row">
+        <span class="pending-action-label">${esc(it.label)}</span>
+        <button class="act-btn secondary compact" data-action="jump-to-task" data-target-type="${esc(it.targetType || "yard")}" data-target-id="${esc(it.targetId || "")}">${esc(it.cta || "Go")}</button>
+      </div>`;
+    }).join("");
+    const extraHtml = extra > 0 ? `<div class="card-sub u-mt-4">+${extra} more waiting today</div>` : "";
     const opener = (ctx && ctx.openModal) ? ctx.openModal : openModal;
     opener("Major Actions Still Waiting Today", `
       <p class="u-note">A few helpful tasks are still open before your cats curl up for the night:</p>
-      ${listHtml}
-      <div class="u-stack-sm">
+      <div class="pending-action-list">${rowHtml}</div>
+      ${extraHtml}
+      <div class="u-stack-sm u-mt-8">
         <button class="act-btn primary u-full" data-action="close-modal">Stay Awake &amp; Finish</button>
         <button class="act-btn secondary u-full" data-action="open-night-sleep">End Day Anyway</button>
       </div>

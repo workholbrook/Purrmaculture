@@ -5,20 +5,35 @@
 
   let ctx = null;
 
-  function renderSlotPill(p, s) {
+  // US-4.52 + US-2.7 Option A: Every collapsed slot pill is an interactive sibling <button> outside bed toggle
+  function renderSlotPill(p, s, prepBlocked = false, forkBranch = "") {
     const esc = ctx.esc;
     if (s.remnant_id) {
       const rem = ctx.SPRING.weedRemnantCatalog[s.remnant_id];
-      return `<span class="slot-pill remnant">Sort: ${esc(rem ? rem.name.split(" ")[0] : "Weed")}</span>`;
+      return `<button type="button" class="slot-pill remnant" data-action="open-weed-sort" data-slot-id="${esc(s.slot_id)}">Sort: ${esc(rem ? rem.name.split(" ")[0] : "Weed")}</button>`;
     }
     const cls = s.slot_type === "PRIMARY" ? "primary" : "companion";
-    if (s.crop_id === "CROP_EMPTY") return `<span class="slot-pill empty">+ Empty</span>`;
+    if (s.crop_id === "CROP_EMPTY") {
+      if (prepBlocked) {
+        return `<button type="button" class="slot-pill prepped" data-action="noop" aria-disabled="true" disabled>Prep</button>`;
+      }
+      return `<button type="button" class="slot-pill empty" data-action="open-seed-picker" data-slot-id="${esc(s.slot_id)}">+ Empty</button>`;
+    }
     const c = ctx.H.getPlantById(s.crop_id);
     const days = ctx.H.formatGrowthDays(c, s.days_grown);
-    if (ctx.H.isSlotExhausted(c, s)) return `<span class="slot-pill spent">${esc(c ? c.label : s.crop_id)} · Spent</span>`;
+    const isChop = ctx.H.isSlotExhausted(c, s);
+    if (isChop) {
+      const clipSvg = ctx.getMicroIconSvg ? ctx.getMicroIconSvg("chop_clippers") : "";
+      const act = forkBranch === "QUICK_CLOSED" ? "quick-chop-slot" : "open-plant-actions";
+      return `<button type="button" class="slot-pill chop" data-action="${act}" data-slot-id="${esc(s.slot_id)}">${esc(c ? c.label : s.crop_id)} &middot; ${clipSvg}Chop</button>`;
+    }
     const prev = ctx.H.getHarvestPreview(c, s, ctx.getEffectiveSpotSoil(p, s));
-    const tag = prev.canHarvest ? " ★" : prev.tier === "COOLDOWN" ? ` CD${s.harvest_cooldown_left}d` : ` ${days.grownDays}d`;
-    return `<span class="slot-pill ${cls}">${esc(c ? c.label : s.crop_id)}${tag}</span>`;
+    if (prev.canHarvest) {
+      const act = forkBranch === "QUICK_CLOSED" ? "quick-harvest-slot" : "open-plant-actions";
+      return `<button type="button" class="slot-pill ready" data-action="${act}" data-slot-id="${esc(s.slot_id)}">${esc(c ? c.label : s.crop_id)} &#x2605;</button>`;
+    }
+    const tag = prev.tier === "COOLDOWN" ? ` CD${s.harvest_cooldown_left}d` : ` ${days.grownDays}d`;
+    return `<button type="button" class="slot-pill ${cls}" data-action="open-plant-actions" data-slot-id="${esc(s.slot_id)}">${esc(c ? c.label : s.crop_id)}${tag}</button>`;
   }
 
   function renderSlotTile(p, s, displayIdx, g, prepBlocked = false) {
@@ -48,11 +63,11 @@
             <div class="tile-top">
               <span class="sprite-box sm">${ctx.getSpriteSvg("crop_empty")}</span>
               <div class="tile-meta">
-                <div class="tile-name">Garden Prepped</div>
-                <div class="tile-sub">Wait until tomorrow</div>
+                <div class="tile-name">Soil Prep</div>
+                <div class="tile-sub">Plant tomorrow</div>
               </div>
             </div>
-            <div class="tile-chips"><span class="badge neutral">Resting Soil</span></div>
+            <div class="tile-chips"><span class="badge prep-badge">Resting Soil</span></div>
           </div>
         `;
       }
@@ -72,18 +87,38 @@
 
     const c = ctx.H.getPlantById(s.crop_id);
     const prev = ctx.H.getHarvestPreview(c, s, ctx.getEffectiveSpotSoil(p, s));
-    const isSpent = ctx.H.isSlotExhausted(c, s);
-    const isCrowdedSlot = (!isSpent && s.slot_type === "COMPANION" && c.slot_type === "PRIMARY");
-    // US-4.41: One crisp status cue at a glance; secondary details stay inside Plant Actions modal
-    const statusChip = isSpent
-      ? `<span class="badge amber">Spent</span>`
-      : prev.canHarvest ? `<span class="badge green">Ready</span>`
-      : isCrowdedSlot ? (ctx.renderCrowdPill ? ctx.renderCrowdPill() : `<span class="badge red">Crowds</span>`)
-      : prev.tier === "COOLDOWN" ? `<span class="badge amber">CD ${s.harvest_cooldown_left}d</span>`
-      : `<span class="badge neutral">Stg ${s.growth_stage}/5</span>`;
+    const isChop = ctx.H.isSlotExhausted(c, s);
+    const isCrowdedSlot = (!isChop && s.slot_type === "COMPANION" && c.slot_type === "PRIMARY");
+    const isFloweringWater = (!isChop && !prev.canHarvest && Number(s.growth_stage) === 4 && s.watered_today !== 1);
+    const clipSvg = ctx.getMicroIconSvg ? ctx.getMicroIconSvg("chop_clippers") : "";
+    const dropSvg = ctx.getMicroIconSvg ? ctx.getMicroIconSvg("water_drop") : "";
+
+    // US-4.50 strict One-Cue Priority Rule:
+    // (1) Ready warm glow, (2) [clippers] Chop, (3) Flowering water droplet corner icon, (4) Crowded subtle ! corner cue, (5) Normal Stg/CD pill
+    let tileStateCls = cls;
+    let statusChip = "";
+    let cornerCue = "";
+    if (prev.canHarvest && !isChop) {
+      tileStateCls = "harvest-ready";
+      statusChip = `<span class="badge green">Ready</span>`;
+    } else if (isChop) {
+      tileStateCls = "chop-ready";
+      statusChip = `<span class="badge chop-pill">${clipSvg}<span>Chop</span></span>`;
+    } else if (isFloweringWater) {
+      statusChip = `<span class="badge neutral">Stg ${s.growth_stage}/5</span>`;
+      cornerCue = `<span class="tile-corner-cue water" aria-label="Water bonus">${dropSvg}</span>`;
+    } else if (isCrowdedSlot) {
+      statusChip = `<span class="badge neutral">Stg ${s.growth_stage}/5</span>`;
+      cornerCue = `<span class="tile-corner-cue crowd" aria-label="Crowded">!</span>`;
+    } else if (prev.tier === "COOLDOWN") {
+      statusChip = `<span class="badge amber">CD ${s.harvest_cooldown_left}d</span>`;
+    } else {
+      statusChip = `<span class="badge neutral">Stg ${s.growth_stage}/5</span>`;
+    }
 
     return `
-      <div class="plant-tile tile-compact ${isSpent ? "spent" : cls}" data-action="open-plant-actions" data-slot-id="${esc(s.slot_id)}">
+      <div class="plant-tile tile-compact ${tileStateCls}" data-action="open-plant-actions" data-slot-id="${esc(s.slot_id)}">
+        ${cornerCue}
         <div class="tile-top">
           <span class="sprite-box sm">${ctx.getSpriteSvg(c.sprite_key)}</span>
           <div class="tile-meta">
@@ -103,23 +138,26 @@
     const day = ctx.getIntFlag("day", 1);
     const expandedPlotId = ctx.getExpandedPlotId();
     const baseWaterCost = ctx.getWateringBaseCost ? ctx.getWateringBaseCost() : 3;
+    const forkBranch = ctx.getSelectedBranch ? ctx.getSelectedBranch() : "";
+    const fmt = ctx.formatActionCost || ((o) => `${o.label}${o.energyCost ? ` (${o.energyCost}⚡)` : ""}`);
+    const docName = (ctx.getCatName && ctx.getCatName("CAT_DOC")) || "Doc";
 
     let html = ctx.renderEodReadyBanner();
     if (season === "Spring" && day <= 5) {
-      // BUG-11: Only show Plots '?' button after the overview guide has been unlocked
       const plotHelp = (plots.length > 0 && ctx.getFlag("guide_seen_plots_overview", "0") === "1")
         ? `<button class="help-btn" data-action="open-field-guide" data-guide-id="plots_overview" aria-label="Plots Guide">?</button>`
         : "";
       html += `
         <div class="tip-banner">
-          <span class="u-flex-1"><strong>Early Spring (D1-5):</strong> Sort weeds, test soil with Doc, sow Clover/Daikon/Peas, or use Cold Frame beds.</span>
+          <span class="u-flex-1"><strong>Early Spring (D1-5):</strong> Sort weeds, test soil with ${esc(docName)}, sow Clover/Daikon/Peas, or use Cold Frame beds.</span>
           ${plotHelp}
         </div>
       `;
     }
 
     if (!plots.length) {
-      html += `<div class="card"><h3 class="card-title">No Plots Open Yet</h3><p class="card-sub">Build Bed 1 (Cold Frame) with Treegle in the Yard tab first.</p></div>`;
+      const trName = (ctx.getCatName && ctx.getCatName("CAT_TREEGLE")) || "Treegle";
+      html += `<div class="card"><h3 class="card-title">No Plots Open Yet</h3><p class="card-sub">Build Bed 1 (Cold Frame) with ${esc(trName)} in the Yard tab first.</p></div>`;
     }
 
     for (const p of plots) {
@@ -138,7 +176,7 @@
       const testPulse = (g.showPulse && g.targetAction === "soil_test" && g.targetPlotId === p.plot_id) ? "pulse-target" : "";
       const guildBadges = [
         p.is_cold_frame ? (ctx.renderPill ? ctx.renderPill("cf", "blue", "Cold Frame", "cf") : `<span class="badge blue">Cold Frame</span>`) : "",
-        prepBlocked ? `<span class="badge amber">Prepping (Tomorrow)</span>` : "",
+        prepBlocked ? `<span class="badge prep-badge">Soil Prep &middot; Plant Tomorrow</span>` : "",
         ...guild.synergies.map((gx) => ctx.renderGuildPill ? ctx.renderGuildPill("synergy", gx.label) : `<span class="badge green">+${esc(gx.label)}</span>`),
         ...guild.antagonisms.map((gx) => ctx.renderGuildPill ? ctx.renderGuildPill("clash", gx.label) : `<span class="badge red">!${esc(gx.label)}</span>`),
         crowded ? (ctx.renderCrowdPill ? ctx.renderCrowdPill() : `<span class="badge red">Crowds</span>`) : ""
@@ -172,25 +210,41 @@
           `;
 
         const prepNote = prepBlocked
-          ? `<div class="warn-banner u-mt-6"><strong>Soil Prep Day:</strong> Overwintered plants are cleared! Water, mulch, or amend today and plant fresh seeds tomorrow.</div>`
+          ? `<div class="soil-prep-note u-mt-6"><strong>Soil Prep &middot; Plant Tomorrow:</strong> Overwintered plants are cleared. Water, mulch, or amend today and plant fresh seeds tomorrow.</div>`
           : "";
 
         const leavesHave = ctx.getItemQty("ITEM_LEAVES");
         const compostHave = ctx.getItemQty("ITEM_COMPOST");
         const biocharHave = ctx.getItemQty("ITEM_BIOCHAR");
         const ashHave = ctx.getItemQty("ITEM_WOOD_ASH");
-        const leafIcon = ctx.renderResIcon ? ctx.renderResIcon("item_dry_leaves") : "";
         const mulchHint = leavesHave < 1
-          ? `<div class="tip-banner u-block u-mt-6"><strong>Out of Dry Leaves?</strong> Tap a spent crop or cover crop and choose <strong>Chop &amp; Drop</strong> for renewable free mulch!</div>`
+          ? `<div class="tip-banner u-block u-mt-6"><strong>Out of Dry Leaves?</strong> Tap a crop needing Chop and choose <strong>Chop &amp; Drop</strong> for renewable free mulch!</div>`
           : "";
+
+        let bulkHtml = "";
+        if (forkBranch === "BULK_OPEN" && ctx.getBulkEligibleSlots && ctx.calcBulkEnergyCost) {
+          const { readySlots, chopSlots } = ctx.getBulkEligibleSlots(p.plot_id);
+          const bulkBtns = [];
+          if (readySlots.length >= 2) {
+            const hCost = ctx.calcBulkEnergyCost(readySlots.length, ctx.calcCost(1, "scout"));
+            bulkBtns.push(`<button class="act-btn primary compact" data-action="bulk-harvest-bed" data-plot-id="${esc(p.plot_id)}">${fmt({ label: `Harvest All (${readySlots.length})`, energyCost: hCost })}</button>`);
+          }
+          if (chopSlots.length >= 2) {
+            const cCost = ctx.calcBulkEnergyCost(chopSlots.length, ctx.calcCost(1, "heavy"));
+            bulkBtns.push(`<button class="act-btn warn compact" data-action="bulk-chop-bed" data-plot-id="${esc(p.plot_id)}">${fmt({ label: `Chop & Drop All (${chopSlots.length})`, energyCost: cCost })}</button>`);
+          }
+          if (bulkBtns.length) bulkHtml = `<div class="btn-row u-mt-6">${bulkBtns.join("")}</div>`;
+        }
+
         const bedActions = `
           <div class="btn-row">
-            <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="water">Water (${ctx.calcCost(baseWaterCost, "heavy")}⚡)</button>
-            <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="mulch">Mulch (-1 ${leafIcon}, Have: ${leavesHave})</button>
-            <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="compost">Compost (Have: ${compostHave})</button>
-            <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="biochar">Biochar (Have: ${biocharHave})</button>
-            <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="wood_ash">Ash (Have: ${ashHave})</button>
+            <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="water">${fmt({ label: "Water", energyCost: ctx.calcCost(baseWaterCost, "heavy") })}</button>
+            <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="mulch">${fmt({ label: "Mulch", resIcon: "item_dry_leaves", resQty: 1, haveQty: leavesHave, energyCost: ctx.calcCost(2, "heavy") })}</button>
+            <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="compost">${fmt({ label: "Compost", resIcon: "compost", resQty: 1, haveQty: compostHave, energyCost: ctx.calcCost(2, "soil") })}</button>
+            <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="biochar">${fmt({ label: "Biochar", resIcon: "biochar", resQty: 1, haveQty: biocharHave, energyCost: ctx.calcCost(2, "soil") })}</button>
+            <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="wood_ash">${fmt({ label: "Ash", resIcon: "item_wood_ash", resQty: 1, haveQty: ashHave, energyCost: ctx.calcCost(1, "soil") })}</button>
           </div>
+          ${bulkHtml}
           ${mulchHint}
         `;
         const pCount = primarySlots.filter((s) => s.crop_id !== "CROP_EMPTY" && !s.remnant_id).length;
@@ -209,7 +263,7 @@
 
       const soilTestControl = p.tested_today === 1
         ? `<span class="badge green">Tested &#x2713;</span>`
-        : `<button class="act-btn primary compact ${testPulse}" data-action="soil-test-plot" data-plot-id="${esc(p.plot_id)}">Soil Test (${ctx.calcCost(1, "soil")}⚡)</button>`;
+        : `<button class="act-btn primary compact ${testPulse}" data-action="soil-test-plot" data-plot-id="${esc(p.plot_id)}">${fmt({ label: "Soil Test", energyCost: ctx.calcCost(1, "soil") })}</button>`;
 
       // data-action="noop" prevents clicks inside .plot-head-actions from bubbling to toggle-plot
       const headerRight = `
@@ -222,7 +276,7 @@
       `;
 
       html += `
-        <div class="card">
+        <div class="card plot-card ${prepBlocked ? "soil-prep-card" : ""}" data-plot-card-id="${esc(p.plot_id)}">
           <div class="card-head plot-head-toggle" data-action="toggle-plot" data-plot-id="${esc(p.plot_id)}">
             <div class="u-min-w0"><h3 class="card-title">${esc(p.name)}</h3><p class="card-sub">${collapsedSub}</p></div>
             ${headerRight}
@@ -230,8 +284,8 @@
           ${guildBadges ? `<div class="u-chip-row u-mt-6">${guildBadges}</div>` : ""}
           ${!isExpanded ? `
             <div class="slot-summary-group">
-              <div class="slot-summary-row"><span class="slot-summary-label">Primary</span><div class="slot-summary">${primarySlots.map((s) => renderSlotPill(p, s)).join("")}</div></div>
-              <div class="slot-summary-row"><span class="slot-summary-label">Companion</span><div class="slot-summary">${companionSlots.map((s) => renderSlotPill(p, s)).join("")}</div></div>
+              <div class="slot-summary-row"><span class="slot-summary-label">Primary</span><div class="slot-summary">${primarySlots.map((s) => renderSlotPill(p, s, prepBlocked, forkBranch)).join("")}</div></div>
+              <div class="slot-summary-row"><span class="slot-summary-label">Companion</span><div class="slot-summary">${companionSlots.map((s) => renderSlotPill(p, s, prepBlocked, forkBranch)).join("")}</div></div>
             </div>
           ` : ""}
           ${bodyHtml}
@@ -258,8 +312,8 @@
             </div>
             <span class="badge ${bp.ready_qty > 0 ? "green" : "amber"}">${bpBadge}</span>
           </div>
-          ${!bp.crop_id && hasStart ? `<div class="btn-row"><button class="act-btn primary compact" data-action="plant-berry-start">Plant Raspberry Cane (${ctx.calcCost(2, "scout")}⚡)</button></div>` : ""}
-          ${bp.ready_qty > 0 ? `<div class="btn-row"><button class="act-btn primary compact" data-action="harvest-berry-patch">Harvest Raspberries (+${bp.ready_qty}, ${ctx.calcCost(1, "scout")}⚡)</button></div>` : ""}
+          ${!bp.crop_id && hasStart ? `<div class="btn-row"><button class="act-btn primary compact" data-action="plant-berry-start">${fmt({ label: "Plant Raspberry Cane", energyCost: ctx.calcCost(2, "scout") })}</button></div>` : ""}
+          ${bp.ready_qty > 0 ? `<div class="btn-row"><button class="act-btn primary compact" data-action="harvest-berry-patch">${fmt({ label: `Harvest Raspberries (+${bp.ready_qty})`, energyCost: ctx.calcCost(1, "scout") })}</button></div>` : ""}
         </div>
       `;
     }
@@ -287,6 +341,8 @@
     const skillHelp = ctx.getFlag("seen_unlock_skill_points", "0") === "1"
       ? `<button class="help-btn" data-action="open-unlock-modal" data-unlock-id="skill_points" aria-label="Skill Points Guide">?</button>`
       : "";
+    const forkBranch = ctx.getSelectedBranch ? ctx.getSelectedBranch() : "";
+    const forkMeta = (forkBranch && ctx.getBranchMeta) ? ctx.getBranchMeta(forkBranch) : null;
 
     let html = `
       <div class="card">
@@ -303,6 +359,7 @@
       const bState = bucketMap[b.bucket_id] || { xp: 0, level: 1, points_earned: 0, points_spent: 0 };
       const availPts = Math.max(0, (bState.points_earned || 0) - (bState.points_spent || 0));
       const nextLvlXp = bTh[bState.level + 1] || null;
+      const ownerCatName = (ctx.getCatName && b.cat_id && ctx.getCatName(b.cat_id)) || b.cat_name;
       const skillRows = ctx.SPRING.skillCatalog.filter((s) => s.bucket_id === b.bucket_id).map((sk) => {
         const st = skillMap[sk.skill_id] || { status: "LOCKED", skill_xp: 0 };
         const tone = st.status === "READY_TO_UNLOCK" ? "amber"
@@ -324,15 +381,29 @@
         `;
       }).join("");
 
+      const forkRow = (b.bucket_id === "BUCKET_SYSTEMS" && forkMeta)
+        ? `
+          <div class="crew-skill-row">
+            <div>
+              <strong>${esc(forkMeta.shortLabel)}</strong>
+              <span class="badge green">Team-Wide</span>
+              <span class="badge blue">+2 Max Energy</span>
+              <div class="card-sub">${esc(forkMeta.desc)}</div>
+            </div>
+          </div>
+        `
+        : "";
+
       html += `
         <div class="bucket-card">
           <div class="card-head">
             <div class="u-media-row-tight">
               <span class="sprite-box sm">${ctx.getSpriteSvg(b.icon)}</span>
-              <div><strong>${esc(b.name)}</strong><div class="card-sub">${esc(b.cat_name)}'s Tree &middot; Lv ${bState.level} (${bState.xp}${nextLvlXp ? "/" + nextLvlXp : ""} XP)</div></div>
+              <div><strong>${esc(b.name)}</strong><div class="card-sub">${esc(ownerCatName)}'s Tree &middot; Lv ${bState.level} (${bState.xp}${nextLvlXp ? "/" + nextLvlXp : ""} XP)</div></div>
             </div>
             <span class="badge ${availPts > 0 ? "amber" : "neutral"}">${availPts} Pt${availPts === 1 ? "" : "s"}</span>
           </div>
+          ${forkRow}
           ${skillRows}
         </div>
       `;

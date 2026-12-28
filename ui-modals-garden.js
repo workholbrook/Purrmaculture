@@ -108,19 +108,20 @@
     const crowded = (slot.slot_type === "COMPANION" && c.slot_type === "PRIMARY");
 
     const guildHtml = [
-      isSpent ? `<span class="badge neutral">Spent</span>` : "",
+      isSpent ? `<span class="badge chop-pill">${ctx.getMicroIconSvg ? ctx.getMicroIconSvg("chop_clippers") : ""}<span>Chop</span></span>` : "",
       ...guild.synergies.map((g) => ctx.renderGuildPill ? ctx.renderGuildPill("synergy", g.label) : `<span class="badge green">+${esc(g.label)}</span>`),
       ...guild.antagonisms.map((g) => ctx.renderGuildPill ? ctx.renderGuildPill("clash", g.label) : `<span class="badge red">!${esc(g.label)}</span>`),
       crowded ? (ctx.renderCrowdPill ? ctx.renderCrowdPill() : `<span class="badge red">Crowds</span>`) : ""
     ].filter(Boolean).join(" ");
 
     const quickCatHtml = prev.canHarvest
-      ? ctx.renderQuickCatBanner("CAT_DORA", "Dora saves energy harvesting!")
-      : ctx.renderQuickCatBanner("CAT_TREEGLE", "Treegle saves energy on Chop & Drop!");
+      ? ctx.renderQuickCatBanner("CAT_DORA", `${(ctx.getCatName && ctx.getCatName("CAT_DORA")) || "Dora"} saves energy harvesting!`)
+      : ctx.renderQuickCatBanner("CAT_TREEGLE", `${(ctx.getCatName && ctx.getCatName("CAT_TREEGLE")) || "Treegle"} saves energy on Chop & Drop!`);
 
     const needsEarlyChopConfirm = !isSpent && !(c.item_tags && c.item_tags.coverCrop) && (slot.harvests_this_cycle || 0) === 0;
     const harvCost = ctx.calcCost(1, "scout");
     const cutCost = ctx.calcCost(1, "heavy");
+    const fmt = ctx.formatActionCost || ((o) => `${o.label}${o.energyCost ? ` (${o.energyCost}⚡)` : ""}`);
 
     let confirmBanner = "";
     if (confirmMode === "chop") {
@@ -128,7 +129,7 @@
         <div class="warn-banner">
           <strong>Cut Early?</strong> ${esc(c.label)} has not been harvested yet. Chop &amp; Drop still turns its stems into leaf mulch and feeds the soil.
           <div class="btn-row">
-            <button class="act-btn warn compact" data-action="chop-drop-close" data-slot-id="${esc(slotId)}">Yes, Chop &amp; Drop (${cutCost}⚡)</button>
+            <button class="act-btn warn compact" data-action="chop-drop-close" data-slot-id="${esc(slotId)}">${fmt({ label: "Yes, Chop & Drop", energyCost: cutCost })}</button>
             <button class="act-btn secondary compact" data-action="open-plant-actions" data-slot-id="${esc(slotId)}">Cancel</button>
           </div>
         </div>
@@ -138,7 +139,7 @@
         <div class="danger-banner">
           <strong>Rip Out Roots?</strong> Pulling roots disturbs living soil, packs clay slightly tighter, and skips free root mulch. Chop &amp; Drop is healthier for the bed!
           <div class="btn-row">
-            <button class="act-btn danger compact" data-action="rip-out-close" data-slot-id="${esc(slotId)}">Rip Out Anyway (${cutCost}⚡)</button>
+            <button class="act-btn danger compact" data-action="rip-out-close" data-slot-id="${esc(slotId)}">${fmt({ label: "Rip Out Anyway", energyCost: cutCost })}</button>
             <button class="act-btn secondary compact" data-action="open-plant-actions" data-slot-id="${esc(slotId)}">Cancel</button>
           </div>
         </div>
@@ -151,6 +152,9 @@
     const helpBtn = ctx.getFlag("guide_seen_plot_detail", "0") === "1"
       ? `<button class="help-btn" data-action="open-field-guide" data-guide-id="plot_detail" aria-label="Plant Guide">?</button>`
       : "";
+    const statusText = isSpent
+      ? "Finished its harvest cycle. Chop & Drop the dry stems onto the soil for free mulch."
+      : prev.reason;
 
     ctx.openModal(c.name, `
       <div class="card-head u-mb-8">
@@ -166,14 +170,14 @@
       ${quickCatHtml}
       ${guildHtml ? `<div class="u-chip-row u-mb-8">${guildHtml}</div>` : ""}
       <div class="${isSpent ? "warn-banner" : "tip-banner"} u-block u-mb-8">
-        <strong>Status:</strong> ${esc(prev.reason)}
+        <strong>Status:</strong> ${esc(statusText)}
         ${c.multi_harvest && !isSpent ? ` &middot; Harvests ${slot.harvests_this_cycle}/${c.max_harvests_per_cycle}` : ""}
       </div>
       ${confirmBanner}
       <div class="u-stack-sm">
-        ${prev.canHarvest ? `<button class="act-btn primary" data-action="harvest-close" data-slot-id="${esc(slotId)}">${esc(prev.label)} (${harvCost}⚡)</button>` : ""}
-        <button class="act-btn ${isSpent ? "primary" : "warn"}" ${chopAttrs}>Chop &amp; Drop (${cutCost}⚡) - Free Mulch &amp; Soil</button>
-        <button class="act-btn secondary" data-action="open-plant-actions" data-slot-id="${esc(slotId)}" data-confirm="rip">Rip Out Roots (${cutCost}⚡)</button>
+        ${prev.canHarvest ? `<button class="act-btn primary" data-action="harvest-close" data-slot-id="${esc(slotId)}">${fmt({ label: prev.label, energyCost: harvCost })}</button>` : ""}
+        <button class="act-btn ${isSpent ? "primary" : "warn"}" ${chopAttrs}>${fmt({ label: "Chop & Drop", energyCost: cutCost })} &middot; Free Mulch</button>
+        <button class="act-btn secondary" data-action="open-plant-actions" data-slot-id="${esc(slotId)}" data-confirm="rip">${fmt({ label: "Rip Out Roots", energyCost: cutCost })}</button>
         ${year >= 2 ? `<button class="act-btn secondary" data-action="open-plant-detail" data-slot-id="${esc(slotId)}">Care &amp; Soil (Year 2+)</button>` : ""}
       </div>
       <p class="card-sub u-mt-6"><strong>Tip:</strong> Chop &amp; Drop makes renewable free mulch right on the bed (0 Dry Leaves needed).</p>
@@ -257,14 +261,14 @@
 
     ctx.openModal("Weed & Sort", `
       ${firstGuideNote}
-      ${ctx.renderQuickCatBanner("CAT_DORA", "Dora saves energy sorting weeds & herbs!")}
+      ${ctx.renderQuickCatBanner("CAT_DORA", `${(ctx.getCatName && ctx.getCatName("CAT_DORA")) || "Dora"} saves energy sorting weeds & herbs!`)}
       ${ctx.renderSpriteHeader(remSprite, tone, rem.badge, rem.name, "u-mb-8")}
       <p class="u-note"><strong>${esc(rem.speaker)}:</strong> ${esc(rem.desc)}</p>
       <div class="u-stack-sm">
-        <button class="act-btn ${rem.bestAction === "SAVE_ITEM" ? "primary" : ""}" data-action="resolve-weed-sort" data-slot-id="${esc(slotId)}" data-sort="SAVE_ITEM">Save to Stash (${cost}⚡)</button>
-        <button class="act-btn" data-action="resolve-weed-sort" data-slot-id="${esc(slotId)}" data-sort="SEND_COMPOST">Send to Compost (${cost}⚡)</button>
-        <button class="act-btn ${rem.bestAction === "CHOP_DROP" ? "primary" : ""}" data-action="resolve-weed-sort" data-slot-id="${esc(slotId)}" data-sort="CHOP_DROP">Chop &amp; Drop (${cost}⚡) - Free Mulch</button>
-        <button class="act-btn ${rem.bestAction === "PULL_DISCARD" ? "warn" : ""}" data-action="resolve-weed-sort" data-slot-id="${esc(slotId)}" data-sort="PULL_DISCARD">Pull &amp; Discard (${cost}⚡)</button>
+        <button class="act-btn ${rem.bestAction === "SAVE_ITEM" ? "primary" : ""}" data-action="resolve-weed-sort" data-slot-id="${esc(slotId)}" data-sort="SAVE_ITEM">${(ctx.formatActionCost || ((o) => `${o.label} (${o.energyCost}⚡)`))({ label: "Save to Stash", energyCost: cost })}</button>
+        <button class="act-btn" data-action="resolve-weed-sort" data-slot-id="${esc(slotId)}" data-sort="SEND_COMPOST">${(ctx.formatActionCost || ((o) => `${o.label} (${o.energyCost}⚡)`))({ label: "Send to Compost", energyCost: cost })}</button>
+        <button class="act-btn ${rem.bestAction === "CHOP_DROP" ? "primary" : ""}" data-action="resolve-weed-sort" data-slot-id="${esc(slotId)}" data-sort="CHOP_DROP">${(ctx.formatActionCost || ((o) => `${o.label} (${o.energyCost}⚡)`))({ label: "Chop & Drop", energyCost: cost })} &middot; Free Mulch</button>
+        <button class="act-btn ${rem.bestAction === "PULL_DISCARD" ? "warn" : ""}" data-action="resolve-weed-sort" data-slot-id="${esc(slotId)}" data-sort="PULL_DISCARD">${(ctx.formatActionCost || ((o) => `${o.label} (${o.energyCost}⚡)`))({ label: "Pull & Discard", energyCost: cost })}</button>
       </div>
       <p class="card-sub u-mt-6"><strong>Tip:</strong> Chop &amp; Drop makes renewable free mulch right on the bed (costs 0 Dry Leaves).</p>
     `);
@@ -290,6 +294,7 @@
     }
     const cat = ctx.getActiveCat();
     const plantCost = ctx.calcCost(2, "scout");
+    const fmt = ctx.formatActionCost || ((o) => `${o.label}${o.energyCost ? ` (${o.energyCost}⚡)` : ""}`);
     const season = ctx.getFlag("season", "Spring");
     const day = ctx.getIntFlag("day", 1);
     const esc = ctx.esc;
@@ -339,7 +344,11 @@
         const c = item.plant;
         const qty = ctx.getItemQty(c.seed_item_id);
         const verbs = ctx.H.getHarvestLabels(c);
-        const cardCls = item.overcrowding ? "crowded" : (item.window.state === "IDEAL" && item.score >= 100) ? "ideal" : item.score < 60 ? "low-eff" : "";
+        // BUG-19(c): Companion/Helper species must NOT get green "ideal" highlight inside Primary slots
+        const isMismatchInPrimary = (slot.slot_type === "PRIMARY" && c.slot_type === "COMPANION");
+        const cardCls = item.overcrowding ? "crowded"
+          : (!isMismatchInPrimary && item.window.state === "IDEAL" && item.score >= 100) ? "ideal"
+          : item.score < 60 ? "low-eff" : "";
         const winHtml = ctx.renderWindowPill ? ctx.renderWindowPill(item.window) : `<span class="badge green">${esc(item.window.label)}</span>`;
         const effHtml = ctx.renderEfficiencyPill ? ctx.renderEfficiencyPill(item.efficiencyBadge) : "";
         const rotHtml = ctx.renderRotationPill ? ctx.renderRotationPill(item.rotation) : "";
@@ -356,7 +365,7 @@
                   <div class="card-sub">${esc(verbs.primaryVerb)} ${c.game_culinary_day}d &middot; ${esc(verbs.seedVerb)} ${c.game_botanical_day}d</div>
                 </div>
               </div>
-              <button class="act-btn ${item.overcrowding ? "warn" : "primary"} compact" data-action="plant-seed" data-slot-id="${esc(slotId)}" data-crop-id="${esc(c.crop_id)}">Plant (${plantCost}⚡)</button>
+              <button class="act-btn ${item.overcrowding ? "warn" : "primary"} compact" data-action="plant-seed" data-slot-id="${esc(slotId)}" data-crop-id="${esc(c.crop_id)}">${fmt({ label: "Plant", energyCost: plantCost })}</button>
             </div>
             <div class="u-chip-row u-mt-6">${winHtml} ${effHtml} ${synHtml} ${clashHtml} ${rotHtml}</div>
             ${item.notes.length ? `<div class="card-sub u-mt-4 ${item.overcrowding ? "u-danger-text" : ""}">${esc(item.notes[0])}</div>` : ""}
@@ -366,7 +375,7 @@
     }
 
     ctx.openModal(`Plant ${slot.slot_type === "PRIMARY" ? "Primary" : "Companion"}`,
-      ctx.renderQuickCatBanner("CAT_DORA", "Dora saves energy when planting!") + staminaBanner + slotHint + listHtml
+      ctx.renderQuickCatBanner("CAT_DORA", `${(ctx.getCatName && ctx.getCatName("CAT_DORA")) || "Dora"} saves energy when planting!`) + staminaBanner + slotHint + listHtml
     );
   }
 
