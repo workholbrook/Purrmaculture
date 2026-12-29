@@ -354,7 +354,7 @@
     } else if (logTab === "releases") {
       const pr = ctx.SPRING.plannedReleases;
       contentHtml = `
-        <button class="act-btn primary compact u-full u-mb-8" data-action="open-whats-new">What's New in v${esc(ctx.APP_VERSION_SHORT || "6.3.0")}</button>
+        <button class="act-btn primary compact u-full u-mb-8" data-action="open-whats-new">What's New in v${esc(ctx.APP_VERSION_SHORT || "6.3.1")}</button>
         <div class="takeaway-box u-mt-0"><strong>${esc(pr.nextReleaseTitle)}</strong><br>${esc(pr.nextReleaseSummary)}</div>
         ${renderMilestoneList(pr.milestones)}
         <p class="card-sub">Suggested by playtester ${esc(pr.suggestedBy)}.</p>
@@ -436,7 +436,7 @@
         <button class="act-btn ${largeTextOn ? "selected" : "secondary"}" data-action="toggle-large-text">Large Text: ${largeTextOn ? "On" : "Off"}</button>
         <button class="act-btn ${hapticsOn ? "selected" : "secondary"}" data-action="toggle-haptics">Haptic Vibration: ${hapticsOn ? "On" : "Off"}</button>
         <button class="act-btn ${wxFxOn ? "selected" : "secondary"}" data-action="toggle-weather-fx">Weather Effects: ${wxFxOn ? "On" : "Off"}</button>
-        <button class="act-btn secondary" data-action="open-whats-new">What's New (v${ctx.esc(ctx.APP_VERSION_SHORT || "6.3.0")})</button>
+        <button class="act-btn secondary" data-action="open-whats-new">What's New (v${ctx.esc(ctx.APP_VERSION_SHORT || "6.3.1")})</button>
         <button class="act-btn secondary" data-action="open-planned-releases">Planned Releases &amp; Roadmap</button>
         <button class="act-btn secondary" data-action="replay-intro">Replay Intro</button>
         ${ctx.ENABLE_PLAYTEST_MODAL

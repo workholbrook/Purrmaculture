@@ -107,8 +107,8 @@
     }
 
     if (cleared && !cfBuilt) {
-      const cfHelp = ctx.getFlag("guide_seen_cold_frame", "0") === "1" ? `<button class="help-btn" data-action="open-field-guide" data-guide-id="cold_frame" aria-label="Cold Frame Guide">?</button>` : "";
-      html += `<div class="card ${trUnlocked ? "priority-spotlight" : ""}" data-yard-station="cold_frame"><div class="card-head"><div class="card-title-row"><span class="sprite-box">${ctx.getSpriteSvg("cold_frame")}</span><div><h3 class="card-title">Mini Sun-Box (Cold Frame)</h3><p class="card-sub">${trUnlocked ? `${esc(trName)} can assemble your Day 1 plot.` : `Needs ${esc(trName)}'s paws to build.`}</p></div></div>${cfHelp}</div><div class="btn-row"><button class="act-btn primary ${pulse("build_cold_frame")}" data-action="rebuild-cold-frame">${fmt({ label: "Build Cold Frame", energyCost: ctx.calcCost(2, "heavy") })}</button></div></div>`;
+      const cfHelp = ctx.getFlag("guide_seen_cold_frame", "0") === "1" ? `<button class="help-btn" data-action="open-field-guide" data-guide-id="cold_frame" aria-label="Bed 1 Guide">?</button>` : "";
+      html += `<div class="card ${trUnlocked ? "priority-spotlight" : ""}" data-yard-station="cold_frame"><div class="card-head"><div class="card-title-row"><span class="sprite-box">${ctx.getSpriteSvg("cold_frame")}</span><div><h3 class="card-title">Bed 1 (Broken Frame)</h3><p class="card-sub">${trUnlocked ? `${esc(trName)} can rebuild your Day 1 garden bed.` : `Needs ${esc(trName)}'s paws to rebuild.`}</p></div></div>${cfHelp}</div><div class="btn-row"><button class="act-btn primary ${pulse("build_cold_frame")}" data-action="rebuild-cold-frame">${fmt({ label: "Rebuild Bed 1", energyCost: ctx.calcCost(2, "heavy") })}</button></div></div>`;
     }
 
     if (trUnlocked && !compostPromoted) html += buildCompostCard();

@@ -386,7 +386,7 @@
     }
     ctx.setModalReopen(null);
     const esc = ctx.esc;
-    const candidates = ctx.qAll("SELECT * FROM plots WHERE is_cold_frame = 0 AND bed_number > 1 ORDER BY bed_number ASC");
+    const candidates = ctx.qAll("SELECT * FROM plots WHERE is_cold_frame = 0 ORDER BY bed_number ASC");
     if (!candidates.length) {
       ctx.openModal("Cold Frame Upgrade", `<p class="u-note">All beds are already upgraded to Cold Frames!</p><button class="act-btn primary u-full" data-action="close-modal">Done</button>`);
       return true;
@@ -398,10 +398,26 @@
       </button>
     `).join("");
     ctx.openModal("Upgrade Bed to Cold Frame", `
-      ${ctx.renderSpriteHeader("item_window_pane", "blue", "Window Pane Upgrade", "Pick a bed (Beds 2 to 5)", "u-mb-8")}
+      ${ctx.renderSpriteHeader("item_window_pane", "blue", "Window Pane Upgrade", "Pick a bed (Bed 1 to Bed 5)", "u-mb-8")}
       <p class="u-note">Consumes <strong>1 Salvaged Window Pane</strong> and enables Frost Watch protection immediately.</p>
       <div class="u-stack">${rows}</div>
     `);
+    return true;
+  }
+
+  function openSecondWindowPaneModal() {
+    ctx.setModalReopen(null);
+    const esc = ctx.esc;
+    const nextBed = ctx.qOne("SELECT name FROM plots WHERE unlocked = 1 AND is_cold_frame = 0 ORDER BY bed_number ASC LIMIT 1");
+    const targetTxt = nextBed ? `${esc(nextBed.name)} or another open bed` : "your next unlocked bed";
+    ctx.openModal("Second Window Pane Found!", `
+      ${ctx.renderSpriteHeader("item_window_pane", "blue", "Extra Glass Pane", "+1 Salvaged Window Pane", "u-mb-8")}
+      <p class="u-note">Nice find! Open your <strong>Stash</strong> and apply this extra glass pane to ${targetTxt} for Frost Watch protection and warm early-spring planting.</p>
+      <div class="u-stack-sm">
+        <button class="act-btn primary u-full" data-action="close-and-tab" data-tab="stash">Open Stash</button>
+        <button class="act-btn secondary u-full" data-action="close-modal">Save for Later</button>
+      </div>
+    `, true);
     return true;
   }
 
@@ -412,6 +428,7 @@
     openPlantDetailModal,
     openWeedSortModal,
     openSeedPicker,
-    openColdFrameUpgradeModal
+    openColdFrameUpgradeModal,
+    openSecondWindowPaneModal
   };
 })();

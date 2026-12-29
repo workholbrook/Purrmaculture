@@ -157,7 +157,7 @@
 
     if (!plots.length) {
       const trName = (ctx.getCatName && ctx.getCatName("CAT_TREEGLE")) || "Treegle";
-      html += `<div class="card"><h3 class="card-title">No Plots Open Yet</h3><p class="card-sub">Build Bed 1 (Cold Frame) with ${esc(trName)} in the Yard tab first.</p></div>`;
+      html += `<div class="card"><h3 class="card-title">No Plots Open Yet</h3><p class="card-sub">Rebuild Bed 1 with ${esc(trName)} in the Yard tab first.</p></div>`;
     }
 
     for (const p of plots) {
@@ -174,8 +174,14 @@
 
       const bedPulse = (g.showPulse && g.targetPlotId === p.plot_id && g.targetAction !== "soil_test" && !isExpanded) ? "pulse-target" : "";
       const testPulse = (g.showPulse && g.targetAction === "soil_test" && g.targetPlotId === p.plot_id) ? "pulse-target" : "";
+      const upgradeLabels = ctx.BED_UPGRADE_LABELS || { cold_frame: "Cold Frame" };
+      const plotUpgrades = ctx.getPlotUpgrades ? ctx.getPlotUpgrades(p) : (p.is_cold_frame ? ["cold_frame"] : []);
+      const upgradeBadges = plotUpgrades.map((u) => {
+        const lbl = upgradeLabels[u] || u;
+        return (u === "cold_frame" && ctx.renderPill) ? ctx.renderPill("cf", "blue", lbl, "cf") : `<span class="badge blue">${esc(lbl)}</span>`;
+      });
       const guildBadges = [
-        p.is_cold_frame ? (ctx.renderPill ? ctx.renderPill("cf", "blue", "Cold Frame", "cf") : `<span class="badge blue">Cold Frame</span>`) : "",
+        ...upgradeBadges,
         prepBlocked ? `<span class="badge prep-badge">Soil Prep &middot; Plant Tomorrow</span>` : "",
         ...guild.synergies.map((gx) => ctx.renderGuildPill ? ctx.renderGuildPill("synergy", gx.label) : `<span class="badge green">+${esc(gx.label)}</span>`),
         ...guild.antagonisms.map((gx) => ctx.renderGuildPill ? ctx.renderGuildPill("clash", gx.label) : `<span class="badge red">!${esc(gx.label)}</span>`),
