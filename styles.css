@@ -604,14 +604,41 @@ button.decision-choice-btn:active {
 
 /* US-4.4: Bottom HUD Debuff Chip */
 .cat-debuff-chip {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
   margin-top: 2px;
-  font-size: 9.5px; font-weight: 800;
+  font-size: 9.5px; font-weight: 800; line-height: 1.1;
   padding: 1px 5px; border-radius: 999px;
   background: #fee2e2; color: #991b1b; border: 1px solid #f87171;
-  white-space: nowrap;
+  white-space: nowrap; max-width: 100%;
 }
 .cat-debuff-chip.amber { background: #fef3c7; color: #78350f; border-color: #f59e0b; }
+.debuff-cue-icon { display: inline-flex; width: 11px; height: 11px; flex-shrink: 0; }
+.debuff-cue-icon svg { width: 100%; height: 100%; display: block; }
+
+/* v6.3.1: Visual Overview Click-Through Deck */
+.ov-slide-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+.ov-slide-card {
+  background: var(--bg-accent, #f7f1e3); border: 1.5px solid var(--border, #d8ccb8);
+  border-radius: 12px; padding: 12px; margin-bottom: 8px;
+}
+.ov-slide-title { text-align: center; margin-bottom: 8px; }
+.ov-slide-tray {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 8px; padding: 10px 8px; margin-bottom: 8px;
+  background: var(--surface, #fffdf7); border: 1px solid var(--border, #d8ccb8); border-radius: 10px;
+}
+.ov-preview-item { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 44px; }
+.ov-preview-label { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.ov-micro-box { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: var(--bg-accent, #f0f7f2); color: #2563eb; }
+.ov-micro-box.is-water { color: #0284c7; }
+.ov-micro-box svg { width: 20px; height: 20px; }
+.ov-slot-sample { pointer-events: none; }
+.ov-slide-copy { margin: 0; font-size: 13px; line-height: 1.45; text-align: center; color: var(--ink); }
+body.large-text .ov-slide-copy { font-size: 14.5px; }
+body.large-text .cat-debuff-chip { font-size: 10.5px; }
 
 /* US-4.33: High-Contrast Navigation Tabs (Unmistakable Selected Yard/Plots/Stash/Crew State) */
 .nav-action-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 6px; }

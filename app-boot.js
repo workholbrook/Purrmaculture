@@ -239,6 +239,7 @@
       toggleHaptics: UI_CORE.toggleHaptics,
       toggleWeatherFx: UI_CORE.toggleWeatherFx,
       openOverviewModal: UI_OVERVIEWS.openOverviewModal,
+      stepOverviewSlide: UI_OVERVIEWS.stepOverviewSlide,
       maybeOpenOverview: UI_OVERVIEWS.maybeOpenOverview,
       maybeOpenFirstHarvestOverview: UI_OVERVIEWS.maybeOpenFirstHarvestOverview,
       buildUnlockedOverviewsHtml: UI_OVERVIEWS.buildUnlockedOverviewsHtml,

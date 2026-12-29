@@ -76,11 +76,45 @@
         badge: "Part 2 of 5",
         icon: "crop_clover",
         summary: "Quick tour of planting spots, Soil Tests, Water, and all 4 amendments.",
-        items: [
-          { label: "Primary vs. Companion", text: "Primary spots fit main veggies. Companion spots hold flowers, herbs, or clover that help neighbors." },
-          { label: "Soil Test & Water", text: "Tap Soil Test with Doc each morning to see Good, Okay, or Bad tiers. Water keeps soil moist so roots grow steadily." },
-          { label: "Compost & Mulch", text: "Compost feeds soil nutrients and loosens clay. Mulch blankets soil with leaves so water lasts longer." },
-          { label: "Biochar & Wood Ash", text: "Biochar helps clay drain and hold moisture long-term. Wood Ash adds mineral strength and helps sticky clay crumble." }
+        slides: [
+          {
+            title: "Planting Spots",
+            preview: [
+              { kind: "slot", cls: "primary", label: "Primary" },
+              { kind: "sprite", key: "crop_tomato", label: "Tomato" },
+              { kind: "slot", cls: "companion", label: "Companion" },
+              { kind: "sprite", key: "crop_clover", label: "Clover" }
+            ],
+            text: "Primary spots hold main veggies. Companion spots hold flowers, herbs, or clover that help neighbors."
+          },
+          {
+            title: "Soil Test & Water",
+            preview: [
+              { kind: "sprite", key: "cat_doc", label: "Doc" },
+              { kind: "stoplight", cls: "good", label: "Good" },
+              { kind: "stoplight", cls: "okay", label: "Okay" },
+              { kind: "stoplight", cls: "bad", label: "Bad" },
+              { kind: "micro", key: "water_drop", tone: "is-water", label: "Water" }
+            ],
+            text: "Tap Soil Test with Doc each morning to read your soil. Water keeps roots growing steadily."
+          },
+          {
+            title: "Compost & Mulch",
+            preview: [
+              { kind: "sprite", key: "compost", label: "Compost" },
+              { kind: "sprite", key: "item_dry_leaves", label: "Dry Leaves" },
+              { kind: "sprite", key: "item_fresh_greens", label: "Greens" }
+            ],
+            text: "Compost feeds soil and loosens clay. Leaf Mulch blankets soil so moisture lasts longer."
+          },
+          {
+            title: "Biochar & Wood Ash",
+            preview: [
+              { kind: "sprite", key: "biochar", label: "Biochar" },
+              { kind: "sprite", key: "item_wood_ash", label: "Wood Ash" }
+            ],
+            text: "Biochar helps clay drain and hold water long-term. Wood Ash adds minerals so sticky clay crumbles."
+          }
         ],
         cta: "See Spot Tour"
       },

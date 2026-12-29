@@ -115,6 +115,7 @@
     register("open-field-guide", (el) => api.openFieldGuide(el.dataset.guideId, false, el.dataset.requireUnlocked === "1"));
     register("open-unlock-modal", (el) => api.openUnlockModal(el.dataset.unlockId, false, el.dataset.requireUnlocked === "1"));
     register("open-overview-modal", (el) => api.openOverviewModal(el.dataset.overviewId, false, el.dataset.requireUnlocked === "1"));
+    register("overview-step", (el) => api.stepOverviewSlide && api.stepOverviewSlide(el.dataset.dir || "next"));
 
     register("step-intro", (el) => api.stepIntro(Number(el.dataset.step) || 0));
     register("finish-intro", () => api.finishIntro());

@@ -301,12 +301,12 @@ check("Curated 4 warm crops valid in Cold Frame D1-5 & gated on unprotected beds
   } finally { env.db.close(); }
 });
 
-// 7. ?v=631b cache-busters, visual-first RELEASE_NOTES, docs sync & zero legacy bed names
-check("?v=631b synced, visual What's New <= 5 cards, docs & ROADMAP reflect v6.3.1", () => {
+// 7. ?v=631c cache-busters, visual-first RELEASE_NOTES, docs sync & zero legacy bed names
+check("?v=631c synced, visual What's New <= 5 cards, docs & ROADMAP reflect v6.3.1", () => {
   for (const f of ["index.html", "privacy.html", "changelog.html"]) {
     const html = read(f);
-    assert.ok(html.includes("?v=631b"), `${f} missing ?v=631b`);
-    assert.ok(!/\?v=630([^a-z0-9]|$)|\?v=631([^a-z0-9]|$)/.test(html), `${f} has stale ?v=630/?v=631`);
+    assert.ok(html.includes("?v=631c"), `${f} missing ?v=631c`);
+    assert.ok(!/\?v=630([^a-z0-9]|$)|\?v=631b?([^a-z0-9]|$)/.test(html), `${f} has stale ?v=630/?v=631/?v=631b`);
     assert.ok(html.includes('http-equiv="Content-Security-Policy"'), `${f} missing CSP meta`);
   }
   const env = bootEnv();
@@ -325,7 +325,7 @@ check("?v=631b synced, visual What's New <= 5 cards, docs & ROADMAP reflect v6.3
     assert.ok(!content.includes("Bed 1 (Cold Frame)"), `${src} contains legacy Bed 1 (Cold Frame)`);
     assert.ok(!content.includes("Mini Sun-Box"), `${src} contains legacy Mini Sun-Box`);
   }
-  return "HTML ?v=631b, RELEASE_NOTES, docs & normalized bed sweep clean";
+  return "HTML ?v=631c, RELEASE_NOTES, docs & normalized bed sweep clean";
 });
 
 // 8. Version-aware catch-up stepper, changelog anchors & data-action parity
@@ -348,9 +348,28 @@ check("getMissedReleases ordering, archive anchors & whats-new data-action parit
     const wnSrc = read("ui-whats-new.js");
     assert.ok(wnSrc.includes('data-action="whats-new-next"'), "ui-whats-new.js missing whats-new-next button");
     assert.ok(wnSrc.includes('data-version="'), "ui-whats-new.js missing data-version switcher pills");
-    assert.ok(read("index.html").includes("./ui-whats-new.js?v=631b"), "index.html missing ui-whats-new.js?v=631b");
+    assert.ok(read("index.html").includes("./ui-whats-new.js?v=631c"), "index.html missing ui-whats-new.js?v=631c");
     return "catch-up queue, #v6-3-0/#v6-3-1 anchors & actions OK";
   } finally { env.db.close(); }
+});
+
+// 9. Cat Dock debuff pills & 4-card visual first_bed overview deck
+check("Cat Dock debuff pills drop trailing '?' & first_bed renders 4 visual slides", () => {
+  const yardSrc = read("ui-tabs-yard.js");
+  assert.ok(!yardSrc.includes("Tummy ?") && !yardSrc.includes(" ?</span>"), "Trailing ' ?' remains on Cat Dock debuff pill");
+  assert.ok(yardSrc.includes('data-action="show-debuff-hint"'), "Debuff pill missing show-debuff-hint action");
+  assert.ok(yardSrc.includes("debuff-cue-icon"), "Debuff pill missing visual icon cue");
+  const env = bootEnv();
+  try {
+    const fb = env.SPRING.overviewModals.first_bed;
+    assert.ok(fb && Array.isArray(fb.slides) && fb.slides.length === 4, "first_bed must have 4 click-through slides");
+    for (const s of fb.slides) {
+      assert.ok(s.title && s.text && Array.isArray(s.preview) && s.preview.length >= 2, `Slide invalid: ${s.title}`);
+    }
+  } finally { env.db.close(); }
+  assert.ok(read("purr-actions.js").includes('register("overview-step"'), "purr-actions.js missing overview-step action");
+  assert.ok(read("ui-overviews.js").includes('data-action="overview-step"'), "ui-overviews.js missing overview-step buttons");
+  return "debuff cue clean & 4-card first_bed deck verified";
 });
 
 console.log(`=== Summary: ${passed} passed, ${failed} failed ===`);

@@ -291,10 +291,11 @@
     const catButtons = cats.map((c) => {
       const tummy = c.cat_id === "CAT_DORA" && ctx.getFlag("DORA_TUMMY_UPSET", "0") === "1";
       let debuffChip = "";
+      const teaCue = `<span class="debuff-cue-icon" aria-hidden="true">${ctx.getSpriteSvg("item_tea")}</span>`;
       if (tummy) {
-        debuffChip = `<span class="cat-debuff-chip" role="button" tabindex="0" data-action="show-debuff-hint" data-cat-id="${esc(c.cat_id)}" data-debuff="tummy" title="Tap for cure hint">Tummy ?</span>`;
+        debuffChip = `<span class="cat-debuff-chip" role="button" tabindex="0" data-action="show-debuff-hint" data-cat-id="${esc(c.cat_id)}" data-debuff="tummy" title="Tap for cure hint">${teaCue}<span>Tummy</span></span>`;
       } else if (c.debuff) {
-        debuffChip = `<span class="cat-debuff-chip amber" role="button" tabindex="0" data-action="show-debuff-hint" data-cat-id="${esc(c.cat_id)}" data-debuff="giggles" title="Tap for cure hint">Giggles ${c.debuff_turns} ?</span>`;
+        debuffChip = `<span class="cat-debuff-chip amber" role="button" tabindex="0" data-action="show-debuff-hint" data-cat-id="${esc(c.cat_id)}" data-debuff="giggles" title="Tap for cure hint">${teaCue}<span>Giggles &middot; ${c.debuff_turns}</span></span>`;
       }
       const isSelected = c.cat_id === activeCatId;
       // US-4.48 (Guardrail 5): Calm during normal play; red exhausted + green available ONLY when selected cat has 0 energy
