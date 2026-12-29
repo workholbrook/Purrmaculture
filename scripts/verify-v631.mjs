@@ -1,0 +1,332 @@
+#!/usr/bin/env node
+// Purr-maculture v6.3.1 Verification Suite (zero deps, node:sqlite)
+// Run: node scripts/verify-v631.mjs
+
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+
+let passed = 0;
+let failed = 0;
+
+function check(name, fn) {
+  try {
+    const detail = fn();
+    passed += 1;
+    console.log(`PASS: ${name}${detail ? ` (${detail})` : ""}`);
+  } catch (err) {
+    failed += 1;
+    console.error(`FAIL: ${name}\n  ${err && err.stack ? err.stack.split("\n").slice(0, 4).join("\n  ") : err}`);
+  }
+}
+
+function adapter(db) {
+  return {
+    run(sql) { db.exec(sql); },
+    prepare(sql) {
+      const stmt = db.prepare(sql);
+      const isReader = /^\s*(SELECT|PRAGMA|WITH|EXPLAIN)\b/i.test(sql);
+      let bound = []; let rows = null; let idx = -1; let done = false;
+      return {
+        bind(p = []) { bound = Array.isArray(p) ? p : []; rows = null; idx = -1; done = false; },
+        step() {
+          if (done) return false;
+          if (!isReader) { stmt.run(...bound); done = true; return false; }
+          if (rows === null) rows = stmt.all(...bound);
+          idx += 1;
+          if (idx >= rows.length) { done = true; return false; }
+          return true;
+        },
+        getAsObject() { return (rows && idx >= 0 && idx < rows.length) ? Object.assign({}, rows[idx]) : {}; },
+        free() { rows = null; }
+      };
+    }
+  };
+}
+
+function bootEnv(seedFn) {
+  const db = new DatabaseSync(":memory:");
+  const events = { stories: [], secondPane: 0, fieldGuides: [], toasts: [] };
+  const sb = {
+    console, Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp, Error,
+    parseInt, parseFloat, isNaN, Promise, setTimeout, clearTimeout
+  };
+  sb.window = sb;
+  sb.globalThis = sb;
+  const vctx = vm.createContext(sb);
+  for (const f of [
+    "plants-midwest-6a.js", "spring-data.js", "spring-story-expansion.js",
+    "purr-config.js", "db.js", "db-schema.js", "sim-core.js",
+    "sim-yard.js", "sim-garden.js", "sim-story.js", "sim-rhythm.js"
+  ]) {
+    vm.runInContext(read(f), vctx, { filename: f });
+  }
+  const CFG = sb.PURR_CONFIG;
+  const DB = sb.PURR_DB;
+  const SCHEMA = sb.PURR_DB_SCHEMA;
+  const CORE = sb.PURR_SIM_CORE;
+  const YARD = sb.PURR_SIM_YARD;
+  const GARDEN = sb.PURR_SIM_GARDEN;
+  const STORY = sb.PURR_SIM_STORY;
+  const RHYTHM = sb.PURR_SIM_RHYTHM;
+  const PLANT_PACK = CFG.getPlantPack(CFG.REGION_ID);
+  const H = CFG.ensurePackHelpers(PLANT_PACK);
+  const SPRING = CFG.getSpringData();
+
+  let activeCatId = "CAT_HOPE";
+  let expandedPlotId = null;
+  let activeTab = "yard";
+  DB.init(CFG);
+  DB.setDb(adapter(db));
+
+  const shared = Object.assign({}, CFG, {
+    PLANT_PACK, H, SPRING,
+    getDb: DB.getDb, execSql: DB.execSql, qAll: DB.qAll, qOne: DB.qOne,
+    withTx: DB.withTx, getFlag: DB.getFlag, getIntFlag: DB.getIntFlag,
+    setFlag: DB.setFlag, addLog: DB.addLog, saveDb: () => {},
+    getActiveCatId: () => activeCatId, setActiveCatId: (id) => { activeCatId = id; },
+    getExpandedPlotId: () => expandedPlotId, setExpandedPlotId: (id) => { expandedPlotId = id; },
+    setActiveTab: (t) => { activeTab = t; }, getActiveTab: () => activeTab,
+    renderAll: () => {}, triggerHaptic: () => {}, applyWeatherAtmosphere: () => {},
+    closeModal: () => {}, openModal: () => {}, openOutOfEnergyModal: () => {},
+    openFieldGuide: (id) => events.fieldGuides.push(id),
+    maybeOpenUnlockModal: () => false, enqueueUnlockModal: () => false,
+    maybeOpenOverview: () => false, openOverviewModal: () => false,
+    openStoryEvent: (id) => { events.stories.push(id); return true; },
+    openSecondWindowPaneModal: () => { events.secondPane += 1; return true; },
+    showToast: (m) => events.toasts.push(m),
+    bumpDailyStat: () => {}
+  });
+  Object.assign(shared, {
+    COMPOST_GREEN_IDS: CORE.COMPOST_GREEN_IDS,
+    calcBucketLevel: SCHEMA.calcBucketLevel,
+    calcCrewLevel: SCHEMA.calcCrewLevel,
+    syncReadySkillStates: SCHEMA.syncReadySkillStates,
+    getItemQty: CORE.getItemQty, addItemQty: CORE.addItemQty,
+    findAvailableGreen: CORE.findAvailableGreen, getActiveCat: CORE.getActiveCat,
+    getCatName: CORE.getCatName, calcCostForCat: CORE.calcCostForCat,
+    calcCost: CORE.calcCost, getEffectiveSpotSoil: CORE.getEffectiveSpotSoil,
+    isPlotCrowded: CORE.isPlotCrowded, hasActiveSkill: CORE.hasActiveSkill,
+    bumpActionSeq: CORE.bumpActionSeq, spendStamina: CORE.spendStamina,
+    awardXp: CORE.awardXp, triggerDiscoveryRoll: CORE.triggerDiscoveryRoll,
+    getPlotUpgrades: CORE.getPlotUpgrades, isBedPrepBlocked: CORE.isBedPrepBlocked,
+    isPlantingIntroSeen: CORE.isPlantingIntroSeen,
+    findNextStoryForTrigger: STORY.findNextStoryForTrigger,
+    findStoryById: STORY.findStoryById, resolveStoryChoice: STORY.resolveStoryChoice,
+    maybeTriggerYardForageStory: () => {
+      const ev = STORY.findNextStoryForTrigger("YARD_FORAGE");
+      if (ev) { events.stories.push(ev.id); return true; }
+      return false;
+    }
+  });
+  SCHEMA.init(shared); CORE.init(shared); YARD.init(shared);
+  GARDEN.init(shared); STORY.init(shared); RHYTHM.init(shared);
+
+  if (seedFn) seedFn(db, shared);
+  else SCHEMA.seedFreshDb();
+
+  return { db, CFG, DB, SCHEMA, CORE, YARD, GARDEN, STORY, RHYTHM, PLANT_PACK, H, SPRING, shared, events };
+}
+
+function assertIntegrity(db, label) {
+  assert.equal(db.prepare("PRAGMA quick_check;").all()[0].quick_check, "ok", `${label}: quick_check failed`);
+  assert.equal(db.prepare("PRAGMA foreign_key_check;").all().length, 0, `${label}: foreign_key_check failed`);
+}
+
+console.log("=== Purrmaculture v6.3.1 Verification ===");
+
+// 1. Fresh DB normalized Bed 1-5 state
+check("Fresh DB creates Bed 1-5 with normalized names & Bed 1 broken/un-upgraded", () => {
+  const env = bootEnv();
+  try {
+    assertIntegrity(env.db, "fresh-v631");
+    const plots = env.db.prepare("SELECT * FROM plots ORDER BY bed_number").all();
+    assert.equal(plots.length, 5);
+    assert.deepEqual(plots.map((p) => p.name), ["Bed 1", "Bed 2", "Bed 3", "Bed 4", "Bed 5"]);
+    for (const p of plots) assert.equal(p.upgrades_json, "[]");
+    const b1 = plots[0];
+    assert.equal(b1.unlocked, 0);
+    assert.equal(b1.is_cold_frame, 0);
+    assert.equal(b1.protects_frost, 0);
+    assert.equal(b1.prep_ready_day, 0);
+    const b1Rem = env.db.prepare("SELECT COUNT(*) AS n FROM plot_plants WHERE plot_id='PLOT_COLD_FRAME' AND remnant_id != ''").get().n;
+    assert.equal(b1Rem, 0);
+    return "Bed 1..5 clean, Bed 1 broken & 0 remnants";
+  } finally { env.db.close(); }
+});
+
+// 2. Migrations from 6.2c, 6.2c2a, and 6.3 -> 6.3.1
+for (const oldVer of ["6.2c", "6.2c2a", "6.3"]) {
+  check(`Idempotent migration ${oldVer} -> 6.3.1 preserves Cold Frame & backfills pane flags`, () => {
+    const env = bootEnv((db, shared) => {
+      shared.getDb().run(`
+        CREATE TABLE app_meta (key TEXT PRIMARY KEY, val TEXT);
+        CREATE TABLE story_flags (flag_key TEXT PRIMARY KEY, flag_val TEXT);
+        CREATE TABLE cats (cat_id TEXT PRIMARY KEY, name TEXT, age_years INTEGER, role_title TEXT, domain TEXT, specialty_discount INTEGER, stamina INTEGER, max_stamina INTEGER, unlocked INTEGER, debuff TEXT DEFAULT '', debuff_turns INTEGER DEFAULT 0, sprite_key TEXT);
+        CREATE TABLE inventory (item_id TEXT PRIMARY KEY, name TEXT, category TEXT, qty INTEGER, sprite_key TEXT, tags_json TEXT DEFAULT '{}', desc_text TEXT DEFAULT '');
+        CREATE TABLE discovered_plants (crop_id TEXT PRIMARY KEY, unlocked_day INTEGER, source TEXT);
+        CREATE TABLE skill_buckets (bucket_id TEXT PRIMARY KEY, xp INTEGER, level INTEGER, points_earned INTEGER, points_spent INTEGER);
+        CREATE TABLE crew_skills (skill_id TEXT PRIMARY KEY, status TEXT, skill_xp INTEGER, unlocked_day INTEGER);
+        CREATE TABLE plots (plot_id TEXT PRIMARY KEY, name TEXT, location TEXT, unlocked INTEGER, unlock_day INTEGER, n REAL, p REAL, k REAL, clay REAL, clay_floor REAL, water REAL, organic_matter REAL, mulch_depth_inches REAL DEFAULT 0, has_biochar INTEGER DEFAULT 0, tested_today INTEGER DEFAULT 0, last_plant_family TEXT DEFAULT 'None', protects_frost INTEGER DEFAULT 0, season_mulch_events INTEGER DEFAULT 0, season_taproot_events INTEGER DEFAULT 0, season_biochar_events INTEGER DEFAULT 0, season_compaction_events INTEGER DEFAULT 0);
+        CREATE TABLE plot_plants (slot_id TEXT PRIMARY KEY, plot_id TEXT NOT NULL, slot_type TEXT NOT NULL, slot_index INTEGER NOT NULL, crop_id TEXT NOT NULL, remnant_id TEXT DEFAULT '', is_volunteer INTEGER DEFAULT 0, planted_day INTEGER DEFAULT 0, days_grown REAL DEFAULT 0, growth_stage INTEGER DEFAULT 0, watered_today INTEGER DEFAULT 0, yield_bonus INTEGER DEFAULT 0, health_pct INTEGER DEFAULT 100, shock_days INTEGER DEFAULT 0, last_harvest_day INTEGER DEFAULT -1, harvests_this_cycle INTEGER DEFAULT 0, harvest_cooldown_left INTEGER DEFAULT 0, is_vernalized INTEGER DEFAULT 0, is_mulched INTEGER DEFAULT 0, is_dormant INTEGER DEFAULT 0, established_years INTEGER DEFAULT 0, last_plant_family TEXT DEFAULT 'None', spot_n_mod REAL DEFAULT 0, spot_p_mod REAL DEFAULT 0, spot_k_mod REAL DEFAULT 0, spot_water_mod REAL DEFAULT 0, spot_clay_mod REAL DEFAULT 0, FOREIGN KEY (plot_id) REFERENCES plots(plot_id));
+        CREATE TABLE log_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, day INTEGER, season TEXT, category TEXT, title TEXT, body TEXT);
+        CREATE TABLE crew_todos (todo_id TEXT PRIMARY KEY, assigned_cat_id TEXT, title TEXT, detail TEXT, status TEXT, created_day INTEGER);
+        INSERT INTO app_meta VALUES ('schema_version', '${oldVer}');
+        INSERT INTO story_flags VALUES ('schema_version', '${oldVer}'), ('COLD_FRAME_BUILT', '1'), ('STORY_DONE_SB_04', '1'), ('day', '4'), ('total_day', '4');
+        INSERT INTO plots (plot_id, name, location, unlocked, unlock_day, n, p, k, clay, clay_floor, water, organic_matter, protects_frost)
+        VALUES ('PLOT_COLD_FRAME', 'Bed 1 (Cold Frame)', 'Cold_Frame', 1, 1, 40, 40, 40, 22, 16, 60, 35, 1),
+               ('PLOT_1', 'Sunny Legacy', 'Main_Bed', 1, 2, 35, 35, 35, 35, 20, 55, 28, 0);
+      `);
+    });
+    try {
+      env.SCHEMA.migrateDbIfNeeded();
+      assertIntegrity(env.db, `mig-${oldVer}-1`);
+      const b1 = env.db.prepare("SELECT * FROM plots WHERE plot_id='PLOT_COLD_FRAME'").get();
+      assert.equal(b1.name, "Bed 1");
+      assert.equal(b1.is_cold_frame, 1);
+      assert.equal(b1.protects_frost, 1);
+      assert.ok(JSON.parse(b1.upgrades_json).includes("cold_frame"));
+      assert.equal(env.db.prepare("SELECT flag_val FROM story_flags WHERE flag_key='window_pane_1_found'").get().flag_val, "1");
+      assert.equal(env.db.prepare("SELECT flag_val FROM story_flags WHERE flag_key='window_pane_2_found'").get().flag_val, "1");
+      const b2 = env.db.prepare("SELECT * FROM plots WHERE plot_id='PLOT_1'").get();
+      assert.equal(b2.name, "Bed 2");
+      const snap1 = JSON.stringify(env.db.prepare("SELECT * FROM plots ORDER BY bed_number").all());
+      env.SCHEMA.migrateDbIfNeeded();
+      assertIntegrity(env.db, `mig-${oldVer}-2`);
+      assert.equal(JSON.stringify(env.db.prepare("SELECT * FROM plots ORDER BY bed_number").all()), snap1);
+      return `${oldVer} -> 6.3.1 preserved & backfilled`;
+    } finally { env.db.close(); }
+  });
+}
+
+// 3. Day 1 Yard Forage guarantees 1st pane (with carry-over) & locks out SB_01, SB_03, MS_01
+check("Day 1 Yard Forage guarantees 1st pane & locks out SB_01/SB_03/MS_01", () => {
+  const env = bootEnv();
+  try {
+    env.shared.setFlag("GARDEN_CLEARED", "1");
+    env.shared.execSql("UPDATE cats SET unlocked = 1, stamina = 12, max_stamina = 12");
+    env.shared.setActiveCatId("CAT_TREEGLE");
+    env.shared.addItemQty("ITEM_COLD_FRAME_PARTS", 1);
+    assert.equal(env.YARD.rebuildColdFrame(), true);
+    assert.equal(env.STORY.findNextStoryForTrigger("YARD_FORAGE"), null);
+    env.YARD.exploreYard();
+    if (!env.events.stories.includes("SB_04")) env.YARD.exploreYard();
+    assert.ok(env.events.stories.includes("SB_04"), "SB_04 must trigger on Day 1 forage once Bed 1 rebuilt");
+    assert.equal(env.shared.getFlag("window_pane_1_found", "0"), "1");
+    assert.equal(env.events.secondPane, 0, "2nd pane must NEVER trigger on Day 1");
+    assert.equal(env.STORY.findNextStoryForTrigger("YARD_FORAGE"), null, "No other story may stack on Day 1");
+    // Carry-over test: if Day 1 forage exhausted before rebuilding Bed 1
+    const env2 = bootEnv();
+    try {
+      env2.shared.execSql("UPDATE cats SET unlocked = 1, stamina = 12, max_stamina = 12");
+      env2.shared.setFlag("COLD_FRAME_BUILT", "1");
+      env2.shared.setFlag("total_day", "2");
+      env2.shared.setFlag("day", "2");
+      env2.YARD.exploreYard();
+      assert.ok(env2.events.stories.includes("SB_04"), "1st pane must carry over to next forage after Bed 1 rebuilt");
+    } finally { env2.db.close(); }
+    return "Day 1 tutorial + carry-over + lockout verified";
+  } finally { env.db.close(); }
+});
+
+// 4. Applying ITEM_WINDOW_PANE syncs is_cold_frame, protects_frost, upgrades_json & normalized name
+check("Applying ITEM_WINDOW_PANE upgrades Bed 1 cleanly without renaming", () => {
+  const env = bootEnv();
+  try {
+    env.shared.setFlag("COLD_FRAME_BUILT", "1");
+    env.shared.execSql("UPDATE plots SET unlocked = 1 WHERE plot_id='PLOT_COLD_FRAME'");
+    env.shared.addItemQty("ITEM_WINDOW_PANE", 1);
+    assert.equal(env.GARDEN.upgradeBedColdFrame("PLOT_COLD_FRAME"), true);
+    const b1 = env.db.prepare("SELECT * FROM plots WHERE plot_id='PLOT_COLD_FRAME'").get();
+    assert.equal(b1.name, "Bed 1");
+    assert.equal(b1.is_cold_frame, 1);
+    assert.equal(b1.protects_frost, 1);
+    assert.deepEqual(JSON.parse(b1.upgrades_json), ["cold_frame"]);
+    assert.equal(env.CORE.getItemQty("ITEM_WINDOW_PANE"), 0);
+    return "Bed 1 upgraded, base name unchanged";
+  } finally { env.db.close(); }
+});
+
+// 5. Days 2-4 2nd pane + SB_01 / SB_03 / max 1 story per day pacing
+check("Days 2-4 2nd pane guarantee, SB_01 D3-D5, SB_03 D5+ & >=1d after SB_01", () => {
+  const env = bootEnv();
+  try {
+    env.shared.execSql("UPDATE cats SET unlocked = 1, stamina = 16, max_stamina = 16");
+    env.shared.setFlag("window_pane_1_found", "1");
+    env.shared.setFlag("STORY_DONE_SB_04", "1");
+    env.shared.setFlag("total_day", "4");
+    env.shared.setFlag("day", "4");
+    env.YARD.exploreYard();
+    assert.equal(env.shared.getFlag("window_pane_2_found", "0"), "1", "2nd pane must be guaranteed by Day 4");
+    assert.equal(env.events.secondPane, 1, "2nd pane opens short modal");
+    assert.ok(!env.events.stories.includes("SB_04"), "2nd pane must not replay SB_04");
+
+    // SB_01 pity on Day 5
+    env.shared.setFlag("last_major_story_day", "0");
+    env.shared.setFlag("total_day", "5");
+    env.shared.setFlag("day", "5");
+    assert.equal(env.STORY.findNextStoryForTrigger("YARD_FORAGE")?.id, "SB_01");
+    env.STORY.resolveStoryChoice("SB_01", "SB01_SCOUT_NOW");
+    assert.equal(env.shared.getFlag("crabapple_completed_day", "0"), "5");
+    // Same day guard blocks SB_03 and any other story
+    assert.equal(env.STORY.findNextStoryForTrigger("OUTSIDE_FORAGE", { stage: 1 }), null);
+    assert.equal(env.STORY.findNextStoryForTrigger("YARD_FORAGE"), null);
+    // Day 6 allows SB_03 (>=1d after SB_01 and >=5)
+    env.shared.setFlag("total_day", "6");
+    env.shared.setFlag("day", "6");
+    assert.equal(env.STORY.findNextStoryForTrigger("OUTSIDE_FORAGE", { stage: 1 })?.id, "SB_03");
+    return "2nd pane D4 + SB_01 D5 + SB_03 D6 + 1/day cap";
+  } finally { env.db.close(); }
+});
+
+// 6. Guardrail 4: All 4 curated warm crops plantable in Cold Frame D1-5 & gated outdoors
+check("Curated 4 warm crops valid in Cold Frame D1-5 & gated on unprotected beds", () => {
+  const env = bootEnv();
+  try {
+    for (const id of ["CROP_TOMATO", "CROP_BUSH_BEAN", "CROP_SUMMER_SQUASH", "CROP_PEPPER"]) {
+      const plant = env.H.getPlantById(id);
+      assert.ok(plant, `Missing ${id}`);
+      const cfEval = env.H.evaluatePlantingCandidate(plant, { slotType: "PRIMARY", season: "Spring", day: 1, plotId: "PLOT_COLD_FRAME", existingCropIds: [] });
+      assert.equal(cfEval.window.state, "IDEAL", `${id} should be IDEAL in Cold Frame on D1 (got ${cfEval.window.state})`);
+      const outEval = env.H.evaluatePlantingCandidate(plant, { slotType: "PRIMARY", season: "Spring", day: 1, plotId: "PLOT_1", existingCropIds: [] });
+      assert.equal(outEval.window.state, "BEFORE", `${id} should be gated BEFORE outdoors on D1 (got ${outEval.window.state})`);
+    }
+    return "Tomato, Bush Bean, Summer Squash, Pepper verified";
+  } finally { env.db.close(); }
+});
+
+// 7. ?v=631 cache-busters, visual-first RELEASE_NOTES, docs sync & zero legacy bed names
+check("?v=631 synced, visual What's New <= 5 cards, docs & ROADMAP reflect v6.3.1", () => {
+  for (const f of ["index.html", "privacy.html", "changelog.html"]) {
+    const html = read(f);
+    assert.ok(html.includes("?v=631"), `${f} missing ?v=631`);
+    assert.ok(!html.includes("?v=630"), `${f} has stale ?v=630`);
+    assert.ok(html.includes('http-equiv="Content-Security-Policy"'), `${f} missing CSP meta`);
+  }
+  const env = bootEnv();
+  try {
+    const rn = env.CFG.RELEASE_NOTES[env.CFG.APP_VERSION];
+    assert.ok(rn && Array.isArray(rn.highlights) && rn.highlights.length <= 5 && rn.highlights.length >= 1);
+    const txt = JSON.stringify(rn);
+    assert.ok(!/(US-|BUG-|TD-|PR #|SB-|MS-|\.js|SQLite|CSP)/.test(txt), "Internal token leaked in RELEASE_NOTES");
+    assert.ok(env.SPRING.plannedReleases.currentVersion.includes("6.3.1"));
+  } finally { env.db.close(); }
+  for (const doc of ["README.md", "PLAYTESTING.md", "AGENTS.md", "docs/ROADMAP.md"]) {
+    assert.ok(read(doc).includes("6.3.1"), `${doc} missing 6.3.1 reference`);
+  }
+  for (const src of ["sim-core.js", "sim-yard.js", "sim-garden.js", "sim-rhythm.js", "ui-tabs-plots.js", "ui-tabs-yard.js", "ui-modals-core.js", "ui-modals-garden.js", "ui-modals-story.js"]) {
+    const content = read(src);
+    assert.ok(!content.includes("Bed 1 (Cold Frame)"), `${src} contains legacy Bed 1 (Cold Frame)`);
+    assert.ok(!content.includes("Mini Sun-Box"), `${src} contains legacy Mini Sun-Box`);
+  }
+  return "HTML, RELEASE_NOTES, docs & normalized bed sweep clean";
+});
+
+console.log(`=== Summary: ${passed} passed, ${failed} failed ===`);
+if (failed > 0) process.exit(1);

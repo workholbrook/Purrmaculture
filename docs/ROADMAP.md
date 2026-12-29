@@ -1,7 +1,7 @@
 # Purrmaculture Roadmap
 
-**Current / Live (`dev` -> PR #15):** `v6.3.0-spring-mvp` (Save Schema `"6.3"`; standalone `./changelog.html` & `./privacy.html`)  
-**Previous Baseline (`main`):** `v6.2.0-c2b-spring-mvp` (PR #14 merged Dec 28, 2026)  
+**Current / Live (`dev` -> PR #16):** `v6.3.1-spring-mvp` (Save Schema `"6.3.1"`; standalone `./changelog.html` & `./privacy.html`)  
+**Previous Baseline (`main`):** `v6.3.0-spring-mvp` (PR #15 merged Dec 28, 2026)  
 **Live Host:** https://workholbrook.github.io/Purrmacutlure/  
 **North Star Milestone 1:** Full 14-Day Spring Season 1 playable web build on itch.io ($0 upfront / Pay What You Want + optional Ko-fi tips)  
 **Source Tracker:** `Purrmaculture Active Backlog & Review` (Google Drive)
@@ -48,7 +48,14 @@
 
 ## Release Cadence & Upcoming Queue
 
-### **v6.3.0 (Current / Live):** Plots, Hope's Skill Choice & Cozy Polish
+### **v6.3.1 (Current / Live):** Normalized Upgradable Beds, Glass Tutorial & Story Pacing
+- Normalized Beds 1-5 base names with extensible `plots.upgrades_json` and dynamic upgrade pill badges.
+- Day 1 Bed 1 rebuild + Doc's Frost Watch hint + Treegle's 3-card salvaged glass tutorial (`SB-04`) with `"Upgrade Bed 1"` handoff to Stash spotlight.
+- Days 2-4 second Salvaged Window Pane (guaranteed Day 4, short modal, zero repeated tutorial).
+- Curated early warm Cold-Frame discovery overlay (Tomato, Bush Bean, Summer Squash, Pepper; zero new species).
+- Global max 1 major story beat per day guard (`last_major_story_day`); Day 1 lockout; Chippy D2+, Crabapple D3+ (pity D5), Felix D5+ and >= 1d after Crabapple.
+
+### **v6.3.0 (Merged, PR #15):** Plots, Hope's Skill Choice & Cozy Polish
 - Chooseable team-wide Skill Fork (`QUICK_CLOSED` vs. `BULK_OPEN`) with idempotent Hope `+2` Max Energy milestone.
 - Interactive collapsed garden bed slot pills (isolated sibling `<button>` elements).
 - Compact icon-first resource counters & live cat-adjusted `N⚡` badges across all energy-costing actions.

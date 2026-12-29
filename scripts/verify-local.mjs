@@ -1,11 +1,5 @@
 #!/usr/bin/env node
-// Reusable local verification script for Purrmaculture (zero external deps).
-// Uses Node built-in node:sqlite (DatabaseSync) to verify:
-//   1. Static hygiene rules matching .github/workflows/checks.yml
-//   2. Fresh SQLite schema initialization and seed integrity
-//   3. Idempotent migration from legacy schema 6.2c to current schema (6.2c2a)
-// Run: node scripts/verify-local.mjs
-
+// Local verification for Purrmaculture (zero deps, node:sqlite): hygiene, fresh schema & idempotent migrations.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -417,11 +411,14 @@ runCheck("SQLite fresh schema initialization (node:sqlite DatabaseSync)", () => 
     const catCount = sqliteDb.prepare("SELECT COUNT(*) AS n FROM cats").get().n;
     assert.equal(catCount, 4, "Expected 4 canonical cats");
 
-    const plots = sqliteDb.prepare("SELECT plot_id, bed_number, name, is_cold_frame, protects_frost, clay, clay_floor FROM plots ORDER BY bed_number").all();
+    const plots = sqliteDb.prepare("SELECT plot_id, bed_number, name, unlocked, is_cold_frame, protects_frost, prep_ready_day, upgrades_json, clay, clay_floor FROM plots ORDER BY bed_number").all();
     assert.equal(plots.length, 5, "Expected 5 beds (Bed 1 to Bed 5)");
-    assert.equal(plots[0].name, "Bed 1 (Cold Frame)");
-    assert.equal(plots[0].is_cold_frame, 1);
-    assert.equal(plots[0].protects_frost, 1);
+    assert.equal(plots[0].name, "Bed 1");
+    assert.equal(plots[0].unlocked, 0);
+    assert.equal(plots[0].is_cold_frame, 0);
+    assert.equal(plots[0].protects_frost, 0);
+    assert.equal(plots[0].prep_ready_day, 0);
+    assert.equal(plots[0].upgrades_json, "[]");
     for (const p of plots) {
       assert.ok(p.clay_floor >= CFG.GLOBAL_MIN_CLAY_PCT, `${p.plot_id} clay_floor below ${CFG.GLOBAL_MIN_CLAY_PCT}`);
       assert.ok(p.clay >= p.clay_floor, `${p.plot_id} clay below clay_floor`);
@@ -437,7 +434,7 @@ runCheck("SQLite fresh schema initialization (node:sqlite DatabaseSync)", () => 
   }
 });
 
-runCheck("SQLite idempotent migration 6.2c -> 6.2c2a", () => {
+runCheck("SQLite idempotent migration 6.2c -> 6.3.1", () => {
   const sqliteDb = new DatabaseSync(":memory:");
   try {
     seedLegacy62cDb(sqliteDb);
@@ -451,7 +448,7 @@ runCheck("SQLite idempotent migration 6.2c -> 6.2c2a", () => {
     assert.ok(tables.includes("berry_patch"), "Migration must create berry_patch table");
 
     const plotCols = sqliteDb.prepare("PRAGMA table_info(plots)").all().map((c) => c.name);
-    for (const col of ["bed_number", "is_cold_frame", "prep_ready_day"]) {
+    for (const col of ["bed_number", "is_cold_frame", "upgrades_json", "prep_ready_day"]) {
       assert.ok(plotCols.includes(col), `Migration must add plots.${col}`);
     }
 
@@ -459,21 +456,21 @@ runCheck("SQLite idempotent migration 6.2c -> 6.2c2a", () => {
     assert.equal(meta.schema_version, CFG.SCHEMA_VERSION);
     assert.equal(sqliteDb.prepare("SELECT flag_val FROM story_flags WHERE flag_key = 'schema_version'").get().flag_val, CFG.SCHEMA_VERSION);
 
-    const plotsById = Object.fromEntries(
-      sqliteDb.prepare("SELECT * FROM plots").all().map((r) => [r.plot_id, r])
-    );
+    const plotsById = Object.fromEntries(sqliteDb.prepare("SELECT * FROM plots").all().map((r) => [r.plot_id, r]));
     assert.equal(Object.keys(plotsById).length, 5, "Migration must seed missing beds up to 5");
-    assert.equal(plotsById.PLOT_COLD_FRAME.name, "Bed 1 (Cold Frame)");
+    assert.equal(plotsById.PLOT_COLD_FRAME.name, "Bed 1");
     assert.equal(plotsById.PLOT_COLD_FRAME.is_cold_frame, 1);
+    assert.equal(plotsById.PLOT_COLD_FRAME.protects_frost, 1);
+    assert.ok(JSON.parse(plotsById.PLOT_COLD_FRAME.upgrades_json).includes("cold_frame"));
     assert.equal(plotsById.PLOT_COLD_FRAME.clay_floor, 15, "Clay floor must be clamped to >= 15");
     assert.equal(plotsById.PLOT_COLD_FRAME.clay, 15, "Clay must be >= clay_floor");
     assert.equal(plotsById.PLOT_1.name, "Bed 2");
-    assert.equal(plotsById.PLOT_2.name, "Bed 3 (Cold Frame)");
+    assert.equal(plotsById.PLOT_2.name, "Bed 3");
     assert.equal(plotsById.PLOT_2.is_cold_frame, 1, "protects_frost=1 must sync is_cold_frame=1");
+    assert.ok(JSON.parse(plotsById.PLOT_2.upgrades_json).includes("cold_frame"));
     assert.equal(plotsById.PLOT_3.name, "Bed 4");
     assert.equal(plotsById.PLOT_4.name, "Bed 5");
 
-    // Verify player progress survived intact
     assert.equal(sqliteDb.prepare("SELECT flag_val FROM story_flags WHERE flag_key = 'day'").get().flag_val, "6");
     assert.equal(sqliteDb.prepare("SELECT crop_id FROM plot_plants WHERE slot_id = 'PLOT_COLD_FRAME_P1'").get().crop_id, "CROP_RADISH");
     assert.equal(sqliteDb.prepare("SELECT qty FROM inventory WHERE item_id = 'ITEM_LEAVES'").get().qty, 7);
@@ -482,8 +479,7 @@ runCheck("SQLite idempotent migration 6.2c -> 6.2c2a", () => {
     const snap1 = snapshotDb(sqliteDb);
     SCHEMA.migrateDbIfNeeded();
     assertIntegrity(sqliteDb, "migration-pass-2");
-    const snap2 = snapshotDb(sqliteDb);
-    assert.equal(snap2, snap1, "Second migration pass must be completely idempotent");
+    assert.equal(snapshotDb(sqliteDb), snap1, "Second migration pass must be completely idempotent");
 
     return `6.2c -> ${CFG.SCHEMA_VERSION}, idempotent snapshot identical`;
   } finally {

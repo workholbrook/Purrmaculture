@@ -66,12 +66,12 @@ jobs:
             exit 1
           fi
 
-      - name: CSP - Inline style= ratchet (must be <= 124 occurrences)
+      - name: CSP - Inline style= ratchet (must be 0)
         run: |
           count=$(grep -ho 'style="' *.html *.js | wc -l)
-          echo "Inline style=\" count: $count (max allowed: 124)"
-          if [ "$count" -gt 124 ]; then
-            echo "::error::Inline style=\" count increased ($count > 124). Use CSS classes instead."
+          echo "Inline style=\" count: $count (max allowed: 0)"
+          if [ "$count" -gt 0 ]; then
+            echo "::error::Inline style=\" count must be 0 ($count found). Use CSS classes instead."
             exit 1
           fi
 
@@ -84,9 +84,26 @@ jobs:
             exit 1
           fi
 
+      - name: CSP & cache-buster sync across index, privacy & changelog
+        run: |
+          for f in index.html privacy.html changelog.html; do
+            grep -q 'http-equiv="Content-Security-Policy"' "$f" || { echo "::error file=$f::Missing CSP meta tag"; exit 1; }
+            grep -q '?v=631' "$f" || { echo "::error file=$f::Missing ?v=631 cache-buster"; exit 1; }
+          done
+          if grep -rn '\?v=630' index.html privacy.html changelog.html; then
+            echo "::error::Found stale ?v=630 cache-buster in HTML pages"
+            exit 1
+          fi
+          echo "OK: index.html, privacy.html, changelog.html CSP & ?v=631 synced"
+
       - name: JS syntax check
         run: |
           for f in *.js; do
             node --check "$f"
           done
           echo "OK: all JS files passed node --check"
+
+      - name: Run local & v6.3.1 verification suites
+        run: |
+          node scripts/verify-local.mjs
+          node scripts/verify-v631.mjs
