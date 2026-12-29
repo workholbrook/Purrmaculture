@@ -30,22 +30,26 @@
     const stage = opts.stage || 1;
     const evs = exp.events || {};
 
+    // Global max 1 major story beat per day guard (QA Drawer manual triggers bypass this function)
+    if (ctx.getIntFlag("last_major_story_day", 0) === totalDay) return null;
+
     if (triggerType === "YARD_FORAGE") {
+      // Day 1 is strictly protected for Bed 1 rebuild + Treegle's Salvaged Glass tutorial
+      if (totalDay < 2) return null;
+
       // Pity checks first so guaranteed beats never slip past window
-      if (!isFlagOn("STORY_DONE_SB_01") && day >= 5) return evs.SB_01;
-      if (!isFlagOn("STORY_DONE_SB_04") && day >= 3) return evs.SB_04;
-      if (!isFlagOn("STORY_DONE_SB_03B") && isFlagOn("FLAG_SB03B_ELIGIBLE") && day >= 6) return evs.SB_03B;
-      if (!isFlagOn("STORY_DONE_SB_02") && isFlagOn("FLAG_CRABAPPLE_DISCOVERED") && day >= 8) return evs.SB_02;
+      if (!isFlagOn("STORY_DONE_SB_01") && totalDay >= 5) return evs.SB_01;
+      if (!isFlagOn("STORY_DONE_SB_03B") && isFlagOn("FLAG_SB03B_ELIGIBLE") && totalDay >= 6) return evs.SB_03B;
+      if (!isFlagOn("STORY_DONE_SB_02") && isFlagOn("FLAG_CRABAPPLE_DISCOVERED") && totalDay >= 8) return evs.SB_02;
 
       if (season === "Spring" && year === 1) {
-        if (!isFlagOn("STORY_DONE_SB_01") && day >= 1 && day <= 5 && Math.random() < 0.45) return evs.SB_01;
-        if (!isFlagOn("STORY_DONE_SB_04") && day >= 2 && day <= 3 && Math.random() < 0.55) return evs.SB_04;
+        if (!isFlagOn("STORY_DONE_SB_01") && totalDay >= 3 && totalDay <= 5 && Math.random() < 0.45) return evs.SB_01;
         if (!isFlagOn("STORY_DONE_SB_03B") && isFlagOn("FLAG_SB03B_ELIGIBLE") && Math.random() < 0.45) return evs.SB_03B;
-        if (!isFlagOn("STORY_DONE_SB_02") && isFlagOn("FLAG_CRABAPPLE_DISCOVERED") && day >= 7 && Math.random() < 0.55) return evs.SB_02;
+        if (!isFlagOn("STORY_DONE_SB_02") && isFlagOn("FLAG_CRABAPPLE_DISCOVERED") && totalDay >= 7 && Math.random() < 0.55) return evs.SB_02;
       }
 
-      // BUG-16: MS-01 Chippy max 1 natural visit per day, strictly matching active exploring cat
-      if (year === 1 && (totalDay >= 2 || isFlagOn("STORY_DONE_SB_01"))) {
+      // MS-01 Chippy: strictly Day 2+ and max 1 natural visit per day matching active cat
+      if (year === 1 && totalDay >= 2) {
         const lastChippyDay = ctx.getIntFlag("chippy_last_visit_day", 0);
         if (lastChippyDay < totalDay) {
           const activeCat = ctx.getActiveCat();
@@ -55,6 +59,7 @@
             const catRow = ctx.qOne("SELECT unlocked FROM cats WHERE cat_id = ?", [cid]);
             if (catRow && catRow.unlocked === 1 && Math.random() < 0.30) {
               ctx.setFlag("chippy_last_visit_day", String(totalDay));
+              ctx.setFlag("last_major_story_day", String(totalDay));
               if (ctx.saveDb) ctx.saveDb();
               return ch;
             }
@@ -66,14 +71,18 @@
 
     if (triggerType === "OUTSIDE_FORAGE") {
       if (stage >= 2 && !isFlagOn("STORY_DONE_SB_05") && isFlagOn("FLAG_STAGE2_OPEN")) return evs.SB_05;
-      if (stage >= 1 && !isFlagOn("STORY_DONE_SB_03") && isFlagOn("FLAG_CRABAPPLE_DISCOVERED")) return evs.SB_03;
+      const crabDay = ctx.getIntFlag("crabapple_completed_day", 0);
+      const felixEligibleDay = Math.max(5, crabDay > 0 ? crabDay + 1 : 5);
+      if (stage >= 1 && !isFlagOn("STORY_DONE_SB_03") && isFlagOn("FLAG_CRABAPPLE_DISCOVERED") && totalDay >= felixEligibleDay) {
+        return evs.SB_03;
+      }
       return null;
     }
 
     if (triggerType === "MORNING") {
-      if (season !== "Spring" || year !== 1) return null;
+      if (season !== "Spring" || year !== 1 || totalDay < 3) return null;
       const wx = ctx.getFlag("weather_key", "");
-      if (!isFlagOn("STORY_DONE_SB_04B") && day >= 2 && day <= 5 && (wx === "FROST_RISK" || day === 3)) {
+      if (!isFlagOn("STORY_DONE_SB_04B") && day >= 3 && day <= 5 && (wx === "FROST_RISK" || day === 3)) {
         return evs.SB_04B;
       }
       if (!isFlagOn("STORY_DONE_SB_04C") && day >= 5 && day <= 6 && (wx !== "FROST_RISK" || day === 6)) {
@@ -101,8 +110,12 @@
     if (!ch) return { ok: false, reason: "Unknown story choice." };
 
     const doneKey = ev.flagDone || ev.flagKey;
+    const totalDay = ctx.getIntFlag("total_day", 1);
     ctx.withTx(() => {
       if (doneKey) ctx.setFlag(doneKey, "1");
+      if (ev.id === "SB_01") ctx.setFlag("crabapple_completed_day", String(totalDay));
+      if (ev.id === "SB_04") ctx.setFlag("window_pane_1_found", "1");
+      ctx.setFlag("last_major_story_day", String(totalDay));
       for (const [k, v] of Object.entries(ch.setFlags || {})) {
         ctx.setFlag(k, v);
       }

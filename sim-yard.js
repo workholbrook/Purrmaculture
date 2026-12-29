@@ -105,28 +105,28 @@
     const active = ctx.getActiveCat();
     if (!tr || tr.unlocked !== 1) {
       if (ctx.openColdFrameHelpModal) ctx.openColdFrameHelpModal(false);
-      else ctx.showToast("Dora says: I should ask Treegle for help building the Cold Frame!", "warn", 4500);
+      else ctx.showToast("Dora says: I should ask Treegle for help rebuilding Bed 1!", "warn", 4500);
       return false;
     }
     if (active && active.cat_id === "CAT_DORA") {
       if (ctx.openColdFrameHelpModal) ctx.openColdFrameHelpModal(true);
-      else ctx.showToast("Dora says: I should ask Treegle for help! Switch to Treegle to build it.", "warn", 4500);
+      else ctx.showToast("Dora says: I should ask Treegle for help! Switch to Treegle to rebuild Bed 1.", "warn", 4500);
       return false;
     }
     if (ctx.getItemQty("ITEM_COLD_FRAME_PARTS") < 1) {
-      ctx.showToast("Clear the yard edge first for Cold Frame parts.", "warn");
+      ctx.showToast("Clear the yard edge first for Bed 1 cedar boards.", "warn");
       return false;
     }
-    if (!ctx.spendStamina(2, "heavy", false, "Building Cold Frame")) return false;
+    if (!ctx.spendStamina(2, "heavy", false, "Rebuilding Bed 1")) return false;
     ctx.withTx(() => {
       ctx.addItemQty("ITEM_COLD_FRAME_PARTS", -1);
       ctx.setFlag("COLD_FRAME_BUILT", "1");
-      ctx.execSql("UPDATE plots SET unlocked = 1 WHERE plot_id = 'PLOT_COLD_FRAME'");
+      ctx.execSql("UPDATE plots SET unlocked = 1, is_cold_frame = 0, protects_frost = 0, prep_ready_day = 0, upgrades_json = '[]' WHERE plot_id = 'PLOT_COLD_FRAME'");
       ctx.awardXp("story_gate", "SKILL_MULCH_RETENTION");
-      ctx.addLog("Cold Frame", "Mini Sun-Box Built!", "Your Day 1 Cold Frame protects early crops from frost.");
+      ctx.addLog("Garden", "Bed 1 Rebuilt!", "Bed 1 cedar frame is standing. Doc notes the Frost Watch chill and suggests scouting Yard Forage for salvaged glass.");
     });
     ctx.triggerHaptic(18);
-    ctx.showToast("Cold Frame built! Open Plots to plant.");
+    ctx.showToast("Bed 1 rebuilt! Scout Yard Forage for salvaged glass.");
     ctx.renderAll();
     ctx.saveDb();
     ctx.openFieldGuide("cold_frame", true, false);
@@ -299,14 +299,38 @@
     }
     if (!pick) pick = pool[Math.floor(Math.random() * pool.length)] || ctx.PLANT_PACK.yardForagePool[0];
     const bonusLeaves = pick.item_id === "ITEM_LEAVES" ? 1 : (Math.random() < 0.5 ? 1 : 0);
+    const usedAfter = used + 1;
     let earnedPt = null;
+    let foundPane1 = false;
+    let foundPane2 = false;
+    const bed1Rebuilt = ctx.getFlag("COLD_FRAME_BUILT", "0") === "1";
+    const pane1Done = ctx.getFlag("window_pane_1_found", "0") === "1";
+    const pane2Done = ctx.getFlag("window_pane_2_found", "0") === "1";
     ctx.withTx(() => {
-      ctx.setFlag("daily_forage_scouts", used + 1);
+      ctx.setFlag("daily_forage_scouts", usedAfter);
       ctx.addItemQty(pick.item_id, pick.qty);
       if (bonusLeaves > 0) ctx.addItemQty("ITEM_LEAVES", bonusLeaves);
       if (pick.crop_id) {
         ctx.execSql("INSERT OR IGNORE INTO discovered_plants (crop_id, unlocked_day, source) VALUES (?, ?, 'YARD_FORAGE')",
           [pick.crop_id, totalDay]);
+      }
+      // Guardrail 2: 1st Salvaged Window Pane guaranteed on Day 1 once Bed 1 rebuilt (carries over if Day 1 forage exhausted early)
+      if (!pane1Done && bed1Rebuilt) {
+        const carryOver = totalDay >= 2;
+        const guaranteeNow = carryOver || usedAfter >= 2 || usedAfter >= ctx.DAILY_FORAGE_CAP;
+        if (guaranteeNow || Math.random() < 0.7) {
+          ctx.setFlag("window_pane_1_found", "1");
+          ctx.setFlag("last_major_story_day", String(totalDay));
+          foundPane1 = true;
+        }
+      } else if (pane1Done && !pane2Done && totalDay >= 2 && totalDay <= 4) {
+        // 2nd Salvaged Window Pane strictly Days 2-4, guaranteed on Day 4 Yard Forage at latest (short modal, no repeated tutorial)
+        if (totalDay === 4 || Math.random() < 0.45) {
+          ctx.addItemQty("ITEM_WINDOW_PANE", 1);
+          ctx.setFlag("window_pane_2_found", "1");
+          ctx.addLog("Forage", "Found Second Salvaged Window Pane!", "Check Stash to upgrade another unlocked bed with Frost Protection.");
+          foundPane2 = true;
+        }
       }
       earnedPt = ctx.awardXp("forage", "SKILL_ROOT_HANDLING");
       ctx.addLog("Forage", `Found ${pick.title} (+${pick.qty})`, pick.edu);
@@ -314,9 +338,17 @@
     });
     ctx.triggerHaptic(14);
     const bNote = (bonusLeaves > 0 && pick.item_id !== "ITEM_LEAVES") ? ` +${bonusLeaves} Leaves` : "";
-    ctx.showToast(`Foraged +${pick.qty + (pick.item_id === "ITEM_LEAVES" ? bonusLeaves : 0)} ${pick.title}${bNote} (${used + 1}/${ctx.DAILY_FORAGE_CAP})`);
+    ctx.showToast(`Foraged +${pick.qty + (pick.item_id === "ITEM_LEAVES" ? bonusLeaves : 0)} ${pick.title}${bNote} (${usedAfter}/${ctx.DAILY_FORAGE_CAP})`);
     ctx.renderAll();
     ctx.saveDb();
+    if (foundPane1 && ctx.openStoryEvent) {
+      ctx.openStoryEvent("SB_04");
+      return true;
+    }
+    if (foundPane2) {
+      if (ctx.openSecondWindowPaneModal) ctx.openSecondWindowPaneModal();
+      return true;
+    }
     if (ctx.maybeTriggerYardForageStory && ctx.maybeTriggerYardForageStory()) return true;
     if (earnedPt) ctx.maybeOpenUnlockModal("skill_points");
     else ctx.maybeOpenUnlockModal("fence_swap");

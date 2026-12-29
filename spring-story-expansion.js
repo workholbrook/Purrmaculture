@@ -12,7 +12,7 @@
       title: "The Crabapple Lookout",
       badge: "Backyard Discovery",
       triggerType: "YARD_FORAGE",
-      minDay: 1,
+      minDay: 3,
       maxDay: 5,
       pityDay: 5,
       flagDone: "STORY_DONE_SB_01",
@@ -149,25 +149,25 @@
     SB_04: {
       id: "SB_04",
       code: "SB-04",
-      title: "Salvaged Window Pane",
-      badge: "Backyard Find",
+      title: "Treegle Finds Glass",
+      badge: "Day 1 Tutorial",
       triggerType: "YARD_FORAGE",
-      minDay: 2,
-      maxDay: 3,
-      pityDay: 3,
+      minDay: 1,
+      maxDay: 4,
+      pityDay: 1,
       flagDone: "STORY_DONE_SB_04",
-      speakerSprite: "item_window_pane",
-      sceneKey: "intro_yard",
+      speakerSprite: "cat_treegle",
+      sceneKey: "scene_window",
       body: [
-        "Leaning behind the shed out of the wind, Treegle uncovers an intact salvaged wooden window pane dusted with dry oak leaves.",
-        "He taps the glass gently with a white boot. 'No cracks! Lay this over any open garden bed and boom: instant Cold Frame. It traps afternoon warmth and keeps frosty morning air off baby greens.'",
-        "The pane goes right into your Stash. Open Stash and tap Upgrade Bed to turn Beds 2 through 5 into frost-protected Cold Frames."
+        "Behind the shed, Treegle uncovers a salvaged wooden window pane dusted with dry oak leaves. He checks every corner with a white boot: the cedar frame is intact, with zero sharp edges.",
+        "Doc trots over smiling: 'Framed glass laid over a garden bed acts like a mini greenhouse, trapping afternoon sun warmth so tender seeds stay cozy through chilly Frost Watch mornings!'",
+        "Treegle slides the Salvaged Window Pane into Stash. Open Stash and tap Upgrade Bed to turn Bed 1 into a frost-protected Cold Frame."
       ],
       eduNote: "Upcycling an old window sash over a raised bed creates a passive solar microclimate with zero electricity.",
       choices: [
         {
           choice_id: "SB04_GO_STASH",
-          label: "Go to Stash Now",
+          label: "Upgrade Bed 1",
           sublabel: "+1 Salvaged Window Pane, opens Stash with guided upgrade spotlight",
           giveItems: { ITEM_WINDOW_PANE: 1 },
           xpKey: "story_gate",
@@ -180,7 +180,7 @@
           sublabel: "+1 Salvaged Window Pane added to Stash",
           giveItems: { ITEM_WINDOW_PANE: 1 },
           xpKey: "story_gate",
-          outcome: "Salvaged Window Pane saved in Stash. Use it anytime on Beds 2 through 5."
+          outcome: "Salvaged Window Pane saved in Stash. Apply it anytime to Bed 1 through Bed 5."
         }
       ]
     },
@@ -191,7 +191,7 @@
       title: "Frost-Sweetened Kale",
       badge: "Crisp Frost Morning",
       triggerType: "MORNING",
-      minDay: 2,
+      minDay: 3,
       maxDay: 5,
       flagDone: "STORY_DONE_SB_04B",
       speakerSprite: "cat_doc",
@@ -516,7 +516,7 @@
           selector: '[data-action="open-window-upgrade"], [data-spotlight="window-pane-btn"]',
           fallbackSelector: "#app-main .card",
           title: "Salvaged Window Pane",
-          whatItDoes: "Turns any open bed (Beds 2 through 5) into a frost-protected Cold Frame.",
+          whatItDoes: "Turns any open bed (Bed 1 through Bed 5) into a frost-protected Cold Frame.",
           howItHelps: "Cold Frames trap early spring sun so warm veggies stay safe during chilly nights."
         }
       ]
@@ -524,7 +524,7 @@
   };
 
   window.PURR_SPRING_STORY_EXPANSION = {
-    version: "6.2.0-c2a-spring-mvp",
+    version: "6.3.1-spring-mvp",
     events: STORY_EVENTS,
     chippyEncounters: CHIPPY_ENCOUNTERS,
     spotlightTours: SPOTLIGHT_TOURS
