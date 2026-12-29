@@ -59,6 +59,10 @@
           <div class="qa-btn-grid u-mb-8">
             ${tours.map(([id, lbl]) => btn("qa-trigger-spotlight", "data-tour-id", id, lbl)).join("")}
           </div>
+          <div class="qa-btn-grid u-mb-8">
+            <button class="act-btn secondary compact" data-action="qa-trigger-skill-fork">US-2.7 Skill Fork</button>
+            <button class="act-btn secondary compact" data-action="open-whats-new">What's New</button>
+          </div>
           <button class="act-btn warn compact u-full" data-action="qa-reset-spotlights">Reset Spotlight Tours</button>
         </div>
       </details>

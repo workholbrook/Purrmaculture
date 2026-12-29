@@ -1,11 +1,11 @@
-// Purr-maculture v6.2.0-c2b-spring-mvp - Shared Config, Helpers, Single esc() & Lookup Tables
+// Purr-maculture v6.3.0-spring-mvp - Shared Config, Helpers, Single esc() & Lookup Tables
 // Zero em dashes, zero en dashes, zero DOM mutations, TD-04 single-quote safe esc()
 (function () {
   "use strict";
 
-  const APP_VERSION = "6.2.0-c2b-spring-mvp";
-  const APP_VERSION_SHORT = "6.2C2B";
-  const SCHEMA_VERSION = "6.2c2a";
+  const APP_VERSION = "6.3.0-spring-mvp";
+  const APP_VERSION_SHORT = "6.3.0";
+  const SCHEMA_VERSION = "6.3";
   const REGION_ID = "midwest-6a";
   const GLOBAL_MIN_CLAY_PCT = 15;
   const DAILY_FORAGE_CAP = 5;
@@ -151,6 +151,59 @@
     return DEBUFF_REMEDIES[id] || null;
   }
 
+  // US-4.53: Strictly player-facing release notes (zero internal IDs, filenames, or dev jargon)
+  const RELEASE_NOTES = {
+    "6.3.0-spring-mvp": {
+      version: "6.3.0",
+      title: "What's New in v6.3.0",
+      subtitle: "Plots, Skill Choice & Cozy Polish",
+      highlights: [
+        {
+          iconType: "sprite",
+          iconKey: "cat_hope",
+          title: "Hope's New Skill Choice",
+          blurb: "Unlock a handy garden upgrade once all five beds grow!"
+        },
+        {
+          iconType: "sprite",
+          iconKey: "crop_kale",
+          title: "Faster Bed Tapping",
+          blurb: "Plant, weed, or tend crops right from closed beds."
+        },
+        {
+          iconType: "micro",
+          iconKey: "chop_clippers",
+          title: "Clearer Garden Cues",
+          blurb: "Spot chop-ready plants, water bonuses, and resting cats fast."
+        },
+        {
+          iconType: "micro",
+          iconKey: "soil",
+          title: "Quick Bedtime Jumps",
+          blurb: "Jump straight from Wet Food reminders to waiting chores."
+        }
+      ],
+      details: {
+        updates: [
+          "Hope's Late-Spring Skill Choice: Once Beds 1 to 5 are open, planted, and each harvested at least once on Days 10 to 12, choose a team-wide upgrade! Pick Quick Harvest (1-tap harvest or chop on closed beds) or Bulk Bed Actions (Harvest All & Chop & Drop All inside open beds, saving 1 energy when tending 4+ plants at once). Hope also gains +2 Max Energy.",
+          "Interactive Collapsed Beds: Tap any empty spot, crop, or leftover weed pill right on a closed garden bed without needing to open the bed first.",
+          "Compact Resource & Live Energy Badges: Action buttons now show clean icon counters and live cat-adjusted energy costs that update as you switch cats.",
+          "Clearer Cat Dock Energy States: When your selected cat is at 0 energy, their dock card highlights in red while available crew members show a calm green outline.",
+          "Clippers Chop Cue: Finished plants now display a friendly Chop label with a pruning clippers icon and soft amber border, plus a small blue droplet cue when flowering crops enjoy a watering bonus.",
+          "One-Tap End-of-Day Jump Links: The Wet Food confirmation list now includes direct jump buttons to take you straight to the exact waiting bed or yard task.",
+          "Clear Soil Prep Beds & Auto-Snap: Freshly sorted beds show a calm Soil Prep - Plant Tomorrow state, and switching to Plots gently opens the next bed that needs attention."
+        ],
+        fixes: "Improved first-bed guide reliability, natural Chippy visit spacing, cleaner Primary Seed Picker recommendations, and fuller playtest summary exports.",
+        comingNext: [
+          "Interactive Greens & Browns Compost Mixer",
+          "3-Tier Harvest Quality",
+          "Dedicated Plant & Herb Sprites",
+          "Scannable Morning Digest"
+        ]
+      }
+    }
+  };
+
   window.PURR_CONFIG = {
     APP_VERSION,
     APP_VERSION_SHORT,
@@ -177,6 +230,7 @@
     FENCE_SWAP_OPTIONS,
     DOMAIN_PREFERRED_CAT,
     DEBUFF_REMEDIES,
+    RELEASE_NOTES,
     clamp,
     roundInt,
     roundOne,

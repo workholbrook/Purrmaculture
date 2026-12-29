@@ -409,6 +409,7 @@
     if (ctx.handleMorningStoryTick && ctx.handleMorningStoryTick()) return;
     const openedGate = checkAndOpenDecisionGate();
     if (openedGate) return;
+    if (ctx.maybeOpenSkillFork && ctx.maybeOpenSkillFork()) return;
     if (ctx.getFlag("season", "Spring") === "Spring" && ctx.getIntFlag("year", 1) === 1 && ctx.getIntFlag("day", 1) === 5) {
       if (ctx.maybeOpenUnlockModal("dry_kibble")) return;
     }
@@ -420,9 +421,13 @@
   function buildPlaytestTelemetry() {
     const flags = {};
     for (const r of ctx.qAll("SELECT flag_key, flag_val FROM story_flags")) flags[r.flag_key] = r.flag_val;
+    const inventory = {};
+    for (const it of ctx.qAll("SELECT item_id, qty FROM inventory WHERE qty > 0 ORDER BY item_id ASC")) inventory[it.item_id] = it.qty;
+    const berryPatch = ctx.qOne("SELECT * FROM berry_patch WHERE patch_id = 'PATCH_MAIN'") || null;
     return {
       app_version: ctx.APP_VERSION, schema_version: ctx.SCHEMA_VERSION, region_id: ctx.REGION_ID,
       storage_mode: ctx.getStorageMode(), exported_at: new Date().toISOString(), flags,
+      inventory, berry_patch: berryPatch,
       discovered_count: ctx.qOne("SELECT COUNT(*) AS c FROM discovered_plants").c,
       skill_buckets: ctx.qAll("SELECT * FROM skill_buckets"), skills: ctx.qAll("SELECT * FROM crew_skills"),
       cats: ctx.qAll("SELECT cat_id, name, stamina, max_stamina, unlocked, debuff, debuff_turns FROM cats"),

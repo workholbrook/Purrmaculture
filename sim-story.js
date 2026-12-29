@@ -55,6 +55,7 @@
             const catRow = ctx.qOne("SELECT unlocked FROM cats WHERE cat_id = ?", [cid]);
             if (catRow && catRow.unlocked === 1 && Math.random() < 0.30) {
               ctx.setFlag("chippy_last_visit_day", String(totalDay));
+              if (ctx.saveDb) ctx.saveDb();
               return ch;
             }
           }

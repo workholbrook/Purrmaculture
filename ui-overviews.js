@@ -43,7 +43,7 @@
         </div>
         <div class="ov-callouts">
           <div class="ov-callout"><strong>1. Sprite + Name:</strong> Quick spot scan across the bed.</div>
-          <div class="ov-callout"><strong>2. Single Status:</strong> Ready, Spent, Crowds, CD, or Stage.</div>
+          <div class="ov-callout"><strong>2. Single Status:</strong> Ready, Chop, CD, or Stage.</div>
           <div class="ov-callout"><strong>3. Tap Tile:</strong> Opens days grown, guild pairs, and Chop &amp; Drop.</div>
         </div>
         <div class="card-sub u-note-bold u-mt-8 u-mb-4">Shorthand Pill Key</div>

@@ -112,6 +112,27 @@
     return `<div class="pill-legend">${rows.map(([p, desc]) => `<div class="pill-legend-row">${p}<span>${ctx.esc(desc)}</span></div>`).join("")}</div>`;
   }
 
+  // US-4.45: Rule-of-3 compact button label formatter: e.g. "Mulch · -1 [leaf] (77) · 1⚡"
+  function formatActionCost(opts) {
+    const o = opts || {};
+    const esc = ctx.esc;
+    const parts = [];
+    if (o.label) parts.push(esc(o.label));
+    if (o.resIcon && o.resQty > 0) {
+      const iconHtml = ctx.renderResIcon ? ctx.renderResIcon(o.resIcon) : "";
+      const qtyPart = typeof o.haveQty === "number" ? ` (${o.haveQty})` : "";
+      parts.push(`<span class="btn-cost-res">-${o.resQty} ${iconHtml}${qtyPart}</span>`);
+    } else if (o.resText) {
+      parts.push(esc(o.resText));
+    }
+    if (typeof o.energyDelta === "number" && o.energyDelta > 0) {
+      parts.push(`+${o.energyDelta}⚡`);
+    } else if (typeof o.energyCost === "number" && o.energyCost > 0) {
+      parts.push(`${o.energyCost}⚡`);
+    }
+    return parts.join(" &middot; ");
+  }
+
   window.PURR_UI_PILLS = {
     init(c) { ctx = c; },
     shortSeasonRange,
@@ -122,6 +143,7 @@
     renderEfficiencyPill,
     renderRotationPill,
     renderCrowdPill,
-    renderPillLegend
+    renderPillLegend,
+    formatActionCost
   };
 })();
