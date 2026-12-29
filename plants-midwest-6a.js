@@ -1251,12 +1251,21 @@
       }
 
       // Weighted draw from unfound pool if pity triggered OR 45% discovery chance
+      // PM v6.3.1 overlay: boost early warm Cold-Frame choices (Tomato, Bush Bean, Summer Squash, Pepper) during Spring Y1
+      const EARLY_WARM_OVERLAY = new Set(["CROP_TOMATO", "CROP_BUSH_BEAN", "CROP_SUMMER_SQUASH", "CROP_PEPPER"]);
+      const getOverlayWeight = (c) => {
+        const base = c.discovery.weight || 10;
+        if (season === "Spring" && year === 1 && EARLY_WARM_OVERLAY.has(c.crop_id)) {
+          return Math.round(base * 2.5);
+        }
+        return base;
+      };
       if (pityTriggered || rng() < 0.45) {
-        const totalW = sourceUnfound.reduce((s, c) => s + (c.discovery.weight || 10), 0);
+        const totalW = sourceUnfound.reduce((s, c) => s + getOverlayWeight(c), 0);
         let roll = rng() * totalW;
         let picked = sourceUnfound[0];
         for (const c of sourceUnfound) {
-          roll -= (c.discovery.weight || 10);
+          roll -= getOverlayWeight(c);
           if (roll <= 0) { picked = c; break; }
         }
         const findAs = (picked.discovery.findable_as && picked.discovery.findable_as[0]) || "SEED";

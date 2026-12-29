@@ -6,9 +6,78 @@
   let ctx = null;
 
   const OVERVIEW_ORDER = ["cozy_start", "first_bed", "weed_sort", "cold_frame_dora", "first_harvest"];
+  let activeOverview = null;
+  let activeSlideIdx = 0;
 
   function getOverviews() {
     return (ctx && ctx.SPRING && ctx.SPRING.overviewModals) || {};
+  }
+
+  function renderPreviewChip(chip) {
+    const esc = ctx.esc;
+    if (chip.kind === "sprite") {
+      return `<div class="ov-preview-item"><span class="sprite-box sm" data-sprite-key="${esc(chip.key)}">${ctx.getSpriteSvg(chip.key)}</span><span class="ov-preview-label">${esc(chip.label || "")}</span></div>`;
+    }
+    if (chip.kind === "micro") {
+      const svg = ctx.getMicroIconSvg ? ctx.getMicroIconSvg(chip.key) : "";
+      return `<div class="ov-preview-item"><span class="ov-micro-box ${esc(chip.tone || "")}" data-sprite-key="${esc(chip.key)}">${svg}</span><span class="ov-preview-label">${esc(chip.label || "")}</span></div>`;
+    }
+    if (chip.kind === "stoplight") {
+      return `<span class="stoplight-pill ${esc(chip.cls || "good")}"><span class="stoplight-dot"></span>${esc(chip.label)}</span>`;
+    }
+    if (chip.kind === "slot") {
+      return `<span class="slot-pill ${esc(chip.cls || "primary")} ov-slot-sample">${esc(chip.label)}</span>`;
+    }
+    return `<span class="badge ${esc(chip.tone || "neutral")}">${esc(chip.label)}</span>`;
+  }
+
+  function renderOverviewSlideDeck(ov, markFirstTime) {
+    const esc = ctx.esc;
+    const slides = ov.slides || [];
+    const total = slides.length;
+    activeSlideIdx = Math.max(0, Math.min(total - 1, activeSlideIdx));
+    const slide = slides[activeSlideIdx];
+    const isLast = activeSlideIdx === total - 1;
+    const previewHtml = (slide.preview || []).map(renderPreviewChip).join("");
+    const dotsHtml = slides.map((_, i) => `<span class="intro-dot ${i === activeSlideIdx ? "active" : ""}"></span>`).join("");
+
+    const navBack = activeSlideIdx > 0
+      ? `<button class="act-btn secondary" data-action="overview-step" data-dir="prev">Back</button>`
+      : "";
+    const navNext = isLast
+      ? `<button class="act-btn primary u-flex-1" data-action="close-modal">${esc(ov.cta || "Got It")}</button>`
+      : `<button class="act-btn primary u-flex-1" data-action="overview-step" data-dir="next">Next (${activeSlideIdx + 2}/${total})</button>`;
+
+    const onCloseChain = (markFirstTime && ov.id === "first_bed" && ctx.startSpotlightTour && ctx.getFlag("spotlight_seen_planting_first_visit", "0") !== "1")
+      ? () => { if (!ctx.isModalOpen()) ctx.startSpotlightTour("planting_first_visit", false); }
+      : null;
+
+    ctx.openModal(ov.title, `
+      <div class="ov-slide-meta">
+        <span class="badge amber">${esc(ov.badge)}</span>
+        <span class="badge neutral">Card ${activeSlideIdx + 1} of ${total}</span>
+      </div>
+      <div class="ov-slide-card">
+        <div class="u-title-sm ov-slide-title">${esc(slide.title)}</div>
+        <div class="ov-slide-tray">${previewHtml}</div>
+        <p class="ov-slide-copy">${esc(slide.text)}</p>
+      </div>
+      <div class="intro-dots">${dotsHtml}</div>
+      <div class="u-nav-row">${navBack}${navNext}</div>
+    `, true);
+
+    if (onCloseChain && ctx.setModalOnClose) {
+      ctx.setModalOnClose(onCloseChain);
+    }
+  }
+
+  function stepOverviewSlide(dir) {
+    if (!activeOverview || !Array.isArray(activeOverview.ov.slides)) return false;
+    const total = activeOverview.ov.slides.length;
+    if (dir === "prev") activeSlideIdx = Math.max(0, activeSlideIdx - 1);
+    else activeSlideIdx = Math.min(total - 1, activeSlideIdx + 1);
+    renderOverviewSlideDeck(activeOverview.ov, activeOverview.markFirstTime);
+    return true;
   }
 
   function renderAnnotatedExampleCard() {
@@ -77,14 +146,18 @@
 
     ctx.setModalReopen(() => openOverviewModal(overviewId, false, false));
 
+    if (Array.isArray(ov.slides) && ov.slides.length) {
+      activeOverview = { ov, markFirstTime };
+      activeSlideIdx = 0;
+      renderOverviewSlideDeck(ov, markFirstTime);
+      return true;
+    }
+
+    activeOverview = null;
     let onCloseChain = null;
     if (markFirstTime && overviewId === "cozy_start" && ctx.startSpotlightTour && ctx.getFlag("spotlight_seen_yard_day1_guide", "0") !== "1") {
       onCloseChain = () => {
         if (!ctx.isModalOpen()) ctx.startSpotlightTour("yard_day1_guide", false);
-      };
-    } else if (markFirstTime && overviewId === "first_bed" && ctx.startSpotlightTour && ctx.getFlag("spotlight_seen_planting_first_visit", "0") !== "1") {
-      onCloseChain = () => {
-        if (!ctx.isModalOpen()) ctx.startSpotlightTour("planting_first_visit", false);
       };
     }
 
@@ -160,6 +233,7 @@
     init(c) { ctx = c; },
     OVERVIEW_ORDER,
     openOverviewModal,
+    stepOverviewSlide,
     maybeOpenOverview,
     hasReadyHarvestCrop,
     maybeOpenFirstHarvestOverview,

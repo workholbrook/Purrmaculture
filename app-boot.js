@@ -24,6 +24,7 @@
   const TABS_PLOTS = window.PURR_UI_TABS_PLOTS;
   const ACTIONS = window.PURR_ACTIONS;
   const SKILL_FORK = window.PURR_SKILL_FORK;
+  const WHATS_NEW = window.PURR_WHATS_NEW;
 
   const PLANT_PACK = CFG.getPlantPack(CFG.REGION_ID);
   const H = CFG.ensurePackHelpers(PLANT_PACK);
@@ -238,6 +239,7 @@
       toggleHaptics: UI_CORE.toggleHaptics,
       toggleWeatherFx: UI_CORE.toggleWeatherFx,
       openOverviewModal: UI_OVERVIEWS.openOverviewModal,
+      stepOverviewSlide: UI_OVERVIEWS.stepOverviewSlide,
       maybeOpenOverview: UI_OVERVIEWS.maybeOpenOverview,
       maybeOpenFirstHarvestOverview: UI_OVERVIEWS.maybeOpenFirstHarvestOverview,
       buildUnlockedOverviewsHtml: UI_OVERVIEWS.buildUnlockedOverviewsHtml,
@@ -261,6 +263,7 @@
       getRemainingMajorActions: CORE.getRemainingMajorActions,
       getWateringBaseCost: CORE.getWateringBaseCost,
       isPlantingIntroSeen: CORE.isPlantingIntroSeen,
+      getPlotUpgrades: CORE.getPlotUpgrades,
       isBedPrepBlocked: CORE.isBedPrepBlocked,
       recordBedHarvest: SKILL_FORK ? SKILL_FORK.recordBedHarvest : null,
       getSelectedBranch: SKILL_FORK ? SKILL_FORK.getSelectedBranch : null,
@@ -312,11 +315,13 @@
       openSleepModal: UI_STORY.openSleepModal,
       openDecisionResultModal: UI_STORY.openDecisionResultModal,
       openDay14PlaytestModal: UI_STORY.openDay14PlaytestModal,
-      openWhatsNewModal: UI_STORY.openWhatsNewModal,
+      openWhatsNewModal: WHATS_NEW ? WHATS_NEW.openWhatsNewModal : UI_STORY.openWhatsNewModal,
+      advanceWhatsNewCatchUp: WHATS_NEW ? WHATS_NEW.advanceWhatsNewCatchUp : null,
       openSettings: UI_STORY.openSettings,
       stepIntro: UI_STORY.stepIntro,
       openPlantDetailModal: UI_GARDEN.openPlantDetailModal,
       openColdFrameUpgradeModal: UI_GARDEN.openColdFrameUpgradeModal,
+      openSecondWindowPaneModal: UI_GARDEN.openSecondWindowPaneModal,
       renderEodReadyBanner: TABS_YARD.renderEodReadyBanner,
       jumpToTask,
       switchTab,
@@ -328,12 +333,12 @@
   }
 
   function wireModules(ctx) {
-    for (const mod of [SPR, DB, SCHEMA, CORE, SKILL_FORK, YARD, GARDEN, SIM_STORY, RHYTHM, SPOTLIGHT, UI_PILLS, UI_CORE, UI_OVERVIEWS, UI_GARDEN, UI_STORY, STORY_EVENTS, QA_DRAWER, TABS_YARD, TABS_PLOTS]) {
+    for (const mod of [SPR, DB, SCHEMA, CORE, SKILL_FORK, YARD, GARDEN, SIM_STORY, RHYTHM, SPOTLIGHT, UI_PILLS, UI_CORE, UI_OVERVIEWS, UI_GARDEN, WHATS_NEW, UI_STORY, STORY_EVENTS, QA_DRAWER, TABS_YARD, TABS_PLOTS]) {
       if (mod && typeof mod.init === "function") mod.init(ctx);
     }
     if (RHYTHM && RHYTHM.setHooks) RHYTHM.setHooks({ scrollToTop });
-    window.PURR_UI = Object.assign({}, SPR, UI_PILLS, UI_CORE, UI_OVERVIEWS, UI_GARDEN, UI_STORY, STORY_EVENTS, SPOTLIGHT, QA_DRAWER);
-    ACTIONS.bind(Object.assign({}, ctx, SKILL_FORK, YARD, GARDEN, SIM_STORY, RHYTHM, UI_GARDEN, UI_STORY, STORY_EVENTS));
+    window.PURR_UI = Object.assign({}, SPR, UI_PILLS, UI_CORE, UI_OVERVIEWS, UI_GARDEN, WHATS_NEW, UI_STORY, STORY_EVENTS, SPOTLIGHT, QA_DRAWER);
+    ACTIONS.bind(Object.assign({}, ctx, SKILL_FORK, YARD, GARDEN, SIM_STORY, RHYTHM, UI_GARDEN, WHATS_NEW, UI_STORY, STORY_EVENTS));
   }
 
   function bindSystemThemeListener() {

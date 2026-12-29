@@ -1,4 +1,4 @@
-// Purr-maculture v6.2.0-c2a-spring-mvp - SQLite Schema, Idempotent 6.2c Migration & Seeding (ZERO DOM calls)
+// Purr-maculture v6.3.1-spring-mvp - SQLite Schema, Idempotent 6.3.1 Migration & Seeding (ZERO DOM calls)
 // Zero em dashes, zero en dashes, safe to execute directly in headless Node tests
 (function () {
   "use strict";
@@ -33,6 +33,7 @@
     CREATE TABLE IF NOT EXISTS plots (
       plot_id TEXT PRIMARY KEY, bed_number INTEGER DEFAULT 1, name TEXT, location TEXT,
       unlocked INTEGER DEFAULT 0, unlock_day INTEGER DEFAULT 1, is_cold_frame INTEGER DEFAULT 0,
+      upgrades_json TEXT DEFAULT '[]',
       prep_ready_day INTEGER DEFAULT 0, n REAL DEFAULT 35, p REAL DEFAULT 35, k REAL DEFAULT 35,
       clay REAL DEFAULT 42, clay_floor REAL DEFAULT 22, water REAL DEFAULT 55,
       organic_matter REAL DEFAULT 25, mulch_depth_inches REAL DEFAULT 0,
@@ -73,6 +74,7 @@
     ["plots", "bed_number", "INTEGER DEFAULT 1"],
     ["plots", "unlock_day", "INTEGER DEFAULT 1"],
     ["plots", "is_cold_frame", "INTEGER DEFAULT 0"],
+    ["plots", "upgrades_json", "TEXT DEFAULT '[]'"],
     ["plots", "prep_ready_day", "INTEGER DEFAULT 0"],
     ["plots", "clay_floor", "REAL DEFAULT 22"],
     ["plots", "protects_frost", "INTEGER DEFAULT 0"],
@@ -121,6 +123,8 @@
     FLAG_BERRY_PATCH_OPEN: "0", FLAG_SB03B_ELIGIBLE: "0", FLAG_BRENDA_TEASED: "0",
     FELIX_STANCE: "", CHIPPY_MET_TREEGLE: "0", CHIPPY_MET_DORA: "0",
     CHIPPY_MET_HOPE: "0", CHIPPY_MET_DOC: "0", chippy_last_visit_day: "0",
+    window_pane_1_found: "0", window_pane_2_found: "0",
+    last_major_story_day: "0", crabapple_completed_day: "0",
     skill_fork_bed_actions: "", skill_fork_bed_actions_seen: "0",
     skill_fork_bed_actions_energy_granted: "0", harvested_plot_ids_json: "[]",
     last_seen_app_version: ""
@@ -132,12 +136,21 @@
   ];
 
   const BED_NAMES = {
-    PLOT_COLD_FRAME: [1, "Bed 1 (Cold Frame)"],
+    PLOT_COLD_FRAME: [1, "Bed 1"],
     PLOT_1: [2, "Bed 2"],
     PLOT_2: [3, "Bed 3"],
     PLOT_3: [4, "Bed 4"],
     PLOT_4: [5, "Bed 5"]
   };
+
+  function parseUpgradesJson(raw) {
+    try {
+      const parsed = JSON.parse(raw || "[]");
+      return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string" && x) : [];
+    } catch (_) {
+      return [];
+    }
+  }
 
   function createCoreTables() {
     ctx.getDb().run(CORE_DDL);
@@ -272,16 +285,19 @@
     const soil = applyRemnantSoilMods(def, remnants);
     const clayFloor = rollInitialClayFloor(def, remnants);
     const initClay = Math.max(clayFloor, soil.clay);
-    const isCf = (def.is_cold_frame || def.protects_frost) ? 1 : 0;
+    const isBed1 = def.plot_id === "PLOT_COLD_FRAME";
+    const isCf = (!isBed1 && (def.is_cold_frame || def.protects_frost)) ? 1 : 0;
+    const upgradesJson = isCf ? JSON.stringify(["cold_frame"]) : "[]";
     const bedNum = def.bed_number || 1;
+    const baseName = BED_NAMES[def.plot_id] ? BED_NAMES[def.plot_id][1] : def.name;
     ctx.execSql(`
       INSERT INTO plots (
-        plot_id, bed_number, name, location, unlocked, unlock_day, is_cold_frame, prep_ready_day,
+        plot_id, bed_number, name, location, unlocked, unlock_day, is_cold_frame, upgrades_json, prep_ready_day,
         n, p, k, clay, clay_floor, water, organic_matter, mulch_depth_inches, has_biochar,
         tested_today, last_plant_family, protects_frost
-      ) VALUES (?, ?, ?, ?, 0, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 'None', ?)
+      ) VALUES (?, ?, ?, ?, 0, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 'None', ?)
     `, [
-      def.plot_id, bedNum, def.name, def.location, def.unlock_day, isCf,
+      def.plot_id, bedNum, baseName, def.location, def.unlock_day, isCf, upgradesJson,
       soil.n, def.initial_p, def.initial_k, initClay, clayFloor,
       def.initial_water, soil.om, isCf
     ]);
@@ -326,20 +342,32 @@
           seedPlotFromDef(def);
         }
       }
-      // Guardrail 2: Sync is_cold_frame = protects_frost & standardize Bed 1-5 names; never lock cleared/planted beds behind prep_ready_day
+      // Normalize base names to Bed 1..5, sync upgrades_json with is_cold_frame/protects_frost, preserve returning Cold Frames
+      const coldFrameBuilt = ctx.getFlag("COLD_FRAME_BUILT", "0") === "1";
+      let bed1WasUpgraded = coldFrameBuilt;
       for (const p of ctx.qAll("SELECT * FROM plots")) {
         const meta = BED_NAMES[p.plot_id];
         const bedNum = meta ? meta[0] : (p.bed_number || 1);
-        const cfFlag = p.protects_frost ? 1 : (p.is_cold_frame ? 1 : 0);
-        const nextName = meta ? (cfFlag && bedNum > 1 ? `${meta[1]} (Cold Frame)` : meta[1]) : p.name;
+        const isBed1 = p.plot_id === "PLOT_COLD_FRAME";
+        const upgrades = parseUpgradesJson(p.upgrades_json);
+        const cfFlag = (p.protects_frost || p.is_cold_frame || (isBed1 && coldFrameBuilt) || upgrades.includes("cold_frame")) ? 1 : 0;
+        if (cfFlag && !upgrades.includes("cold_frame")) upgrades.push("cold_frame");
+        if (isBed1 && cfFlag) bed1WasUpgraded = true;
+        const nextName = meta ? meta[1] : p.name;
         const floor = Math.max(ctx.GLOBAL_MIN_CLAY_PCT, ctx.roundInt(p.clay_floor || 22));
         ctx.execSql(
-          "UPDATE plots SET bed_number = ?, name = ?, is_cold_frame = ?, protects_frost = ?, clay_floor = ?, clay = ?, water = ?, n = ?, p = ?, k = ?, organic_matter = ? WHERE plot_id = ?",
-          [bedNum, nextName, cfFlag, cfFlag, floor, Math.max(floor, ctx.roundInt(p.clay)),
+          "UPDATE plots SET bed_number = ?, name = ?, is_cold_frame = ?, protects_frost = ?, upgrades_json = ?, clay_floor = ?, clay = ?, water = ?, n = ?, p = ?, k = ?, organic_matter = ? WHERE plot_id = ?",
+          [bedNum, nextName, cfFlag, cfFlag, JSON.stringify(upgrades), floor, Math.max(floor, ctx.roundInt(p.clay)),
             ctx.clamp(ctx.roundInt(p.water), 0, 100), ctx.clamp(ctx.roundInt(p.n), 0, 100),
             ctx.clamp(ctx.roundInt(p.p), 0, 100), ctx.clamp(ctx.roundInt(p.k), 0, 100),
             ctx.clamp(ctx.roundInt(p.organic_matter), 0, 100), p.plot_id]
         );
+      }
+      if (bed1WasUpgraded) {
+        if (ctx.getFlag("window_pane_1_found", "0") !== "1") ctx.setFlag("window_pane_1_found", "1");
+        if (ctx.getFlag("STORY_DONE_SB_04", "0") === "1" && ctx.getFlag("window_pane_2_found", "0") !== "1") {
+          ctx.setFlag("window_pane_2_found", "1");
+        }
       }
       if (oldSchema !== ctx.SCHEMA_VERSION) {
         const activeSkillMap = {};

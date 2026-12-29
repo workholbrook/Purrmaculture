@@ -1,8 +1,8 @@
 # Purrmaculture Playtesting Guide
 
-Thank you for helping test **Purrmaculture (14-Day Spring Season 1, v6.2.0-c-spring-mvp)**! Your feedback directly shapes our upcoming public Pay-What-You-Want itch.io release.
+Thank you for helping test **Purrmaculture (14-Day Spring Season 1, v6.3.1-spring-mvp)**! Your feedback directly shapes our upcoming public Pay-What-You-Want itch.io release.
 
-Pick the track below that fits your comfort level.
+See what changed in the **[Changelog](./changelog.html)**, pick your Theme and Standard / Large Text size on the opening Intro screen, and review our zero-tracking **[Privacy Policy](./privacy.html)** anytime. Pick the track below that fits your comfort level.
 
 ---
 

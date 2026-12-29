@@ -1,11 +1,11 @@
-// Purr-maculture v6.3.0-spring-mvp - Shared Config, Helpers, Single esc() & Lookup Tables
+// Purr-maculture v6.3.1-spring-mvp - Shared Config, Helpers, Single esc() & Lookup Tables
 // Zero em dashes, zero en dashes, zero DOM mutations, TD-04 single-quote safe esc()
 (function () {
   "use strict";
 
-  const APP_VERSION = "6.3.0-spring-mvp";
-  const APP_VERSION_SHORT = "6.3.0";
-  const SCHEMA_VERSION = "6.3";
+  const APP_VERSION = "6.3.1-spring-mvp";
+  const APP_VERSION_SHORT = "6.3.1";
+  const SCHEMA_VERSION = "6.3.1";
   const REGION_ID = "midwest-6a";
   const GLOBAL_MIN_CLAY_PCT = 15;
   const DAILY_FORAGE_CAP = 5;
@@ -151,8 +151,47 @@
     return DEBUFF_REMEDIES[id] || null;
   }
 
+  // Extensible bed upgrade display labels shared across Plots UI and modals
+  const BED_UPGRADE_LABELS = {
+    cold_frame: "Cold Frame",
+    trellis: "Trellis",
+    shade_cloth: "Shade Cloth",
+    drip_line: "Drip Line"
+  };
+
   // US-4.53: Strictly player-facing release notes (zero internal IDs, filenames, or dev jargon)
   const RELEASE_NOTES = {
+    "6.3.1-spring-mvp": {
+      version: "6.3.1",
+      title: "What's New in v6.3.1",
+      subtitle: "Upgradable Beds & Early-Spring Pacing",
+      highlights: [
+        {
+          iconType: "sprite",
+          iconKey: "cold_frame",
+          title: "Upgradable Beds 1-5",
+          blurb: "Every bed now shows clean upgrade badges when covered."
+        },
+        {
+          iconType: "sprite",
+          iconKey: "item_window_pane",
+          title: "Day 1 Glass Tutorial",
+          blurb: "Rebuild Bed 1 and scout a window pane with Treegle."
+        },
+        {
+          iconType: "sprite",
+          iconKey: "crop_tomato",
+          title: "Warm Cold-Frame Seeds",
+          blurb: "Find cozy warm crop choices for your covered beds."
+        },
+        {
+          iconType: "sprite",
+          iconKey: "cat_hope",
+          title: "Calmer Story Pacing",
+          blurb: "One big story beat per day gives your crew breathing room."
+        }
+      ]
+    },
     "6.3.0-spring-mvp": {
       version: "6.3.0",
       title: "What's New in v6.3.0",
@@ -204,6 +243,42 @@
     }
   };
 
+  // Ordered oldest -> newest release registry for returning-player catch-up & archive switcher
+  const RELEASE_NOTES_LIST = [
+    Object.assign({ id: "6.3.0-spring-mvp", anchorId: "v6-3-0" }, RELEASE_NOTES["6.3.0-spring-mvp"]),
+    Object.assign({ id: "6.3.1-spring-mvp", anchorId: "v6-3-1" }, RELEASE_NOTES["6.3.1-spring-mvp"])
+  ];
+
+  // SemVer comparator: compares numeric major.minor.patch; pre-release suffixes (e.g. 6.2.0-c2b) rank older than clean releases
+  function compareVersions(a, b) {
+    const parse = (raw) => {
+      const s = String(raw || "").trim().replace(/^v/i, "").replace(/-spring-mvp$/i, "");
+      if (!s) return { nums: [0, 0, 0], pre: "0" };
+      const [core, pre = ""] = s.split("-", 2);
+      const parts = core.split(".").map((n) => parseInt(n, 10) || 0);
+      while (parts.length < 3) parts.push(0);
+      return { nums: parts.slice(0, 3), pre };
+    };
+    const pa = parse(a);
+    const pb = parse(b);
+    for (let i = 0; i < 3; i += 1) {
+      if (pa.nums[i] !== pb.nums[i]) return pa.nums[i] < pb.nums[i] ? -1 : 1;
+    }
+    if (pa.pre === pb.pre) return 0;
+    if (!pa.pre && pb.pre) return 1;
+    if (pa.pre && !pb.pre) return -1;
+    return pa.pre < pb.pre ? -1 : 1;
+  }
+
+  // Returns ordered missed releases strictly newer than lastSeenVersion (capped to most recent 3)
+  function getMissedReleases(lastSeenVersion) {
+    const last = String(lastSeenVersion || "").trim();
+    const missed = !last
+      ? RELEASE_NOTES_LIST.slice()
+      : RELEASE_NOTES_LIST.filter((r) => compareVersions(r.version, last) > 0);
+    return missed.length > 3 ? missed.slice(missed.length - 3) : missed;
+  }
+
   window.PURR_CONFIG = {
     APP_VERSION,
     APP_VERSION_SHORT,
@@ -230,7 +305,11 @@
     FENCE_SWAP_OPTIONS,
     DOMAIN_PREFERRED_CAT,
     DEBUFF_REMEDIES,
+    BED_UPGRADE_LABELS,
     RELEASE_NOTES,
+    RELEASE_NOTES_LIST,
+    compareVersions,
+    getMissedReleases,
     clamp,
     roundInt,
     roundOne,

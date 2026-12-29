@@ -343,7 +343,7 @@
     const trCost = tr ? ctx.calcCostForCat(tr, baseCost, "heavy") : 1;
     let bodyHtml = `
       <div class="warn-banner">
-        <strong>Dora asks for a paw:</strong> "These cedar boards and glass lid are heavy! I should ask Treegle to help build the Cold Frame."
+        <strong>Dora asks for a paw:</strong> "These cedar boards are heavy! I should ask Treegle to help rebuild Bed 1."
       </div>
     `;
     if (treegleUnlocked && tr && tr.unlocked === 1) {
@@ -356,15 +356,15 @@
               <div class="u-min-w0">
                 <strong>${ctx.esc(tr.name)}</strong>
                 <span class="badge green">Best Fit</span>
-                <div class="card-sub">${tr.stamina}/${tr.max_stamina}⚡ left &middot; Build costs ${trCost}⚡</div>
+                <div class="card-sub">${tr.stamina}/${tr.max_stamina}⚡ left &middot; Rebuild costs ${trCost}⚡</div>
               </div>
             </div>
-            <span class="badge green">Select &amp; Build</span>
+            <span class="badge green">Select &amp; Rebuild</span>
           </button>
         </div>
       `;
     } else {
-      bodyHtml += `<p class="u-note">Treegle is not outside yet! Use <strong>Call Treegle Outside</strong> on the Yard tab first, then let him assemble the Cold Frame.</p>`;
+      bodyHtml += `<p class="u-note">Treegle is not outside yet! Use <strong>Call Treegle Outside</strong> on the Yard tab first, then let him rebuild Bed 1.</p>`;
     }
     bodyHtml += `<button class="act-btn secondary u-full" data-action="close-modal">Back</button>`;
     openModal("Ask Treegle for Help", bodyHtml, true);

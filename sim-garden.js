@@ -411,31 +411,31 @@
     return true;
   }
 
-  // Guardrail 3: Consumes 1 ITEM_WINDOW_PANE and sets BOTH is_cold_frame = 1 AND protects_frost = 1
+  // Consumes 1 ITEM_WINDOW_PANE, keeps base plot.name normalized, sets is_cold_frame = 1, protects_frost = 1 & upgrades_json
   function upgradeBedColdFrame(plotId) {
     if (ctx.getItemQty("ITEM_WINDOW_PANE") < 1) {
       ctx.showToast("Need a Salvaged Window Pane in Stash.", "warn");
       return false;
     }
     const plot = ctx.qOne("SELECT * FROM plots WHERE plot_id = ?", [plotId]);
-    if (!plot || plot.is_cold_frame === 1 || plot.bed_number === 1) {
+    if (!plot || plot.is_cold_frame === 1) {
       ctx.showToast("That bed is already a Cold Frame.", "warn");
       return false;
     }
-    const baseName = String(plot.name || `Bed ${plot.bed_number}`).replace(/\s*\(Cold Frame\)$/i, "");
-    const nextName = `${baseName} (Cold Frame)`;
+    const upgrades = ctx.getPlotUpgrades ? ctx.getPlotUpgrades(plot) : [];
+    if (!upgrades.includes("cold_frame")) upgrades.push("cold_frame");
     ctx.withTx(() => {
       ctx.addItemQty("ITEM_WINDOW_PANE", -1);
       ctx.execSql(
-        "UPDATE plots SET is_cold_frame = 1, protects_frost = 1, name = ? WHERE plot_id = ?",
-        [nextName, plotId]
+        "UPDATE plots SET is_cold_frame = 1, protects_frost = 1, upgrades_json = ? WHERE plot_id = ?",
+        [JSON.stringify(upgrades), plotId]
       );
       ctx.awardXp("story_gate", "SKILL_MULCH_RETENTION");
-      ctx.addLog("Cold Frame", `Upgraded ${nextName}`, "Salvaged Window Pane installed. Frost Watch protection and early warm planting windows are active!");
+      ctx.addLog("Cold Frame", `Upgraded ${plot.name}`, "Salvaged Window Pane installed. Frost Watch protection and early warm planting windows are active!");
     });
     ctx.triggerHaptic([14, 24, 18]);
     ctx.closeModal();
-    ctx.showToast(`${nextName} upgraded! Frost protection active.`);
+    ctx.showToast(`${plot.name} upgraded! Cold Frame protection active.`);
     ctx.renderAll();
     ctx.saveDb();
     return true;

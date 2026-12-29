@@ -6,7 +6,7 @@
 [![Playtesting Guide](https://img.shields.io/badge/Join%20Playtest-Guide%20%26%20Feedback-b45309?style=for-the-badge)](./PLAYTESTING.md)
 
 * **Play in Your Browser:** [https://workholbrook.github.io/Purrmacutlure/?hl=en-US](https://workholbrook.github.io/Purrmacutlure/?hl=en-US) *(Works on phone and desktop, saves automatically)*
-* **Current Playtest Build:** `v6.2.0-c-spring-mvp` (14-Day Spring Season 1)
+* **Current Playtest Build:** `v6.3.1-spring-mvp` (14-Day Spring Season 1, see [Changelog](./changelog.html) & [Privacy Policy](./privacy.html))
 * **Coming Soon:** Public Pay-What-You-Want release on itch.io
 
 ---
@@ -30,11 +30,12 @@ Purrmaculture blends relaxing daily gardening with real ecological habits. Inste
 
 ## What You Will Do in Season 1 (Spring)
 
-* **14-Day Spring Story Loop:** Start each morning at the East Porch Bird Feeder, make 8 meaningful backyard story decisions with real permaculture takeaways, and tuck the crew in with Wet Food each night.
+* **14-Day Spring Story Loop:** Start each morning at the East Porch Bird Feeder, rebuild Bed 1 and scout salvaged glass with Treegle on Day 1, enjoy calm one-per-day story pacing, and tuck the crew in with Wet Food each night.
+* **Normalized Upgradable Beds (Bed 1 to Bed 5):** Upgrade any open bed with a Salvaged Window Pane for dynamic Cold Frame badges and early-spring warmth.
 * **Living Soil & Real Permaculture Habits:** Run daily Paw Soil Tests with Doc, balance compost batches, tend 3-step biochar burns, use Chop & Drop to feed the next crop, and learn which wild yard plants to save or pull.
-* **47 Midwest Plants to Discover:** Uncover cool-spring greens, clay-breaking taproots, warm-season veggies, pollinator flowers, and wild backyard herbs as you build your Plant Library.
-* **Cat-Led Skill Trees:** Guide each cat through their own permaculture specialty to unlock lasting bonuses and grow your crew's daily energy naturally.
-* **Built for Mobile Play:** One-handed thumb navigation, automatic browser saving, and quick visual guides whenever a new mechanic unlocks.
+* **47 Midwest Plants to Discover:** Uncover cool-spring greens, clay-breaking taproots, curated early warm Cold-Frame crops (Tomato, Bush Bean, Summer Squash, Pepper), pollinator flowers, and wild backyard herbs as you build your Plant Library.
+* **Cat-Led Skill Trees:** Guide each cat through their own permaculture specialty (plus Hope's late-Spring team skill choice) to unlock lasting bonuses and grow your crew's daily energy naturally.
+* **Built for Mobile Play:** One-handed thumb navigation, System/Light/Dark themes with Standard and Large Text right on the Intro screen, visual What's New cards, automatic local saving, and quick guides whenever a new mechanic unlocks.
 
 ---
 
@@ -43,6 +44,7 @@ Purrmaculture blends relaxing daily gardening with real ecological habits. Inste
 We are actively testing the full 14-day Spring Season 1 experience ahead of our public itch.io launch, and players of all gardening and gaming experience levels are welcome.
 
 * **Start Here:** Read the two-track **[Playtesting Guide (PLAYTESTING.md)](./PLAYTESTING.md)** (choose a 30-second Quick Start or a Step-by-Step Walkthrough).
+* **Release History & Privacy:** View the full **[Changelog](./changelog.html)** and our zero-tracking **[Privacy Policy](./privacy.html)**.
 * **Ask Questions & Log Notes:** Explore our viewer-only **[Purrmaculture Playtester Companion Notebook](https://notebook.google.com/notebook/a3837665-a995-40c8-99c1-faf7d1e937c2)** anytime while you play.
 * **Share Feedback & Telemetry:** At the end of Day 14, download your run file and send it with any quick thoughts to **work.holbrook@gmail.com**.
 
@@ -50,6 +52,6 @@ We are actively testing the full 14-day Spring Season 1 experience ahead of our 
 
 ## What Is Coming Next
 
-* **Spring Polish Pass:** Light and Dark display themes, larger text options, neighborhood visitors (including Miss Brenda's Porch), and Hope's Day 14 Birthday celebration.
-* **Public Season 1 Launch (itch.io):** Full offline-ready web app (installable to your phone home screen) launching on itch.io as a $0 upfront, Pay-What-You-Want release.
-* **Future Seasons:** Summer, Autumn, and Winter story packs, progressive soil and weather detail unlocks, and Year 2 deep garden care.
+* **v6.4.0 (Next Up):** Interactive Greens & Browns Compost Mixer, 3-Tier Harvest Quality, Dedicated Per-Plant & Herb Sprites, and Scannable Morning Digest.
+* **v6.5.0 (Planned):** Tiered Exploration, Beyond the Yard, Spring XP Polish, and installable offline PWA support.
+* **Future Seasons:** Summer, Autumn, and Winter story packs, multi-region plant catalogs, and Year 2 deep garden care.

@@ -288,7 +288,7 @@
     const tr = ctx.qOne("SELECT unlocked FROM cats WHERE cat_id = 'CAT_TREEGLE'");
     if (!tr || tr.unlocked !== 1) return Object.assign(base, { text: "Next: Scout with Dora to call Treegle outside.", targetTab: "yard", targetAction: "call_treegle", targetCatId: "CAT_DORA" });
     if (ctx.getFlag("COMPOST_FIXED", "0") !== "1") return Object.assign(base, { text: "Next: Rebuild the Cedar Compost Bin with Treegle.", targetTab: "yard", targetAction: "rebuild_compost", targetCatId: "CAT_TREEGLE" });
-    if (ctx.getFlag("COLD_FRAME_BUILT", "0") !== "1") return Object.assign(base, { text: "Next: Build the Cold Frame with Treegle.", targetTab: "yard", targetAction: "build_cold_frame", targetCatId: "CAT_TREEGLE" });
+    if (ctx.getFlag("COLD_FRAME_BUILT", "0") !== "1") return Object.assign(base, { text: "Next: Rebuild Bed 1 with Treegle.", targetTab: "yard", targetAction: "build_cold_frame", targetCatId: "CAT_TREEGLE" });
     if (ctx.getFlag("compost_ready", "0") === "1") return Object.assign(base, { text: "Next: Gather cured Rich Compost from the Cedar Bin.", targetTab: "yard", targetAction: "gather_compost", targetCatId: "CAT_TREEGLE" });
     const doc = ctx.qOne("SELECT unlocked FROM cats WHERE cat_id = 'CAT_DOC'");
     if (!doc || doc.unlocked !== 1) return Object.assign(base, { text: "Next: Layer Browns + Greens in Compost to wake Doc.", targetTab: "yard", targetAction: "layer_compost", targetCatId: "CAT_TREEGLE" });
@@ -391,7 +391,7 @@
     const tr = ctx.qOne("SELECT unlocked FROM cats WHERE cat_id = 'CAT_TREEGLE'");
     if (!tr || tr.unlocked !== 1) add(`Call ${getCatName("CAT_TREEGLE") || "Treegle"} Outside`, "yard", "call_treegle", "Go");
     if (ctx.getFlag("COMPOST_FIXED", "0") !== "1") add("Rebuild the Cedar Compost Bin", "yard", "compost", "Go");
-    if (ctx.getFlag("COLD_FRAME_BUILT", "0") !== "1") add("Build the Mini Sun-Box Cold Frame", "yard", "cold_frame", "Go");
+    if (ctx.getFlag("COLD_FRAME_BUILT", "0") !== "1") add("Rebuild Bed 1", "yard", "cold_frame", "Go");
     const unlockedPlots = ctx.qAll("SELECT * FROM plots WHERE unlocked = 1 ORDER BY bed_number ASC, unlock_day ASC");
     for (const p of unlockedPlots) {
       if (p.tested_today === 0) add(`${p.name} · Soil Test`, "plot", p.plot_id, "Go Test");
@@ -425,6 +425,17 @@
     return ctx.getFlag("spotlight_seen_planting_first_visit", "0") === "1";
   }
 
+  function getPlotUpgrades(plot) {
+    if (!plot) return [];
+    let list = [];
+    try {
+      const parsed = JSON.parse(plot.upgrades_json || "[]");
+      if (Array.isArray(parsed)) list = parsed.filter((x) => typeof x === "string" && x);
+    } catch (_) { list = []; }
+    if ((plot.is_cold_frame || plot.protects_frost) && !list.includes("cold_frame")) list.push("cold_frame");
+    return list;
+  }
+
   function isBedPrepBlocked(plot) {
     if (!plot || plot.is_cold_frame) return false;
     const readyDay = Number(plot.prep_ready_day) || 0;
@@ -455,6 +466,7 @@
     getRemainingMajorActions,
     getWateringBaseCost,
     isPlantingIntroSeen,
+    getPlotUpgrades,
     isBedPrepBlocked
   };
 })();

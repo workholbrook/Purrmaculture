@@ -76,11 +76,45 @@
         badge: "Part 2 of 5",
         icon: "crop_clover",
         summary: "Quick tour of planting spots, Soil Tests, Water, and all 4 amendments.",
-        items: [
-          { label: "Primary vs. Companion", text: "Primary spots fit main veggies. Companion spots hold flowers, herbs, or clover that help neighbors." },
-          { label: "Soil Test & Water", text: "Tap Soil Test with Doc each morning to see Good, Okay, or Bad tiers. Water keeps soil moist so roots grow steadily." },
-          { label: "Compost & Mulch", text: "Compost feeds soil nutrients and loosens clay. Mulch blankets soil with leaves so water lasts longer." },
-          { label: "Biochar & Wood Ash", text: "Biochar helps clay drain and hold moisture long-term. Wood Ash adds mineral strength and helps sticky clay crumble." }
+        slides: [
+          {
+            title: "Planting Spots",
+            preview: [
+              { kind: "slot", cls: "primary", label: "Primary" },
+              { kind: "sprite", key: "crop_tomato", label: "Tomato" },
+              { kind: "slot", cls: "companion", label: "Companion" },
+              { kind: "sprite", key: "crop_clover", label: "Clover" }
+            ],
+            text: "Primary spots hold main veggies. Companion spots hold flowers, herbs, or clover that help neighbors."
+          },
+          {
+            title: "Soil Test & Water",
+            preview: [
+              { kind: "sprite", key: "cat_doc", label: "Doc" },
+              { kind: "stoplight", cls: "good", label: "Good" },
+              { kind: "stoplight", cls: "okay", label: "Okay" },
+              { kind: "stoplight", cls: "bad", label: "Bad" },
+              { kind: "micro", key: "water_drop", tone: "is-water", label: "Water" }
+            ],
+            text: "Tap Soil Test with Doc each morning to read your soil. Water keeps roots growing steadily."
+          },
+          {
+            title: "Compost & Mulch",
+            preview: [
+              { kind: "sprite", key: "compost", label: "Compost" },
+              { kind: "sprite", key: "item_dry_leaves", label: "Dry Leaves" },
+              { kind: "sprite", key: "item_fresh_greens", label: "Greens" }
+            ],
+            text: "Compost feeds soil and loosens clay. Leaf Mulch blankets soil so moisture lasts longer."
+          },
+          {
+            title: "Biochar & Wood Ash",
+            preview: [
+              { kind: "sprite", key: "biochar", label: "Biochar" },
+              { kind: "sprite", key: "item_wood_ash", label: "Wood Ash" }
+            ],
+            text: "Biochar helps clay drain and hold water long-term. Wood Ash adds minerals so sticky clay crumbles."
+          }
         ],
         cta: "See Spot Tour"
       },
@@ -184,12 +218,12 @@
     fieldGuides: {
       cold_frame: {
         id: "cold_frame",
-        title: "Mini Sun-Box (Cold Frame)",
+        title: "Bed 1 Rebuilt! Doc's Frost Watch Tip",
         bucket: "Energy, Water & Yield",
         icon: "cold_frame",
-        summary: "A low clear-topped box that traps early spring sun and blocks chilly frost air.",
-        how_it_works: "Build it with Treegle on Day 1. Warm crops like Cherry Tomato stay protected inside even during Days 1 to 5 frost watch.",
-        real_world: "Cold frames extend growing seasons by creating a small warm pocket (microclimate) using only sunlight."
+        summary: "Bed 1's cedar frame is standing again, ready for soil and seeds.",
+        how_it_works: "Doc sniffs the chilly Frost Watch air: night temperatures are still cold during Days 1 to 5. Scout Yard Forage today to find a salvaged pane of glass, then install it on Bed 1 to turn it into a warm Cold Frame that protects early seeds like Tomato, Beans, Squash, and Pepper.",
+        real_world: "Cold frames extend growing seasons by trapping afternoon sunlight over a raised bed using zero electricity."
       },
       compost: {
         id: "compost",
@@ -241,14 +275,14 @@
     // US-4.22: In-Game Planned Releases & Roadmap (Suggested by Tester Nate Harris)
     plannedReleases: {
       suggestedBy: "Nate Harris",
-      currentVersion: "v6.3.0-spring-mvp",
+      currentVersion: "v6.3.1-spring-mvp",
       nextReleaseTitle: "Next Up: v6.4.0 Compost Mixer, Quality & Sprites",
       nextReleaseSummary: "We are polishing the full 14-day Spring Season 1 experience with hands-on compost mixing, richer plant art, and offline play right from your phone home screen.",
       milestones: [
         {
-          tag: "Live Now (v6.3.0)",
-          title: "Plots, Hope's Skill Choice & Cozy Polish",
-          detail: "Chooseable team-wide skill fork, interactive closed beds, compact resource and live energy badges, red and green Cat Dock cues, clippers Chop icons, Wet Food jump links, and visual What's New."
+          tag: "Live Now (v6.3.1)",
+          title: "Upgradable Beds 1-5, Glass Tutorial & Pacing",
+          detail: "Normalized Beds 1 through 5 with dynamic upgrade badges, Day 1 Bed 1 rebuild plus Treegle's salvaged glass tutorial, Days 2 to 4 second window pane, curated warm Cold-Frame seeds, and calm one-per-day story pacing."
         },
         {
           tag: "Next Up (v6.4.0)",
@@ -270,7 +304,7 @@
 
     catmintBreezeEvent: {
       title: "Catmint Breeze on the Porch!",
-      body: "As Hope clears the tall grass along the yard edge, a sweet wave of Catmint drifts past her whiskers. Hope gets Catmint Giggles (3 turns), and 1-year-old Dora bounds outside with salvaged Cold Frame parts and Dry Leaves!"
+      body: "As Hope clears the tall grass along the yard edge, a sweet wave of Catmint drifts past her whiskers. Hope gets Catmint Giggles (3 turns), and 1-year-old Dora bounds outside with salvaged cedar boards for Bed 1 and Dry Leaves!"
     },
 
     // BUG-7 & US-2.5: Canonical cast coats/lore + approved 28 starting base energy (6/7/8/7) + 1-to-1 primary trees
@@ -333,21 +367,21 @@
       }
     ],
 
-    // US-3.24: Standardized Upgradable Beds 1-5 (Bed 1 starts as Cold Frame with 0 overwintered plants; Beds 2-5 roll 2-6 dynamically)
+    // Standardized Upgradable Beds 1-5 (Bed 1 starts un-upgraded with 0 overwintered plants; Beds 2-5 roll 2-6 dynamically)
     plotDefinitions: [
       {
         plot_id: "PLOT_COLD_FRAME",
         bed_number: 1,
-        name: "Bed 1 (Cold Frame)",
+        name: "Bed 1",
         location: "Cold_Frame",
         unlock_day: 1,
-        is_cold_frame: true,
+        is_cold_frame: false,
         primary_slots: 2,
         companion_slots: 2,
         initial_n: 44, initial_p: 42, initial_k: 42,
         initial_clay: 22, clay_floor_range: [15, 17],
         initial_water: 58, initial_om: 38,
-        protects_frost: true,
+        protects_frost: false,
         remnants: []
       },
       {

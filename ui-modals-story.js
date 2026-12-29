@@ -354,7 +354,7 @@
     } else if (logTab === "releases") {
       const pr = ctx.SPRING.plannedReleases;
       contentHtml = `
-        <button class="act-btn primary compact u-full u-mb-8" data-action="open-whats-new">What's New in v${esc(ctx.APP_VERSION_SHORT || "6.3.0")}</button>
+        <button class="act-btn primary compact u-full u-mb-8" data-action="open-whats-new">What's New in v${esc(ctx.APP_VERSION_SHORT || "6.3.1")}</button>
         <div class="takeaway-box u-mt-0"><strong>${esc(pr.nextReleaseTitle)}</strong><br>${esc(pr.nextReleaseSummary)}</div>
         ${renderMilestoneList(pr.milestones)}
         <p class="card-sub">Suggested by playtester ${esc(pr.suggestedBy)}.</p>
@@ -374,47 +374,8 @@
     ctx.openModal("Backyard Log Book", tabsHtml + contentHtml);
   }
 
-  function renderWhatsNewHighlightCard(item) {
-    const esc = ctx.esc;
-    const isMicro = item.iconType === "micro";
-    const iconHtml = isMicro && ctx.getMicroIconSvg
-      ? ctx.getMicroIconSvg(item.iconKey)
-      : ctx.getSpriteSvg(item.iconKey);
-    return `
-      <div class="wn-highlight-card">
-        <span class="wn-icon-box ${isMicro ? "is-micro" : ""}" data-sprite-key="${esc(item.iconKey)}">${iconHtml}</span>
-        <div class="wn-highlight-text">
-          <div class="wn-highlight-title">${esc(item.title)}</div>
-          <div class="wn-highlight-blurb">${esc(item.blurb)}</div>
-        </div>
-      </div>
-    `;
-  }
-
-  function openWhatsNewModal(autoCheck = false) {
-    const notesMap = ctx.RELEASE_NOTES || {};
-    const rn = notesMap[ctx.APP_VERSION];
-    if (!rn) return false;
-    const lastSeen = ctx.getFlag("last_seen_app_version", "");
-    if (autoCheck) {
-      if (ctx.getFlag("splash_seen", "0") !== "1") return false;
-      if (lastSeen === ctx.APP_VERSION) return false;
-      if (ctx.isModalOpen && ctx.isModalOpen()) return false;
-    }
-    ctx.setFlag("last_seen_app_version", ctx.APP_VERSION);
-    ctx.saveDb();
-    ctx.setModalReopen(null);
-    const esc = ctx.esc;
-    const cardsHtml = (rn.highlights || []).map(renderWhatsNewHighlightCard).join("");
-    ctx.openModal(rn.title, `
-      <div class="u-mb-8"><span class="badge green">v${esc(rn.version)}</span> <strong class="u-name-sm">${esc(rn.subtitle)}</strong></div>
-      <div class="wn-highlight-list">${cardsHtml}</div>
-      <div class="u-stack-sm u-mt-10">
-        <button class="act-btn primary u-full" data-action="close-modal">Let's Garden!</button>
-      </div>
-      <div class="privacy-link-row"><a class="privacy-link-subtle" href="./changelog.html" target="_blank" rel="noopener noreferrer">Full Patch &amp; Technical Details</a></div>
-    `, true);
-    return true;
+  function openWhatsNewModal(autoCheck = false, targetVersion = "") {
+    return (ctx && ctx.openWhatsNewModal) ? ctx.openWhatsNewModal(autoCheck, targetVersion) : false;
   }
 
   function openSettings() {
@@ -436,7 +397,7 @@
         <button class="act-btn ${largeTextOn ? "selected" : "secondary"}" data-action="toggle-large-text">Large Text: ${largeTextOn ? "On" : "Off"}</button>
         <button class="act-btn ${hapticsOn ? "selected" : "secondary"}" data-action="toggle-haptics">Haptic Vibration: ${hapticsOn ? "On" : "Off"}</button>
         <button class="act-btn ${wxFxOn ? "selected" : "secondary"}" data-action="toggle-weather-fx">Weather Effects: ${wxFxOn ? "On" : "Off"}</button>
-        <button class="act-btn secondary" data-action="open-whats-new">What's New (v${ctx.esc(ctx.APP_VERSION_SHORT || "6.3.0")})</button>
+        <button class="act-btn secondary" data-action="open-whats-new">What's New (v${ctx.esc(ctx.APP_VERSION_SHORT || "6.3.1")})</button>
         <button class="act-btn secondary" data-action="open-planned-releases">Planned Releases &amp; Roadmap</button>
         <button class="act-btn secondary" data-action="replay-intro">Replay Intro</button>
         ${ctx.ENABLE_PLAYTEST_MODAL
