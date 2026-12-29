@@ -301,12 +301,12 @@ check("Curated 4 warm crops valid in Cold Frame D1-5 & gated on unprotected beds
   } finally { env.db.close(); }
 });
 
-// 7. ?v=631 cache-busters, visual-first RELEASE_NOTES, docs sync & zero legacy bed names
-check("?v=631 synced, visual What's New <= 5 cards, docs & ROADMAP reflect v6.3.1", () => {
+// 7. ?v=631b cache-busters, visual-first RELEASE_NOTES, docs sync & zero legacy bed names
+check("?v=631b synced, visual What's New <= 5 cards, docs & ROADMAP reflect v6.3.1", () => {
   for (const f of ["index.html", "privacy.html", "changelog.html"]) {
     const html = read(f);
-    assert.ok(html.includes("?v=631"), `${f} missing ?v=631`);
-    assert.ok(!html.includes("?v=630"), `${f} has stale ?v=630`);
+    assert.ok(html.includes("?v=631b"), `${f} missing ?v=631b`);
+    assert.ok(!/\?v=630([^a-z0-9]|$)|\?v=631([^a-z0-9]|$)/.test(html), `${f} has stale ?v=630/?v=631`);
     assert.ok(html.includes('http-equiv="Content-Security-Policy"'), `${f} missing CSP meta`);
   }
   const env = bootEnv();
@@ -320,12 +320,37 @@ check("?v=631 synced, visual What's New <= 5 cards, docs & ROADMAP reflect v6.3.
   for (const doc of ["README.md", "PLAYTESTING.md", "AGENTS.md", "docs/ROADMAP.md"]) {
     assert.ok(read(doc).includes("6.3.1"), `${doc} missing 6.3.1 reference`);
   }
-  for (const src of ["sim-core.js", "sim-yard.js", "sim-garden.js", "sim-rhythm.js", "ui-tabs-plots.js", "ui-tabs-yard.js", "ui-modals-core.js", "ui-modals-garden.js", "ui-modals-story.js"]) {
+  for (const src of ["sim-core.js", "sim-yard.js", "sim-garden.js", "sim-rhythm.js", "ui-tabs-plots.js", "ui-tabs-yard.js", "ui-modals-core.js", "ui-modals-garden.js", "ui-modals-story.js", "ui-whats-new.js"]) {
     const content = read(src);
     assert.ok(!content.includes("Bed 1 (Cold Frame)"), `${src} contains legacy Bed 1 (Cold Frame)`);
     assert.ok(!content.includes("Mini Sun-Box"), `${src} contains legacy Mini Sun-Box`);
   }
-  return "HTML, RELEASE_NOTES, docs & normalized bed sweep clean";
+  return "HTML ?v=631b, RELEASE_NOTES, docs & normalized bed sweep clean";
+});
+
+// 8. Version-aware catch-up stepper, changelog anchors & data-action parity
+check("getMissedReleases ordering, archive anchors & whats-new data-action parity", () => {
+  const env = bootEnv();
+  try {
+    assert.deepEqual(Array.from(env.CFG.getMissedReleases("6.2.0-c2b"), (r) => r.version), ["6.3.0", "6.3.1"]);
+    assert.deepEqual(Array.from(env.CFG.getMissedReleases(""), (r) => r.version), ["6.3.0", "6.3.1"]);
+    assert.deepEqual(Array.from(env.CFG.getMissedReleases("6.3.0"), (r) => r.version), ["6.3.1"]);
+    assert.deepEqual(Array.from(env.CFG.getMissedReleases("6.3.1-spring-mvp"), (r) => r.version), []);
+    const changelog = read("changelog.html");
+    for (const r of env.CFG.RELEASE_NOTES_LIST) {
+      assert.ok(Array.isArray(r.highlights) && r.highlights.length >= 3 && r.highlights.length <= 5, `${r.version} highlight count out of 3..5`);
+      assert.ok(!/(US-|BUG-|TD-|PR #|SB-|MS-|\.js|SQLite|CSP)/.test(JSON.stringify(r.highlights)), `${r.version} leaked internal token`);
+      assert.ok(changelog.includes(`id="${r.anchorId}"`), `changelog.html missing id="${r.anchorId}"`);
+    }
+    const actionsSrc = read("purr-actions.js");
+    assert.ok(actionsSrc.includes('register("whats-new-next"'), "purr-actions.js missing whats-new-next handler");
+    assert.ok(actionsSrc.includes('el.dataset.version'), "purr-actions.js open-whats-new missing dataset.version");
+    const wnSrc = read("ui-whats-new.js");
+    assert.ok(wnSrc.includes('data-action="whats-new-next"'), "ui-whats-new.js missing whats-new-next button");
+    assert.ok(wnSrc.includes('data-version="'), "ui-whats-new.js missing data-version switcher pills");
+    assert.ok(read("index.html").includes("./ui-whats-new.js?v=631b"), "index.html missing ui-whats-new.js?v=631b");
+    return "catch-up queue, #v6-3-0/#v6-3-1 anchors & actions OK";
+  } finally { env.db.close(); }
 });
 
 console.log(`=== Summary: ${passed} passed, ${failed} failed ===`);

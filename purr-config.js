@@ -243,6 +243,42 @@
     }
   };
 
+  // Ordered oldest -> newest release registry for returning-player catch-up & archive switcher
+  const RELEASE_NOTES_LIST = [
+    Object.assign({ id: "6.3.0-spring-mvp", anchorId: "v6-3-0" }, RELEASE_NOTES["6.3.0-spring-mvp"]),
+    Object.assign({ id: "6.3.1-spring-mvp", anchorId: "v6-3-1" }, RELEASE_NOTES["6.3.1-spring-mvp"])
+  ];
+
+  // SemVer comparator: compares numeric major.minor.patch; pre-release suffixes (e.g. 6.2.0-c2b) rank older than clean releases
+  function compareVersions(a, b) {
+    const parse = (raw) => {
+      const s = String(raw || "").trim().replace(/^v/i, "").replace(/-spring-mvp$/i, "");
+      if (!s) return { nums: [0, 0, 0], pre: "0" };
+      const [core, pre = ""] = s.split("-", 2);
+      const parts = core.split(".").map((n) => parseInt(n, 10) || 0);
+      while (parts.length < 3) parts.push(0);
+      return { nums: parts.slice(0, 3), pre };
+    };
+    const pa = parse(a);
+    const pb = parse(b);
+    for (let i = 0; i < 3; i += 1) {
+      if (pa.nums[i] !== pb.nums[i]) return pa.nums[i] < pb.nums[i] ? -1 : 1;
+    }
+    if (pa.pre === pb.pre) return 0;
+    if (!pa.pre && pb.pre) return 1;
+    if (pa.pre && !pb.pre) return -1;
+    return pa.pre < pb.pre ? -1 : 1;
+  }
+
+  // Returns ordered missed releases strictly newer than lastSeenVersion (capped to most recent 3)
+  function getMissedReleases(lastSeenVersion) {
+    const last = String(lastSeenVersion || "").trim();
+    const missed = !last
+      ? RELEASE_NOTES_LIST.slice()
+      : RELEASE_NOTES_LIST.filter((r) => compareVersions(r.version, last) > 0);
+    return missed.length > 3 ? missed.slice(missed.length - 3) : missed;
+  }
+
   window.PURR_CONFIG = {
     APP_VERSION,
     APP_VERSION_SHORT,
@@ -271,6 +307,9 @@
     DEBUFF_REMEDIES,
     BED_UPGRADE_LABELS,
     RELEASE_NOTES,
+    RELEASE_NOTES_LIST,
+    compareVersions,
+    getMissedReleases,
     clamp,
     roundInt,
     roundOne,
