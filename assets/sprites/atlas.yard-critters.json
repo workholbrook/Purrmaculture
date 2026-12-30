@@ -1,0 +1,343 @@
+{
+  "sheet": "./assets/raw/yard-critters-4x4.png",
+  "output_dir": "./assets/sprites/",
+  "cache_version": "631d",
+  "category": "critter",
+  "grid": {
+    "rows": 4,
+    "cols": 4
+  },
+  "coordinates_type": "pixels",
+  "estimated": false,
+  "source_width": 1024,
+  "source_height": 576,
+  "detected_alpha": true,
+  "padding_px": 4,
+  "min_area_px": 2,
+  "slicing_method": "connected_components_with_proximity_merge",
+  "aliases": {
+    "bird_blue_jay": "bird_bluejay",
+    "critter_chipmunk": "critter_chipmunk_alert",
+    "critter_squirrel": "critter_squirrel_sit",
+    "critter_turtle": "critter_box_turtle"
+  },
+  "sprites": [
+    {
+      "sprite_key": "bird_cardinal",
+      "file": "./assets/sprites/bird_cardinal.webp",
+      "row": 0,
+      "col": 0,
+      "x": 48,
+      "y": 19,
+      "w": 136,
+      "h": 152,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "bird",
+        "cardinal",
+        "weather"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify bottom-center perch anchor offset."
+    },
+    {
+      "sprite_key": "bird_chickadee",
+      "file": "./assets/sprites/bird_chickadee.webp",
+      "row": 0,
+      "col": 1,
+      "x": 289,
+      "y": 48,
+      "w": 134,
+      "h": 107,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "bird",
+        "chickadee",
+        "weather"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify white cheek and belly stayed opaque."
+    },
+    {
+      "sprite_key": "bird_goldfinch",
+      "file": "./assets/sprites/bird_goldfinch.webp",
+      "row": 0,
+      "col": 2,
+      "x": 559,
+      "y": 21,
+      "w": 143,
+      "h": 150,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "bird",
+        "goldfinch",
+        "weather"
+      ],
+      "needs_manual_check": true,
+      "reason": "Inspect fine dandelion seedhead wisps on checkerboard."
+    },
+    {
+      "sprite_key": "bird_bluejay",
+      "file": "./assets/sprites/bird_bluejay.webp",
+      "row": 0,
+      "col": 3,
+      "x": 827,
+      "y": 21,
+      "w": 164,
+      "h": 137,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "bird",
+        "bluejay",
+        "weather"
+      ],
+      "needs_manual_check": true,
+      "reason": "Confirm clean seam above critter_chipmunk_log ears."
+    },
+    {
+      "sprite_key": "critter_chipmunk_alert",
+      "file": "./assets/sprites/critter_chipmunk_alert.webp",
+      "row": 1,
+      "col": 0,
+      "x": 65,
+      "y": 169,
+      "w": 115,
+      "h": 120,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "chipmunk",
+        "yard_critter"
+      ],
+      "needs_manual_check": false,
+      "reason": "Check whiskers and cream chest."
+    },
+    {
+      "sprite_key": "critter_chipmunk_forage",
+      "file": "./assets/sprites/critter_chipmunk_forage.webp",
+      "row": 1,
+      "col": 1,
+      "x": 246,
+      "y": 171,
+      "w": 177,
+      "h": 121,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "chipmunk",
+        "forage",
+        "yard_critter"
+      ],
+      "needs_manual_check": true,
+      "reason": "Confirm scattered seeds and leaves were retained."
+    },
+    {
+      "sprite_key": "critter_chipmunk_run",
+      "file": "./assets/sprites/critter_chipmunk_run.webp",
+      "row": 1,
+      "col": 2,
+      "x": 500,
+      "y": 194,
+      "w": 224,
+      "h": 89,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "chipmunk",
+        "run",
+        "yard_critter"
+      ],
+      "needs_manual_check": true,
+      "reason": "Check wide horizontal tail margin."
+    },
+    {
+      "sprite_key": "critter_chipmunk_log",
+      "file": "./assets/sprites/critter_chipmunk_log.webp",
+      "row": 1,
+      "col": 3,
+      "x": 803,
+      "y": 159,
+      "w": 179,
+      "h": 137,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "chipmunk",
+        "log",
+        "yard_critter"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify no bleed from bird_bluejay tail."
+    },
+    {
+      "sprite_key": "critter_squirrel_sit",
+      "file": "./assets/sprites/critter_squirrel_sit.webp",
+      "row": 2,
+      "col": 0,
+      "x": 47,
+      "y": 294,
+      "w": 150,
+      "h": 142,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "squirrel",
+        "yard_critter"
+      ],
+      "needs_manual_check": false,
+      "reason": "Check bottom grass blades."
+    },
+    {
+      "sprite_key": "critter_squirrel_forage",
+      "file": "./assets/sprites/critter_squirrel_forage.webp",
+      "row": 2,
+      "col": 1,
+      "x": 240,
+      "y": 307,
+      "w": 224,
+      "h": 125,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "squirrel",
+        "forage",
+        "yard_critter"
+      ],
+      "needs_manual_check": true,
+      "reason": "Confirm scattered crumbs and leaves were retained."
+    },
+    {
+      "sprite_key": "critter_squirrel_leap",
+      "file": "./assets/sprites/critter_squirrel_leap.webp",
+      "row": 2,
+      "col": 2,
+      "x": 503,
+      "y": 294,
+      "w": 238,
+      "h": 154,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "squirrel",
+        "leap",
+        "yard_critter"
+      ],
+      "needs_manual_check": true,
+      "reason": "Widest pose; uses center pivot."
+    },
+    {
+      "sprite_key": "critter_squirrel_acorn",
+      "file": "./assets/sprites/critter_squirrel_acorn.webp",
+      "row": 2,
+      "col": 3,
+      "x": 844,
+      "y": 300,
+      "w": 140,
+      "h": 138,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "squirrel",
+        "acorn",
+        "yard_critter"
+      ],
+      "needs_manual_check": false,
+      "reason": "Clean margins."
+    },
+    {
+      "sprite_key": "critter_rabbit",
+      "file": "./assets/sprites/critter_rabbit.webp",
+      "row": 3,
+      "col": 0,
+      "x": 44,
+      "y": 435,
+      "w": 155,
+      "h": 130,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "rabbit",
+        "yard_critter"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify white tail stayed opaque."
+    },
+    {
+      "sprite_key": "bird_mourning_dove",
+      "file": "./assets/sprites/bird_mourning_dove.webp",
+      "row": 3,
+      "col": 1,
+      "x": 267,
+      "y": 445,
+      "w": 172,
+      "h": 116,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "bird",
+        "dove",
+        "yard_critter"
+      ],
+      "needs_manual_check": false,
+      "reason": "Clean margins."
+    },
+    {
+      "sprite_key": "critter_toad",
+      "file": "./assets/sprites/critter_toad.webp",
+      "row": 3,
+      "col": 2,
+      "x": 566,
+      "y": 464,
+      "w": 119,
+      "h": 93,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "toad",
+        "amphibian",
+        "yard_critter"
+      ],
+      "needs_manual_check": false,
+      "reason": "Clean margins."
+    },
+    {
+      "sprite_key": "critter_box_turtle",
+      "file": "./assets/sprites/critter_box_turtle.webp",
+      "row": 3,
+      "col": 3,
+      "x": 802,
+      "y": 456,
+      "w": 176,
+      "h": 110,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "turtle",
+        "reptile",
+        "yard_critter"
+      ],
+      "needs_manual_check": false,
+      "reason": "Clean margins."
+    }
+  ]
+}
