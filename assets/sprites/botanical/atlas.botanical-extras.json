@@ -1,0 +1,244 @@
+{
+  "sheet": "./assets/raw/botanical-5x5.png",
+  "output_dir": "./assets/sprites/botanical/",
+  "cache_version": "631e",
+  "category": "plant",
+  "grid": {
+    "rows": 5,
+    "cols": 5
+  },
+  "coordinates_type": "pixels",
+  "estimated": false,
+  "source_width": 1024,
+  "source_height": 576,
+  "detected_alpha": true,
+  "padding_px": 4,
+  "min_area_px": 2,
+  "slicing_method": "connected_components_with_cell_center_primary_and_proximity_merge",
+  "aliases": {
+    "crop_calendula": "crop_calendula_s3_bloom_root",
+    "crop_daikon": "crop_daikon_s3_bloom_root"
+  },
+  "sprites": [
+    {
+      "sprite_key": "crop_calendula_s0_sprout",
+      "file": "./assets/sprites/botanical/crop_calendula_s0_sprout.webp",
+      "row": 0,
+      "col": 2,
+      "x": 480,
+      "y": 23,
+      "w": 63,
+      "h": 60,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "plant",
+        "botanical",
+        "calendula",
+        "flower",
+        "stage_0"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify tiny sprout and soil crumbs."
+    },
+    {
+      "sprite_key": "crop_calendula_s1_young",
+      "file": "./assets/sprites/botanical/crop_calendula_s1_young.webp",
+      "row": 1,
+      "col": 2,
+      "x": 468,
+      "y": 116,
+      "w": 88,
+      "h": 76,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "plant",
+        "botanical",
+        "calendula",
+        "flower",
+        "stage_1"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "crop_calendula_s2_mature",
+      "file": "./assets/sprites/botanical/crop_calendula_s2_mature.webp",
+      "row": 2,
+      "col": 2,
+      "x": 435,
+      "y": 197,
+      "w": 154,
+      "h": 124,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "plant",
+        "botanical",
+        "calendula",
+        "flower",
+        "stage_2"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "crop_calendula_s3_bloom_root",
+      "file": "./assets/sprites/botanical/crop_calendula_s3_bloom_root.webp",
+      "row": 3,
+      "col": 2,
+      "x": 431,
+      "y": 333,
+      "w": 166,
+      "h": 131,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "plant",
+        "botanical",
+        "calendula",
+        "flower",
+        "stage_3"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "crop_calendula_s4_mulch_harvest",
+      "file": "./assets/sprites/botanical/crop_calendula_s4_mulch_harvest.webp",
+      "row": 4,
+      "col": 2,
+      "x": 436,
+      "y": 468,
+      "w": 160,
+      "h": 99,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "plant",
+        "botanical",
+        "calendula",
+        "flower",
+        "stage_4"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify detached mulch/chopped greens retained."
+    },
+    {
+      "sprite_key": "crop_daikon_s0_sprout",
+      "file": "./assets/sprites/botanical/crop_daikon_s0_sprout.webp",
+      "row": 0,
+      "col": 3,
+      "x": 669,
+      "y": 20,
+      "w": 62,
+      "h": 66,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "plant",
+        "botanical",
+        "daikon",
+        "root",
+        "stage_0"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify tiny sprout and soil crumbs."
+    },
+    {
+      "sprite_key": "crop_daikon_s1_young",
+      "file": "./assets/sprites/botanical/crop_daikon_s1_young.webp",
+      "row": 1,
+      "col": 3,
+      "x": 639,
+      "y": 88,
+      "w": 122,
+      "h": 105,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "plant",
+        "botanical",
+        "daikon",
+        "root",
+        "stage_1"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "crop_daikon_s2_mature",
+      "file": "./assets/sprites/botanical/crop_daikon_s2_mature.webp",
+      "row": 2,
+      "col": 3,
+      "x": 607,
+      "y": 194,
+      "w": 188,
+      "h": 131,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "plant",
+        "botanical",
+        "daikon",
+        "root",
+        "stage_2"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "crop_daikon_s3_bloom_root",
+      "file": "./assets/sprites/botanical/crop_daikon_s3_bloom_root.webp",
+      "row": 3,
+      "col": 3,
+      "x": 620,
+      "y": 313,
+      "w": 163,
+      "h": 173,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.55,
+      "tags": [
+        "plant",
+        "botanical",
+        "daikon",
+        "root",
+        "stage_3"
+      ],
+      "needs_manual_check": true,
+      "reason": "Daikon soil cutaway anchorY 0.55 and white taproot."
+    },
+    {
+      "sprite_key": "crop_daikon_s4_mulch_harvest",
+      "file": "./assets/sprites/botanical/crop_daikon_s4_mulch_harvest.webp",
+      "row": 4,
+      "col": 3,
+      "x": 622,
+      "y": 450,
+      "w": 191,
+      "h": 117,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "tags": [
+        "plant",
+        "botanical",
+        "daikon",
+        "root",
+        "stage_4"
+      ],
+      "needs_manual_check": true,
+      "reason": "Daikon root plus chopped greens pile."
+    }
+  ]
+}
