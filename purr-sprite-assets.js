@@ -2,6 +2,7 @@
   "use strict";
 
   const SPRITE_FILES = Object.create(null);
+  const PLANT_STAGE_FILES = Object.create(null);
   const SPRITE_ALIASES = {
     bird_blue_jay: "bird_bluejay",
     critter_chipmunk: "critter_chipmunk_alert",
@@ -12,6 +13,7 @@
   let assetVersion = "";
   let listenersBound = false;
   let wrappedGetSpriteSvg = false;
+  let origGetSpriteSvgFn = null;
   let escFn = (v) => String(v == null ? "" : v)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -57,10 +59,64 @@
     for (const s of (atlas.sprites || [])) {
       if (s && s.sprite_key && s.file) {
         SPRITE_FILES[s.sprite_key] = s.file;
+        const m = String(s.sprite_key).match(/^(.+)_s([0-4])_/);
+        if (m) {
+          const species = m[1];
+          const stageIdx = Number(m[2]);
+          if (!PLANT_STAGE_FILES[species]) PLANT_STAGE_FILES[species] = Object.create(null);
+          PLANT_STAGE_FILES[species][stageIdx] = s.sprite_key;
+        }
         count++;
       }
     }
     return count;
+  }
+
+  function resolveSpeciesKey(baseKey) {
+    const raw = String(baseKey || "");
+    if (PLANT_STAGE_FILES[raw]) return raw;
+    const aliased = SPRITE_ALIASES[raw];
+    if (aliased) {
+      const m = String(aliased).match(/^(.+)_s[0-4]_/);
+      if (m && PLANT_STAGE_FILES[m[1]]) return m[1];
+      if (PLANT_STAGE_FILES[aliased]) return aliased;
+    }
+    return "";
+  }
+
+  function isNightshadeSpecies(speciesKey) {
+    return speciesKey === "crop_cherry_tomato"
+      || speciesKey === "crop_heirloom_tomato"
+      || speciesKey === "crop_tomatillo"
+      || speciesKey === "crop_jalapeno"
+      || speciesKey === "crop_poblano";
+  }
+
+  function resolveStageKey(baseKey, stageInfo) {
+    const info = stageInfo || {};
+    const daysGrown = Number(info.days_grown ?? info.daysGrown ?? 0);
+    const growthStage = Math.max(0, Math.min(5, Number(info.growth_stage ?? info.growthStage ?? 0)));
+    const isSpent = Boolean(info.isSpent);
+    const readyToHarvest = Boolean(info.readyToHarvest);
+
+    if (daysGrown === 0 && growthStage <= 1 && !isSpent && !readyToHarvest) {
+      return "crop_sown_soil";
+    }
+    const species = resolveSpeciesKey(baseKey);
+    if (!species) return "";
+    const stages = PLANT_STAGE_FILES[species];
+    if (!stages) return "";
+
+    let idx = 0;
+    if (isSpent) idx = 4;
+    else if (readyToHarvest) idx = isNightshadeSpecies(species) ? 4 : 3;
+    else if (growthStage <= 1) idx = 0;
+    else if (growthStage === 2) idx = 1;
+    else if (growthStage === 3) idx = 2;
+    else if (growthStage === 4) idx = 3;
+    else idx = isNightshadeSpecies(species) ? 4 : 3;
+
+    return stages[idx] || stages[3] || stages[4] || "";
   }
 
   async function loadAtlas(url) {
@@ -83,6 +139,17 @@
     return `<span class="purr-sprite-wrap" data-sprite-key="${escFn(key)}"><img class="purr-sprite-img" src="${escFn(src)}" alt="" loading="lazy" decoding="async"/><span class="purr-sprite-fallback" aria-hidden="true">${fallbackSvg}</span></span>`;
   }
 
+  function getPlantStageSpriteHtml(baseKey, stageInfo, fallbackSvg) {
+    const stageKey = resolveStageKey(baseKey, stageInfo);
+    const getSvg = origGetSpriteSvgFn || (typeof window !== "undefined" && window.PURR_SPRITES ? window.PURR_SPRITES.getSpriteSvg : null);
+    if (stageKey === "crop_sown_soil") {
+      return getSvg ? getSvg("crop_sown_soil") : (fallbackSvg || "");
+    }
+    const baseFb = fallbackSvg !== undefined ? fallbackSvg : (getSvg ? getSvg(baseKey) : "");
+    if (!stageKey || !SPRITE_FILES[stageKey]) return baseFb;
+    return buildSpriteHtml(stageKey, baseFb);
+  }
+
   // Non-destructive hook around existing PURR_SPRITES.getSpriteSvg so SVG fallback stays intact.
   function attach(opts) {
     const o = opts || {};
@@ -93,6 +160,7 @@
     const target = o.sprites || (typeof window !== "undefined" ? window.PURR_SPRITES : null);
     if (target && typeof target.getSpriteSvg === "function" && !wrappedGetSpriteSvg) {
       const origGetSpriteSvg = target.getSpriteSvg.bind(target);
+      origGetSpriteSvgFn = origGetSpriteSvg;
       target.getSpriteSvg = (key) => buildSpriteHtml(key, origGetSpriteSvg(key));
       wrappedGetSpriteSvg = true;
     }
@@ -105,7 +173,9 @@
       registerAtlas,
       loadAtlas,
       resolveKey,
-      buildSpriteHtml
+      resolveStageKey,
+      buildSpriteHtml,
+      getPlantStageSpriteHtml
     };
   }
 })();
