@@ -1395,5 +1395,38 @@ div.pending-action-list {
   justify-content: center;
 }
 
+/* US-4.28: Modular .webp sprite wrapper with inline SVG fallback */
+.purr-sprite-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+.purr-sprite-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.purr-sprite-img[hidden] {
+  display: none;
+}
+.purr-sprite-fallback {
+  display: none;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+.purr-sprite-wrap.is-loaded .purr-sprite-fallback {
+  display: none;
+}
+.purr-sprite-wrap.is-fallback .purr-sprite-fallback {
+  display: inline-flex;
+}
+
+
 
 

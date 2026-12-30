@@ -301,12 +301,12 @@ check("Curated 4 warm crops valid in Cold Frame D1-5 & gated on unprotected beds
   } finally { env.db.close(); }
 });
 
-// 7. ?v=631c cache-busters, visual-first RELEASE_NOTES, docs sync & zero legacy bed names
-check("?v=631c synced, visual What's New <= 5 cards, docs & ROADMAP reflect v6.3.1", () => {
+// 7. ?v=631d cache-busters, visual-first RELEASE_NOTES, docs sync & zero legacy bed names
+check("?v=631d synced, visual What's New <= 5 cards, docs & ROADMAP reflect v6.3.1", () => {
   for (const f of ["index.html", "privacy.html", "changelog.html"]) {
     const html = read(f);
-    assert.ok(html.includes("?v=631c"), `${f} missing ?v=631c`);
-    assert.ok(!/\?v=630([^a-z0-9]|$)|\?v=631b?([^a-z0-9]|$)/.test(html), `${f} has stale ?v=630/?v=631/?v=631b`);
+    assert.ok(html.includes("?v=631d"), `${f} missing ?v=631d`);
+    assert.ok(!/\?v=630([^a-z0-9]|$)|\?v=631[bc]?([^a-z0-9]|$)/.test(html), `${f} has stale ?v=630/?v=631/?v=631b/?v=631c`);
     assert.ok(html.includes('http-equiv="Content-Security-Policy"'), `${f} missing CSP meta`);
   }
   const env = bootEnv();
@@ -325,7 +325,7 @@ check("?v=631c synced, visual What's New <= 5 cards, docs & ROADMAP reflect v6.3
     assert.ok(!content.includes("Bed 1 (Cold Frame)"), `${src} contains legacy Bed 1 (Cold Frame)`);
     assert.ok(!content.includes("Mini Sun-Box"), `${src} contains legacy Mini Sun-Box`);
   }
-  return "HTML ?v=631c, RELEASE_NOTES, docs & normalized bed sweep clean";
+  return "HTML ?v=631d, RELEASE_NOTES, docs & normalized bed sweep clean";
 });
 
 // 8. Version-aware catch-up stepper, changelog anchors & data-action parity
@@ -348,7 +348,7 @@ check("getMissedReleases ordering, archive anchors & whats-new data-action parit
     const wnSrc = read("ui-whats-new.js");
     assert.ok(wnSrc.includes('data-action="whats-new-next"'), "ui-whats-new.js missing whats-new-next button");
     assert.ok(wnSrc.includes('data-version="'), "ui-whats-new.js missing data-version switcher pills");
-    assert.ok(read("index.html").includes("./ui-whats-new.js?v=631c"), "index.html missing ui-whats-new.js?v=631c");
+    assert.ok(read("index.html").includes("./ui-whats-new.js?v=631d"), "index.html missing ui-whats-new.js?v=631d");
     return "catch-up queue, #v6-3-0/#v6-3-1 anchors & actions OK";
   } finally { env.db.close(); }
 });
