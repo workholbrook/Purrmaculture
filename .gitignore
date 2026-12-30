@@ -1,1 +1,4 @@
 node_modules/
+assets/raw/
+assets/sprites/**/_qa-*-contact.png
+assets/sprites/_qa-*-contact.png
