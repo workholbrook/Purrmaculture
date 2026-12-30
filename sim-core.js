@@ -404,7 +404,7 @@
         return c && !ctx.H.isSlotExhausted(c, s) && ctx.H.getHarvestPreview(c, s, getEffectiveSpotSoil(p, s)).canHarvest;
       }).length;
       if (readyHarvests > 0) add(`${p.name} · ${readyHarvests} ready`, "plot", p.plot_id, "Go Harvest");
-      if (!isBedPrepBlocked(p)) {
+      if (remCount === 0 && !isBedPrepBlocked(p)) {
         const emptyPlantable = slots.filter((s) => !s.remnant_id && s.crop_id === "CROP_EMPTY").length;
         if (emptyPlantable > 0) add(`${p.name} · ${emptyPlantable} open`, "plot", p.plot_id, "Go Plant");
       }
@@ -436,8 +436,13 @@
     return list;
   }
 
+  function hasUnsortedRemnants(plotId) {
+    if (!plotId) return false;
+    return ctx.qOne("SELECT COUNT(*) AS c FROM plot_plants WHERE plot_id = ? AND remnant_id != ''", [plotId]).c > 0;
+  }
+
   function isBedPrepBlocked(plot) {
-    if (!plot || plot.is_cold_frame) return false;
+    if (!plot || plot.plot_id === "PLOT_COLD_FRAME") return false;
     const readyDay = Number(plot.prep_ready_day) || 0;
     return readyDay > 0 && ctx.getIntFlag("total_day", 1) < readyDay;
   }
@@ -467,6 +472,7 @@
     getWateringBaseCost,
     isPlantingIntroSeen,
     getPlotUpgrades,
+    hasUnsortedRemnants,
     isBedPrepBlocked
   };
 })();

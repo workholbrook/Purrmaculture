@@ -220,7 +220,7 @@
       // US-3.24: When the last overwintered remnant on Beds 2-5 is cleared, schedule next-day planting (2-day Sort & Soil Prep loop)
       const plotRow = ctx.qOne("SELECT * FROM plots WHERE plot_id = ?", [slot.plot_id]);
       const remLeft = ctx.qOne("SELECT COUNT(*) AS c FROM plot_plants WHERE plot_id = ? AND remnant_id != ''", [slot.plot_id]).c;
-      if (plotRow && !plotRow.is_cold_frame && remLeft === 0) {
+      if (plotRow && plotRow.plot_id !== "PLOT_COLD_FRAME" && remLeft === 0) {
         const nextReady = ctx.getIntFlag("total_day", 1) + 1;
         ctx.execSql("UPDATE plots SET prep_ready_day = ? WHERE plot_id = ?", [nextReady, slot.plot_id]);
         ctx.addLog("Soil Prep", `${plotRow.name} Sorted!`, "Overwintered plants cleared (+1 Dry Leaves each). Prep soil today and plant tomorrow!");
@@ -247,8 +247,15 @@
     const c = ctx.H.getPlantById(cropId);
     if (!slot || !c || !c.seed_item_id) return false;
     const plot = ctx.qOne("SELECT * FROM plots WHERE plot_id = ?", [slot.plot_id]);
+    const hasRemnants = ctx.hasUnsortedRemnants
+      ? ctx.hasUnsortedRemnants(slot.plot_id)
+      : ctx.qOne("SELECT COUNT(*) AS c FROM plot_plants WHERE plot_id = ? AND remnant_id != ''", [slot.plot_id]).c > 0;
+    if (hasRemnants) {
+      ctx.showToast("Sort all overwintered plants in this bed first.", "warn");
+      return false;
+    }
     if (ctx.isBedPrepBlocked && ctx.isBedPrepBlocked(plot)) {
-      ctx.showToast(`${plot.name} is resting after Soil Prep. Plant tomorrow!`, "warn");
+      ctx.showToast("Soil is resting. Plant tomorrow.", "warn");
       return false;
     }
     if (ctx.getItemQty(c.seed_item_id) < 1) { ctx.showToast(`No ${c.label} seeds left.`, "warn"); return false; }

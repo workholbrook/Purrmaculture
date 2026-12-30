@@ -123,11 +123,12 @@
     const cutCost = ctx.calcCost(1, "heavy");
     const fmt = ctx.formatActionCost || ((o) => `${o.label}${o.energyCost ? ` (${o.energyCost}⚡)` : ""}`);
 
+    const cLabel = ctx.getPlantDisplayLabel ? ctx.getPlantDisplayLabel(c, c.crop_id) : c.label;
     let confirmBanner = "";
     if (confirmMode === "chop") {
       confirmBanner = `
         <div class="warn-banner">
-          <strong>Cut Early?</strong> ${esc(c.label)} has not been harvested yet. Chop &amp; Drop still turns its stems into leaf mulch and feeds the soil.
+          <strong>Cut Early?</strong> ${esc(cLabel)} has not been harvested yet. Chop &amp; Drop still turns its stems into leaf mulch and feeds the soil.
           <div class="btn-row">
             <button class="act-btn warn compact" data-action="chop-drop-close" data-slot-id="${esc(slotId)}">${fmt({ label: "Yes, Chop & Drop", energyCost: cutCost })}</button>
             <button class="act-btn secondary compact" data-action="open-plant-actions" data-slot-id="${esc(slotId)}">Cancel</button>
@@ -155,11 +156,14 @@
     const statusText = isSpent
       ? "Finished its harvest cycle. Chop & Drop the dry stems onto the soil for free mulch."
       : prev.reason;
+    const modalStageSprite = ctx.getPlantStageSpriteHtml
+      ? ctx.getPlantStageSpriteHtml(c.sprite_key, { days_grown: slot.days_grown, growth_stage: slot.growth_stage, readyToHarvest: prev.canHarvest && !isSpent, isSpent })
+      : ctx.getSpriteSvg(c.sprite_key);
 
-    ctx.openModal(c.name, `
+    ctx.openModal(cLabel, `
       <div class="card-head u-mb-8">
         <div class="u-media-row-tight">
-          <span class="sprite-box lg">${ctx.getSpriteSvg(c.sprite_key)}</span>
+          <span class="sprite-box lg">${modalStageSprite}</span>
           <div>
             <strong>${esc(stageObj.label)} (Stage ${slot.growth_stage}/5)</strong>
             <div class="card-sub">Grown ${days.grownDays}d &middot; ${esc(verbs.primaryVerb)} ${c.game_culinary_day}d &middot; ${esc(verbs.seedVerb)} ${c.game_botanical_day}d</div>
@@ -200,6 +204,11 @@
     const days = ctx.H.formatGrowthDays(c, slot.days_grown);
     const prev = ctx.H.getHarvestPreview(c, slot, eff);
     const verbs = ctx.H.getHarvestLabels(c);
+    const cLabel = ctx.getPlantDisplayLabel ? ctx.getPlantDisplayLabel(c, c.crop_id) : c.label;
+    const isSpent = ctx.H.isSlotExhausted(c, slot);
+    const detailSprite = ctx.getPlantStageSpriteHtml
+      ? ctx.getPlantStageSpriteHtml(c.sprite_key, { days_grown: slot.days_grown, growth_stage: slot.growth_stage, readyToHarvest: prev.canHarvest && !isSpent, isSpent })
+      : ctx.getSpriteSvg(c.sprite_key);
     const fmtDelta = (v) => v > 0 ? ` (+${v})` : v < 0 ? ` (${v})` : "";
 
     const bar = (lbl, val, mod, toneCls, suffix = "") => `
@@ -209,10 +218,10 @@
       </div>
     `;
 
-    ctx.openModal(`${c.name} Root Care`, `
+    ctx.openModal(`${cLabel} Root Care`, `
       <div class="card-head u-mb-8">
         <div class="u-media-row-tight">
-          <span class="sprite-box lg">${ctx.getSpriteSvg(c.sprite_key)}</span>
+          <span class="sprite-box lg">${detailSprite}</span>
           <div>
             <strong>${esc(stageObj.label)} (Stage ${slot.growth_stage}/5)</strong>
             <div class="card-sub">Grown ${days.grownDays}d &middot; ${esc(verbs.primaryVerb)}: ${c.game_culinary_day}d &middot; ${esc(verbs.seedVerb)}: ${c.game_botanical_day}d</div>
@@ -288,8 +297,15 @@
     const slot = ctx.qOne("SELECT * FROM plot_plants WHERE slot_id = ?", [slotId]);
     if (!slot) return;
     const plot = ctx.qOne("SELECT * FROM plots WHERE plot_id = ?", [slot.plot_id]);
+    const hasRemnants = ctx.hasUnsortedRemnants
+      ? ctx.hasUnsortedRemnants(slot.plot_id)
+      : ctx.qOne("SELECT COUNT(*) AS c FROM plot_plants WHERE plot_id = ? AND remnant_id != ''", [slot.plot_id]).c > 0;
+    if (hasRemnants) {
+      ctx.showToast("Sort all overwintered plants in this bed first.", "warn");
+      return;
+    }
     if (ctx.isBedPrepBlocked && ctx.isBedPrepBlocked(plot)) {
-      ctx.showToast(`${plot.name} is resting after Soil Prep. Plant tomorrow!`, "warn");
+      ctx.showToast("Soil is resting. Plant tomorrow.", "warn");
       return;
     }
     const cat = ctx.getActiveCat();
@@ -361,7 +377,7 @@
               <div class="u-media-row-tight u-min-w0">
                 <span class="sprite-box">${ctx.getSpriteSvg(c.sprite_key)}</span>
                 <div class="u-min-w0">
-                  <strong>${esc(c.label)}</strong> <span class="badge neutral">x${qty}</span>
+                  <strong>${esc(ctx.getPlantDisplayLabel ? ctx.getPlantDisplayLabel(c, c.crop_id) : c.label)}</strong> <span class="badge neutral">x${qty}</span>
                   <div class="card-sub">${esc(verbs.primaryVerb)} ${c.game_culinary_day}d &middot; ${esc(verbs.seedVerb)} ${c.game_botanical_day}d</div>
                 </div>
               </div>
