@@ -5,6 +5,7 @@
 
   const CFG = window.PURR_CONFIG;
   const SPR = window.PURR_SPRITES;
+  const SPR_ASSETS = window.PURR_SPRITE_ASSETS;
   const DB = window.PURR_DB;
   const SCHEMA = window.PURR_DB_SCHEMA;
   const CORE = window.PURR_SIM_CORE;
@@ -355,6 +356,9 @@
 
   async function boot() {
     try {
+      if (SPR_ASSETS && typeof SPR_ASSETS.attach === "function") {
+        SPR_ASSETS.attach({ esc: CFG.esc, version: "631d" });
+      }
       const ctx = buildSharedContext();
       wireModules(ctx);
       bindSystemThemeListener();
@@ -363,9 +367,13 @@
         if (document.visibilityState === "hidden") DB.flushDbOnExit();
       });
 
+      const atlasPromise = (SPR_ASSETS && typeof SPR_ASSETS.loadAtlas === "function")
+        ? SPR_ASSETS.loadAtlas("./assets/sprites/atlas.yard-critters.json?v=631d")
+        : Promise.resolve(0);
       const SQL = await initSqlJs({
         locateFile: (file) => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
       });
+      await atlasPromise;
       DB.setSql(SQL);
       const savedBytes = await DB.loadSavedBytes();
       if (savedBytes) {
