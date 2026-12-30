@@ -115,7 +115,7 @@ function bootEnv(seedFn) {
     isPlotCrowded: CORE.isPlotCrowded, hasActiveSkill: CORE.hasActiveSkill,
     bumpActionSeq: CORE.bumpActionSeq, spendStamina: CORE.spendStamina,
     awardXp: CORE.awardXp, triggerDiscoveryRoll: CORE.triggerDiscoveryRoll,
-    getPlotUpgrades: CORE.getPlotUpgrades, isBedPrepBlocked: CORE.isBedPrepBlocked,
+    getPlotUpgrades: CORE.getPlotUpgrades, hasUnsortedRemnants: CORE.hasUnsortedRemnants, isBedPrepBlocked: CORE.isBedPrepBlocked,
     isPlantingIntroSeen: CORE.isPlantingIntroSeen,
     findNextStoryForTrigger: STORY.findNextStoryForTrigger,
     findStoryById: STORY.findStoryById, resolveStoryChoice: STORY.resolveStoryChoice,
@@ -301,12 +301,12 @@ check("Curated 4 warm crops valid in Cold Frame D1-5 & gated on unprotected beds
   } finally { env.db.close(); }
 });
 
-// 7. ?v=631e cache-busters, visual-first RELEASE_NOTES, docs sync & zero legacy bed names
-check("?v=631e synced, visual What's New <= 5 cards, docs & ROADMAP reflect v6.3.1", () => {
+// 7. ?v=631f cache-busters, visual-first RELEASE_NOTES, docs sync & zero legacy bed names
+check("?v=631f synced, visual What's New <= 5 cards, docs & ROADMAP reflect v6.3.1", () => {
   for (const f of ["index.html", "privacy.html", "changelog.html"]) {
     const html = read(f);
-    assert.ok(html.includes("?v=631e"), `${f} missing ?v=631e`);
-    assert.ok(!/\?v=630([^a-z0-9]|$)|\?v=631[bcd]?([^a-z0-9]|$)/.test(html), `${f} has stale ?v=630/?v=631/?v=631b/?v=631c/?v=631d`);
+    assert.ok(html.includes("?v=631f"), `${f} missing ?v=631f`);
+    assert.ok(!/\?v=630([^a-z0-9]|$)|\?v=631[bcde]?([^a-z0-9]|$)/.test(html), `${f} has stale ?v=630/?v=631/?v=631b/?v=631c/?v=631d/?v=631e`);
     assert.ok(html.includes('http-equiv="Content-Security-Policy"'), `${f} missing CSP meta`);
   }
   const env = bootEnv();
@@ -325,7 +325,7 @@ check("?v=631e synced, visual What's New <= 5 cards, docs & ROADMAP reflect v6.3
     assert.ok(!content.includes("Bed 1 (Cold Frame)"), `${src} contains legacy Bed 1 (Cold Frame)`);
     assert.ok(!content.includes("Mini Sun-Box"), `${src} contains legacy Mini Sun-Box`);
   }
-  return "HTML ?v=631e, RELEASE_NOTES, docs & normalized bed sweep clean";
+  return "HTML ?v=631f, RELEASE_NOTES, docs & normalized bed sweep clean";
 });
 
 // 8. Version-aware catch-up stepper, changelog anchors & data-action parity
@@ -348,7 +348,7 @@ check("getMissedReleases ordering, archive anchors & whats-new data-action parit
     const wnSrc = read("ui-whats-new.js");
     assert.ok(wnSrc.includes('data-action="whats-new-next"'), "ui-whats-new.js missing whats-new-next button");
     assert.ok(wnSrc.includes('data-version="'), "ui-whats-new.js missing data-version switcher pills");
-    assert.ok(read("index.html").includes("./ui-whats-new.js?v=631e"), "index.html missing ui-whats-new.js?v=631e");
+    assert.ok(read("index.html").includes("./ui-whats-new.js?v=631f"), "index.html missing ui-whats-new.js?v=631f");
     return "catch-up queue, #v6-3-0/#v6-3-1 anchors & actions OK";
   } finally { env.db.close(); }
 });
@@ -370,6 +370,99 @@ check("Cat Dock debuff pills drop trailing '?' & first_bed renders 4 visual slid
   assert.ok(read("purr-actions.js").includes('register("overview-step"'), "purr-actions.js missing overview-step action");
   assert.ok(read("ui-overviews.js").includes('data-action="overview-step"'), "ui-overviews.js missing overview-step buttons");
   return "debuff cue clean & 4-card first_bed deck verified";
+});
+
+// 10. PR #18 hotfix: Planted CROP_YARROW renders as "Yarrow" while remnant stays "Wild Yarrow"
+check("Planted CROP_YARROW renders as Yarrow while overwintered remnant remains Wild Yarrow", () => {
+  const env = bootEnv();
+  try {
+    const yarrow = env.H.getPlantById("CROP_YARROW");
+    assert.ok(yarrow, "CROP_YARROW missing from pack");
+    assert.strictEqual(env.CFG.getPlantDisplayLabel(yarrow, yarrow.crop_id), "Yarrow");
+    const rem = Object.values(env.SPRING.weedRemnantCatalog).find((r) => r.crop_id === "CROP_YARROW");
+    assert.ok(rem && rem.name === "Wild Yarrow", "Overwintered remnant must stay Wild Yarrow");
+    assert.ok(read("ui-tabs-plots.js").includes("getPlantDisplayLabel"), "ui-tabs-plots.js missing getPlantDisplayLabel");
+    assert.ok(read("ui-modals-garden.js").includes("getPlantDisplayLabel"), "ui-modals-garden.js missing getPlantDisplayLabel");
+    return "Yarrow planted label vs Wild Yarrow remnant verified";
+  } finally { env.db.close(); }
+});
+
+// 11. PR #18 hotfix: Sort-before-plant bed gate + next-day soil rest
+check("Unsorted remnants block planting on empty slots until final remnant sets prep_ready_day = today + 1", () => {
+  const env = bootEnv();
+  try {
+    const toasts = env.events.toasts;
+    env.DB.setFlag("spotlight_seen_planting_first_visit", "1");
+    env.DB.setFlag("feeder_checked_today", "1");
+    env.DB.setFlag("GARDEN_CLEARED", "1");
+    env.DB.setFlag("COMPOST_FIXED", "1");
+    env.DB.setFlag("COLD_FRAME_BUILT", "1");
+    env.DB.execSql("UPDATE cats SET unlocked = 1, stamina = 20");
+    env.DB.setFlag("total_day", 3);
+    env.CORE.addItemQty("ITEM_CLOVER_SEED", 3);
+    env.DB.execSql("UPDATE plots SET unlocked = 1, prep_ready_day = 0 WHERE plot_id = 'PLOT_1'");
+    env.DB.execSql("DELETE FROM plot_plants WHERE plot_id = 'PLOT_1'");
+    env.DB.execSql("INSERT INTO plot_plants (slot_id, plot_id, slot_index, slot_type, crop_id, remnant_id) VALUES ('B2_0', 'PLOT_1', 0, 'PRIMARY', 'CROP_EMPTY', 'REMNANT_YARROW')");
+    env.DB.execSql("INSERT INTO plot_plants (slot_id, plot_id, slot_index, slot_type, crop_id, remnant_id) VALUES ('B2_1', 'PLOT_1', 1, 'PRIMARY', 'CROP_EMPTY', 'REMNANT_DANDELION')");
+    env.DB.execSql("INSERT INTO plot_plants (slot_id, plot_id, slot_index, slot_type, crop_id, remnant_id) VALUES ('B2_2', 'PLOT_1', 2, 'COMPANION', 'CROP_EMPTY', '')");
+
+    assert.strictEqual(env.CORE.hasUnsortedRemnants("PLOT_1"), true);
+    assert.strictEqual(env.GARDEN.plantSeedInSlot("B2_2", "CROP_CLOVER"), false);
+    assert.ok(toasts.some((t) => String(t).includes("Sort all overwintered plants")));
+    assert.ok(!env.CORE.getRemainingMajorActions().some((x) => x.targetId === "PLOT_1" && x.cta === "Go Plant"));
+    assert.strictEqual(env.CORE.getGuidanceState().targetAction, "weed_sort");
+
+    // Sorting 1 of 2 still blocks planting
+    assert.strictEqual(env.GARDEN.resolveWeedSort("B2_0", "SAVE_ITEM"), true);
+    assert.strictEqual(env.CORE.hasUnsortedRemnants("PLOT_1"), true);
+    assert.strictEqual(env.GARDEN.plantSeedInSlot("B2_0", "CROP_CLOVER"), false);
+
+    // Sorting final remnant sets prep_ready_day = today + 1 (4) and blocks today
+    assert.strictEqual(env.GARDEN.resolveWeedSort("B2_1", "PULL_DISCARD"), true);
+    assert.strictEqual(env.CORE.hasUnsortedRemnants("PLOT_1"), false);
+    const bed2 = env.DB.qOne("SELECT prep_ready_day FROM plots WHERE plot_id = 'PLOT_1'");
+    assert.strictEqual(bed2.prep_ready_day, 4);
+    assert.strictEqual(env.GARDEN.plantSeedInSlot("B2_0", "CROP_CLOVER"), false);
+    assert.ok(toasts.some((t) => String(t).includes("Soil is resting")));
+
+    // Advancing to tomorrow unlocks planting
+    env.DB.setFlag("total_day", 4);
+    assert.strictEqual(env.CORE.isBedPrepBlocked(env.DB.qOne("SELECT * FROM plots WHERE plot_id = 'PLOT_1'")), false);
+    assert.strictEqual(env.GARDEN.plantSeedInSlot("B2_0", "CROP_CLOVER"), true);
+    return "remnant gate, final-sort rest day & next-day unlock verified";
+  } finally { env.db.close(); }
+});
+
+// 12. PR #18 hotfix: Live growth-stage sprite resolver + offline SVG fallback
+check("Stage-sprite resolver maps sown dirt -> s0 -> s1 -> s2 -> s3/s4 & keeps Seed Picker base keys", () => {
+  const sandbox = { window: {}, console };
+  sandbox.window = sandbox;
+  vm.runInNewContext(read("purr-sprites.js"), sandbox);
+  vm.runInNewContext(read("purr-sprite-assets.js"), sandbox);
+  sandbox.PURR_SPRITE_ASSETS.attach({ version: "631f" });
+  const day1 = JSON.parse(read("assets/sprites/plants/atlas.day1-plants.json"));
+  const nights = JSON.parse(read("assets/sprites/nightshades/atlas.nightshades.json"));
+  sandbox.PURR_SPRITE_ASSETS.registerAtlas(day1);
+  sandbox.PURR_SPRITE_ASSETS.registerAtlas(nights);
+
+  const r = sandbox.PURR_SPRITE_ASSETS.resolveStageKey;
+  assert.strictEqual(r("crop_clover", { days_grown: 0, growth_stage: 0 }), "crop_sown_soil");
+  assert.strictEqual(r("crop_clover", { days_grown: 0, growth_stage: 1 }), "crop_sown_soil");
+  assert.strictEqual(r("crop_clover", { days_grown: 0, growth_stage: 2 }), "crop_clover_s1_young");
+  assert.strictEqual(r("crop_clover", { days_grown: 1, growth_stage: 1 }), "crop_clover_s0_sprout");
+  assert.strictEqual(r("crop_clover", { days_grown: 2, growth_stage: 2 }), "crop_clover_s1_young");
+  assert.strictEqual(r("crop_clover", { days_grown: 3, growth_stage: 3 }), "crop_clover_s2_mature");
+  assert.strictEqual(r("crop_clover", { days_grown: 4, growth_stage: 4 }), "crop_clover_s3_bloom_fruit");
+  assert.strictEqual(r("crop_clover", { days_grown: 6, growth_stage: 5, isSpent: true }), "crop_clover_s4_mulch_harvest");
+  assert.strictEqual(r("crop_tomato", { days_grown: 5, growth_stage: 5, readyToHarvest: true }), "crop_heirloom_tomato_s4_ripe");
+  assert.strictEqual(r("crop_pepper", { days_grown: 3, growth_stage: 3 }), "crop_poblano_s2_flower");
+  assert.strictEqual(sandbox.PURR_SPRITE_ASSETS.resolveKey("crop_clover"), "crop_clover_s3_bloom_fruit");
+  // Unsheeted species falls back cleanly to inline SVG
+  const fb = sandbox.PURR_SPRITE_ASSETS.getPlantStageSpriteHtml("crop_kale", { days_grown: 3, growth_stage: 3 });
+  assert.ok(fb.includes("<svg") && !fb.includes("<img"), "Unsheeted species must fall back to inline SVG");
+  const sown = sandbox.PURR_SPRITE_ASSETS.getPlantStageSpriteHtml("crop_clover", { days_grown: 0, growth_stage: 0 });
+  assert.ok(sown.includes('data-sprite-key="crop_sown_soil"'), "Freshly sown seed must render crop_sown_soil SVG");
+  return "sown dirt -> s0..s4, nightshade aliases & SVG fallback verified";
 });
 
 console.log(`=== Summary: ${passed} passed, ${failed} failed ===`);
