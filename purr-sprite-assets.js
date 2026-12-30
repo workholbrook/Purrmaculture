@@ -92,6 +92,23 @@
       || speciesKey === "crop_poblano";
   }
 
+  const SOWN_SOIL_ARCHETYPES = {
+    soil_sown_flat: ["crop_tomato", "crop_cherry_tomato", "crop_heirloom_tomato", "crop_volunteer_tomato", "crop_tomatillo", "crop_pepper", "crop_jalapeno", "crop_poblano"],
+    soil_sown_large: ["crop_calendula", "crop_bush_bean", "crop_pole_bean", "crop_pea", "crop_summer_squash", "crop_winter_squash", "crop_luffa", "crop_nasturtium", "crop_sunflower", "crop_corn"],
+    soil_sown_furrow: ["crop_daikon", "crop_radish", "crop_carrot", "crop_kale", "crop_collards", "crop_beet", "crop_turnip"],
+    soil_sown_bulb: ["crop_garlic", "crop_green_onion", "crop_onion", "crop_potato"],
+    soil_sown_crown: ["crop_blackberry", "crop_raspberry", "crop_strawberry", "crop_blueberry", "crop_rhubarb", "crop_asparagus"]
+  };
+  const SOWN_SOIL_BY_KEY = Object.create(null);
+  for (const [soilKey, keys] of Object.entries(SOWN_SOIL_ARCHETYPES)) {
+    for (const k of keys) SOWN_SOIL_BY_KEY[k] = soilKey;
+  }
+
+  function getSownSoilKey(baseKey) {
+    const raw = String(baseKey || "");
+    return SOWN_SOIL_BY_KEY[raw] || SOWN_SOIL_BY_KEY[resolveSpeciesKey(raw)] || "soil_sown_fine";
+  }
+
   function resolveStageKey(baseKey, stageInfo) {
     const info = stageInfo || {};
     const daysGrown = Number(info.days_grown ?? info.daysGrown ?? 0);
@@ -100,7 +117,7 @@
     const readyToHarvest = Boolean(info.readyToHarvest);
 
     if (daysGrown === 0 && growthStage <= 1 && !isSpent && !readyToHarvest) {
-      return "crop_sown_soil";
+      return getSownSoilKey(baseKey);
     }
     const species = resolveSpeciesKey(baseKey);
     if (!species) return "";
@@ -142,8 +159,9 @@
   function getPlantStageSpriteHtml(baseKey, stageInfo, fallbackSvg) {
     const stageKey = resolveStageKey(baseKey, stageInfo);
     const getSvg = origGetSpriteSvgFn || (typeof window !== "undefined" && window.PURR_SPRITES ? window.PURR_SPRITES.getSpriteSvg : null);
-    if (stageKey === "crop_sown_soil") {
-      return getSvg ? getSvg("crop_sown_soil") : (fallbackSvg || "");
+    if (stageKey && stageKey.startsWith("soil_sown_")) {
+      const soilFb = getSvg ? getSvg("crop_sown_soil") : (fallbackSvg || "");
+      return SPRITE_FILES[stageKey] ? buildSpriteHtml(stageKey, soilFb) : soilFb;
     }
     const baseFb = fallbackSvg !== undefined ? fallbackSvg : (getSvg ? getSvg(baseKey) : "");
     if (!stageKey || !SPRITE_FILES[stageKey]) return baseFb;

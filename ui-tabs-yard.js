@@ -72,13 +72,13 @@
       const sub = !compostFixed ? "Rebuild cedar boards first." : compostReady ? "Batch cured overnight! Gather Rich Compost now." : "Balance Browns + Greens to build living soil.";
       const leafIcon = ctx.renderResIcon ? ctx.renderResIcon("item_dry_leaves") : "";
       const greenIcon = ctx.renderResIcon ? ctx.renderResIcon("item_fresh_greens") : "";
-      const costRow = compostFixed && !compostReady ? `<div class="cost-chip-row"><span class="cost-inline">-1 ${leafIcon} (${leafQty})</span><span class="cost-inline">-1 ${greenIcon} (${greenQty})</span></div>` : "";
+      const costChips = compostFixed && !compostReady ? `<div class="cost-chip-row compost-cost-chips"><span class="cost-inline">-1 ${leafIcon} (${leafQty})</span><span class="cost-inline">-1 ${greenIcon} (${greenQty})</span></div>` : "";
       const btn = !compostFixed
         ? `<button class="act-btn primary ${pulse("rebuild_compost")}" data-action="rebuild-compost">${fmt({ label: "Rebuild", energyCost: ctx.calcCost(2, "heavy") })}</button>`
         : compostReady
         ? `<button class="act-btn primary ${pulse("gather_compost")}" data-action="gather-compost">${fmt({ label: "Gather Compost", energyCost: ctx.calcCost(1, "heavy") })}</button>`
         : `<button class="act-btn primary ${pulse("layer_compost")}" data-action="layer-compost">${fmt({ label: "Layer Compost", energyCost: ctx.calcCost(2, "heavy") })}</button>`;
-      return `<div class="card ${(!compostFixed || compostReady) ? "priority-spotlight" : ""}" data-yard-station="compost"><div class="card-head"><div class="card-title-row"><span class="sprite-box">${ctx.getSpriteSvg("compost")}</span><div>${compostReady ? `<span class="compost-ready-cue">Compost Ready to Gather!</span>` : ""}<h3 class="card-title">Cedar Compost Bin</h3><p class="card-sub">${esc(sub)}</p></div></div><div class="u-chip-row-tight"><span class="badge ${badgeCls}">${esc(badgeTxt)}</span>${compHelp}</div></div>${costRow}<div class="btn-row">${btn}</div></div>`;
+      return `<div class="card ${(!compostFixed || compostReady) ? "priority-spotlight" : ""}" data-yard-station="compost"><div class="card-head"><div class="card-title-row"><span class="sprite-box">${ctx.getSpriteSvg("compost")}</span><div>${compostReady ? `<span class="compost-ready-cue">Compost Ready to Gather!</span>` : ""}<h3 class="card-title">Cedar Compost Bin</h3><p class="card-sub">${esc(sub)}</p></div></div><div class="u-chip-row-tight"><span class="badge ${badgeCls}">${esc(badgeTxt)}</span>${compHelp}</div></div><div class="btn-row compost-action-row">${btn}${costChips}</div></div>`;
     };
 
     let html = renderEodReadyBanner();

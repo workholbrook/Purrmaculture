@@ -1085,6 +1085,26 @@ button.decision-choice-btn.is-secondary:active {
 .act-btn .res-icon {
   margin: 0 1px;
 }
+.compost-action-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.compost-cost-chips {
+  margin-top: 0;
+  gap: 6px;
+}
+.compost-cost-chips .cost-inline {
+  padding: 3px 8px;
+  gap: 4px;
+  font-size: 12.5px;
+}
+.compost-cost-chips .res-icon,
+.compost-cost-chips .res-icon svg {
+  width: 21px;
+  height: 21px;
+}
 
 .feeder-day1-card {
   background: linear-gradient(180deg, #fffdf8 0%, #f4f9f1 100%);
