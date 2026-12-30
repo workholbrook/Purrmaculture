@@ -1,0 +1,327 @@
+{
+  "sheet": "./assets/raw/compost-items-4x4.png",
+  "output_dir": "./assets/sprites/items/",
+  "cache_version": "631e",
+  "category": "item",
+  "grid": {
+    "rows": 4,
+    "cols": 4
+  },
+  "coordinates_type": "pixels",
+  "estimated": false,
+  "source_width": 1024,
+  "source_height": 576,
+  "detected_alpha": true,
+  "padding_px": 4,
+  "min_area_px": 2,
+  "slicing_method": "connected_components_with_cell_center_primary_and_proximity_merge",
+  "aliases": {
+    "biochar": "item_biochar",
+    "compost": "item_compost",
+    "item_ash": "item_wood_ash",
+    "item_dry_leaves": "item_leaves",
+    "item_fresh_greens": "item_compost_greens",
+    "item_tea": "item_yarrow_tonic",
+    "group_browns": "item_leaves",
+    "group_greens": "item_compost_greens"
+  },
+  "sprites": [
+    {
+      "sprite_key": "item_cedar_slats",
+      "file": "./assets/sprites/items/item_cedar_slats.webp",
+      "row": 0,
+      "col": 0,
+      "x": 56,
+      "y": 34,
+      "w": 195,
+      "h": 101,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "salvage"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "item_pallet_base",
+      "file": "./assets/sprites/items/item_pallet_base.webp",
+      "row": 0,
+      "col": 1,
+      "x": 292,
+      "y": 27,
+      "w": 205,
+      "h": 114,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "salvage"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "item_wire_hinges",
+      "file": "./assets/sprites/items/item_wire_hinges.webp",
+      "row": 0,
+      "col": 2,
+      "x": 559,
+      "y": 38,
+      "w": 150,
+      "h": 94,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "salvage"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify both wire hinges captured."
+    },
+    {
+      "sprite_key": "item_baling_twine",
+      "file": "./assets/sprites/items/item_baling_twine.webp",
+      "row": 0,
+      "col": 3,
+      "x": 785,
+      "y": 31,
+      "w": 173,
+      "h": 110,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "salvage"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "item_leaves",
+      "file": "./assets/sprites/items/item_leaves.webp",
+      "row": 1,
+      "col": 0,
+      "x": 49,
+      "y": 160,
+      "w": 210,
+      "h": 110,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "compost",
+        "browns"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify scattered leaf crumbs retained."
+    },
+    {
+      "sprite_key": "item_twigs",
+      "file": "./assets/sprites/items/item_twigs.webp",
+      "row": 1,
+      "col": 1,
+      "x": 297,
+      "y": 170,
+      "w": 197,
+      "h": 95,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "compost",
+        "browns"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "item_cardboard",
+      "file": "./assets/sprites/items/item_cardboard.webp",
+      "row": 1,
+      "col": 2,
+      "x": 539,
+      "y": 165,
+      "w": 189,
+      "h": 104,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "compost",
+        "browns"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify detached torn cardboard pieces retained."
+    },
+    {
+      "sprite_key": "item_straw",
+      "file": "./assets/sprites/items/item_straw.webp",
+      "row": 1,
+      "col": 3,
+      "x": 766,
+      "y": 161,
+      "w": 211,
+      "h": 110,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "compost",
+        "browns",
+        "mulch"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "item_compost_greens",
+      "file": "./assets/sprites/items/item_compost_greens.webp",
+      "row": 2,
+      "col": 0,
+      "x": 64,
+      "y": 289,
+      "w": 177,
+      "h": 129,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "compost",
+        "greens"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "item_veggie_scraps",
+      "file": "./assets/sprites/items/item_veggie_scraps.webp",
+      "row": 2,
+      "col": 1,
+      "x": 297,
+      "y": 297,
+      "w": 196,
+      "h": 113,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "compost",
+        "greens"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "item_coffee_grounds",
+      "file": "./assets/sprites/items/item_coffee_grounds.webp",
+      "row": 2,
+      "col": 2,
+      "x": 545,
+      "y": 291,
+      "w": 182,
+      "h": 124,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "compost",
+        "greens"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify scattered coffee ground flecks retained."
+    },
+    {
+      "sprite_key": "item_wood_ash",
+      "file": "./assets/sprites/items/item_wood_ash.webp",
+      "row": 2,
+      "col": 3,
+      "x": 780,
+      "y": 311,
+      "w": 192,
+      "h": 96,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "amendment",
+        "ash"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify light grey wood ash stays opaque."
+    },
+    {
+      "sprite_key": "item_biochar",
+      "file": "./assets/sprites/items/item_biochar.webp",
+      "row": 3,
+      "col": 0,
+      "x": 79,
+      "y": 442,
+      "w": 153,
+      "h": 101,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "amendment"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify detached charcoal chunks retained."
+    },
+    {
+      "sprite_key": "item_compost",
+      "file": "./assets/sprites/items/item_compost.webp",
+      "row": 3,
+      "col": 1,
+      "x": 293,
+      "y": 439,
+      "w": 207,
+      "h": 109,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "amendment"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify scattered soil crumbs retained."
+    },
+    {
+      "sprite_key": "item_yarrow_tonic",
+      "file": "./assets/sprites/items/item_yarrow_tonic.webp",
+      "row": 3,
+      "col": 2,
+      "x": 599,
+      "y": 427,
+      "w": 67,
+      "h": 126,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "remedy"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify bottle label stays opaque."
+    },
+    {
+      "sprite_key": "item_kibble",
+      "file": "./assets/sprites/items/item_kibble.webp",
+      "row": 3,
+      "col": 3,
+      "x": 811,
+      "y": 448,
+      "w": 126,
+      "h": 91,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "care"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    }
+  ]
+}
