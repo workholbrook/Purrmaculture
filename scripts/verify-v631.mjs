@@ -301,12 +301,12 @@ check("Curated 4 warm crops valid in Cold Frame D1-5 & gated on unprotected beds
   } finally { env.db.close(); }
 });
 
-// 7. ?v=631f cache-busters, visual-first RELEASE_NOTES, docs sync & zero legacy bed names
-check("?v=631f synced, visual What's New <= 5 cards, docs & ROADMAP reflect v6.3.1", () => {
+// 7. ?v=631g cache-busters, visual-first RELEASE_NOTES, docs sync & zero legacy bed names
+check("?v=631g synced, visual What's New <= 5 cards, docs & ROADMAP reflect v6.3.1", () => {
   for (const f of ["index.html", "privacy.html", "changelog.html"]) {
     const html = read(f);
-    assert.ok(html.includes("?v=631f"), `${f} missing ?v=631f`);
-    assert.ok(!/\?v=630([^a-z0-9]|$)|\?v=631[bcde]?([^a-z0-9]|$)/.test(html), `${f} has stale ?v=630/?v=631/?v=631b/?v=631c/?v=631d/?v=631e`);
+    assert.ok(html.includes("?v=631g"), `${f} missing ?v=631g`);
+    assert.ok(!/\?v=630([^a-z0-9]|$)|\?v=631[bcdef]?([^a-z0-9]|$)/.test(html), `${f} has stale ?v=630/?v=631/?v=631b/?v=631c/?v=631d/?v=631e/?v=631f`);
     assert.ok(html.includes('http-equiv="Content-Security-Policy"'), `${f} missing CSP meta`);
   }
   const env = bootEnv();
@@ -325,7 +325,7 @@ check("?v=631f synced, visual What's New <= 5 cards, docs & ROADMAP reflect v6.3
     assert.ok(!content.includes("Bed 1 (Cold Frame)"), `${src} contains legacy Bed 1 (Cold Frame)`);
     assert.ok(!content.includes("Mini Sun-Box"), `${src} contains legacy Mini Sun-Box`);
   }
-  return "HTML ?v=631f, RELEASE_NOTES, docs & normalized bed sweep clean";
+  return "HTML ?v=631g, RELEASE_NOTES, docs & normalized bed sweep clean";
 });
 
 // 8. Version-aware catch-up stepper, changelog anchors & data-action parity
@@ -348,7 +348,7 @@ check("getMissedReleases ordering, archive anchors & whats-new data-action parit
     const wnSrc = read("ui-whats-new.js");
     assert.ok(wnSrc.includes('data-action="whats-new-next"'), "ui-whats-new.js missing whats-new-next button");
     assert.ok(wnSrc.includes('data-version="'), "ui-whats-new.js missing data-version switcher pills");
-    assert.ok(read("index.html").includes("./ui-whats-new.js?v=631f"), "index.html missing ui-whats-new.js?v=631f");
+    assert.ok(read("index.html").includes("./ui-whats-new.js?v=631g"), "index.html missing ui-whats-new.js?v=631g");
     return "catch-up queue, #v6-3-0/#v6-3-1 anchors & actions OK";
   } finally { env.db.close(); }
 });
@@ -433,36 +433,43 @@ check("Unsorted remnants block planting on empty slots until final remnant sets 
   } finally { env.db.close(); }
 });
 
-// 12. PR #18 hotfix: Live growth-stage sprite resolver + offline SVG fallback
-check("Stage-sprite resolver maps sown dirt -> s0 -> s1 -> s2 -> s3/s4 & keeps Seed Picker base keys", () => {
+// 12. PR #18 hotfix: Live growth-stage sprite resolver + Day 0 sown soil archetypes + offline fallback
+check("Stage-sprite resolver maps Day 0 archetypes -> s0..s4 & keeps Seed Picker base keys", () => {
   const sandbox = { window: {}, console };
   sandbox.window = sandbox;
   vm.runInNewContext(read("purr-sprites.js"), sandbox);
   vm.runInNewContext(read("purr-sprite-assets.js"), sandbox);
-  sandbox.PURR_SPRITE_ASSETS.attach({ version: "631f" });
+  sandbox.PURR_SPRITE_ASSETS.attach({ version: "631g" });
   const day1 = JSON.parse(read("assets/sprites/plants/atlas.day1-plants.json"));
   const nights = JSON.parse(read("assets/sprites/nightshades/atlas.nightshades.json"));
+  const soil = JSON.parse(read("assets/sprites/soil/atlas.sown-soil.json"));
   sandbox.PURR_SPRITE_ASSETS.registerAtlas(day1);
   sandbox.PURR_SPRITE_ASSETS.registerAtlas(nights);
-
   const r = sandbox.PURR_SPRITE_ASSETS.resolveStageKey;
-  assert.strictEqual(r("crop_clover", { days_grown: 0, growth_stage: 0 }), "crop_sown_soil");
-  assert.strictEqual(r("crop_clover", { days_grown: 0, growth_stage: 1 }), "crop_sown_soil");
-  assert.strictEqual(r("crop_clover", { days_grown: 0, growth_stage: 2 }), "crop_clover_s1_young");
+  assert.strictEqual(r("crop_clover", { days_grown: 0, growth_stage: 0 }), "soil_sown_fine");
+  assert.strictEqual(r("crop_tomato", { days_grown: 0, growth_stage: 0 }), "soil_sown_flat");
+  assert.strictEqual(r("crop_daikon", { days_grown: 0, growth_stage: 0 }), "soil_sown_furrow");
+  assert.strictEqual(r("crop_calendula", { days_grown: 0, growth_stage: 0 }), "soil_sown_large");
+  assert.strictEqual(r("crop_garlic", { days_grown: 0, growth_stage: 0 }), "soil_sown_bulb");
+  assert.strictEqual(r("crop_raspberry", { days_grown: 0, growth_stage: 0 }), "soil_sown_crown");
+  const soilOffline = sandbox.PURR_SPRITE_ASSETS.getPlantStageSpriteHtml("crop_clover", { days_grown: 0, growth_stage: 0 });
+  assert.ok(soilOffline.includes('data-sprite-key="crop_sown_soil"'), "Offline Day 0 must fall back to crop_sown_soil SVG");
+  sandbox.PURR_SPRITE_ASSETS.registerAtlas(soil);
+  const soilWebp = sandbox.PURR_SPRITE_ASSETS.getPlantStageSpriteHtml("crop_clover", { days_grown: 0, growth_stage: 0 });
+  assert.ok(soilWebp.includes("soil_sown_fine.webp?v=631g"), "Loaded soil atlas must serve soil_sown_fine.webp");
   assert.strictEqual(r("crop_clover", { days_grown: 1, growth_stage: 1 }), "crop_clover_s0_sprout");
   assert.strictEqual(r("crop_clover", { days_grown: 2, growth_stage: 2 }), "crop_clover_s1_young");
   assert.strictEqual(r("crop_clover", { days_grown: 3, growth_stage: 3 }), "crop_clover_s2_mature");
   assert.strictEqual(r("crop_clover", { days_grown: 4, growth_stage: 4 }), "crop_clover_s3_bloom_fruit");
   assert.strictEqual(r("crop_clover", { days_grown: 6, growth_stage: 5, isSpent: true }), "crop_clover_s4_mulch_harvest");
+  assert.strictEqual(r("crop_volunteer_tomato", { days_grown: 1, growth_stage: 1 }), "crop_volunteer_tomato_s0_sprout");
+  assert.strictEqual(r("crop_volunteer_tomato", { days_grown: 5, growth_stage: 5, isSpent: true }), "crop_volunteer_tomato_s4_mulch_harvest");
   assert.strictEqual(r("crop_tomato", { days_grown: 5, growth_stage: 5, readyToHarvest: true }), "crop_heirloom_tomato_s4_ripe");
   assert.strictEqual(r("crop_pepper", { days_grown: 3, growth_stage: 3 }), "crop_poblano_s2_flower");
   assert.strictEqual(sandbox.PURR_SPRITE_ASSETS.resolveKey("crop_clover"), "crop_clover_s3_bloom_fruit");
-  // Unsheeted species falls back cleanly to inline SVG
   const fb = sandbox.PURR_SPRITE_ASSETS.getPlantStageSpriteHtml("crop_kale", { days_grown: 3, growth_stage: 3 });
   assert.ok(fb.includes("<svg") && !fb.includes("<img"), "Unsheeted species must fall back to inline SVG");
-  const sown = sandbox.PURR_SPRITE_ASSETS.getPlantStageSpriteHtml("crop_clover", { days_grown: 0, growth_stage: 0 });
-  assert.ok(sown.includes('data-sprite-key="crop_sown_soil"'), "Freshly sown seed must render crop_sown_soil SVG");
-  return "sown dirt -> s0..s4, nightshade aliases & SVG fallback verified";
+  return "Day 0 archetypes, volunteer tomato, nightshade aliases & SVG fallback verified";
 });
 
 console.log(`=== Summary: ${passed} passed, ${failed} failed ===`);
