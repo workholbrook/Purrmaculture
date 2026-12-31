@@ -19,9 +19,9 @@
   };
 
   const COMPOST_TIERS = [
-    { tier: 1, item_id: "ITEM_COMPOST_LOW", name: "Low Compost" },
-    { tier: 2, item_id: "ITEM_COMPOST", name: "Good Compost" },
-    { tier: 3, item_id: "ITEM_COMPOST_HIGH", name: "Rich Compost" }
+    { tier: 1, item_id: "ITEM_COMPOST_LOW", name: "Compost" },
+    { tier: 2, item_id: "ITEM_COMPOST", name: "Compost" },
+    { tier: 3, item_id: "ITEM_COMPOST_HIGH", name: "Compost" }
   ];
 
   // Declarative 3-tier inventory seed definitions (kept out of db-schema.js to stay <= 490L)
@@ -30,7 +30,7 @@
       item_id: "ITEM_COMPOST_LOW",
       base_item_id: "ITEM_COMPOST",
       quality_tier: 1,
-      name: "Low Compost",
+      name: "Compost",
       category: "Amendment",
       qty: 0,
       sprite_key: "item_compost",
@@ -41,7 +41,7 @@
       item_id: "ITEM_COMPOST_HIGH",
       base_item_id: "ITEM_COMPOST",
       quality_tier: 3,
-      name: "Rich Compost",
+      name: "Compost",
       category: "Amendment",
       qty: 0,
       sprite_key: "item_compost",
@@ -196,6 +196,11 @@
     return ids.reduce((sum, id) => sum + ctx.getItemQty(id), 0);
   }
 
+  function formatGradedCompost(tier) {
+    const m = getTierMeta(tier);
+    return `${m.label} Compost`;
+  }
+
   function runSchemaBackfill() {
     if (!ctx || !ctx.execSql) return;
     for (const it of QUALITY_SEED_ITEMS) {
@@ -204,9 +209,9 @@
         [it.item_id, it.name, it.category, it.qty, it.sprite_key, JSON.stringify(it.tags || {}), it.desc || "", it.base_item_id, it.quality_tier]
       );
     }
-    ctx.execSql("UPDATE inventory SET base_item_id = 'ITEM_COMPOST', quality_tier = 2 WHERE item_id = 'ITEM_COMPOST'");
-    ctx.execSql("UPDATE inventory SET base_item_id = 'ITEM_COMPOST', quality_tier = 1 WHERE item_id = 'ITEM_COMPOST_LOW'");
-    ctx.execSql("UPDATE inventory SET base_item_id = 'ITEM_COMPOST', quality_tier = 3 WHERE item_id = 'ITEM_COMPOST_HIGH'");
+    ctx.execSql("UPDATE inventory SET name = 'Compost', base_item_id = 'ITEM_COMPOST', quality_tier = 2 WHERE item_id = 'ITEM_COMPOST'");
+    ctx.execSql("UPDATE inventory SET name = 'Compost', base_item_id = 'ITEM_COMPOST', quality_tier = 1 WHERE item_id = 'ITEM_COMPOST_LOW'");
+    ctx.execSql("UPDATE inventory SET name = 'Compost', base_item_id = 'ITEM_COMPOST', quality_tier = 3 WHERE item_id = 'ITEM_COMPOST_HIGH'");
     for (const [itemId, sk] of Object.entries(INVENTORY_SPRITE_BACKFILL)) {
       ctx.execSql("UPDATE inventory SET sprite_key = ? WHERE item_id = ?", [sk, itemId]);
     }
@@ -223,6 +228,7 @@
     COMPOST_GREEN_PRIORITY,
     TEA_HERB_IDS,
     getTierMeta,
+    formatGradedCompost,
     getCompostItemIdForTier,
     getCompostPotency,
     computeCompostBatch,

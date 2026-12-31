@@ -231,7 +231,7 @@
         bucket: "Observation & Foundation",
         icon: "compost",
         summary: "Turns dead leaves and fresh plant scraps into dark, crumbly plant food overnight.",
-        how_it_works: "Mix 1 Dry Leaves (Browns) + 1 Fresh Greens, sleep overnight, and tap Gather Compost the next morning to collect +2 Rich Compost. Keep live invasive runners out of cool compost!",
+        how_it_works: "Mix up to 3 Browns and 3 Greens, sleep overnight, and tap Gather Compost the next morning to collect Low, Good, or Rich Compost. Keep live invasive runners out of cool compost!",
         real_world: "Balancing carbon-rich Browns with nitrogen-rich Greens feeds soil microbes, while cool backyard piles cannot kill tough invasive roots."
       },
       biochar: {
@@ -276,18 +276,18 @@
     plannedReleases: {
       suggestedBy: "Nate Harris",
       currentVersion: "v6.4.0-spring-mvp",
-      nextReleaseTitle: "Next Up: v6.5.0 Exploration, XP Polish & Offline App",
-      nextReleaseSummary: "We are polishing the full 14-day Spring Season 1 experience with deeper Beyond-the-Yard exploring, XP tuning, and offline play right from your phone home screen.",
+      nextReleaseTitle: "Next Up: v6.5.0 Spring XP Polish & Offline App",
+      nextReleaseSummary: "We are polishing the full 14-day Spring Season 1 experience with Spring XP tuning and offline play right from your phone home screen.",
       milestones: [
         {
           tag: "Live Now (v6.4.0)",
-          title: "Compost Mixer, 3-Tier Quality, Fresh Art & Morning Digest",
-          detail: "Interactive Greens and Browns Compost Mixer, Low/Good/Rich compost quality tiers, new hand-inked Spring herb and crop pictures, grouped bundle icons, and a scannable Morning Digest with inline Compost Gather."
+          title: "Graded Compost, Beyond-the-Yard Caps, Fresh Art & Morning Digest",
+          detail: "Interactive Greens and Browns Compost Mixer, graded Low/Good/Rich Compost, tiered Beyond-the-Yard daily forage caps (3 to 5 near, 1 deep), new hand-inked Spring herb and crop pictures, and a scannable Morning Digest with inline Compost Gather."
         },
         {
           tag: "Next Up (v6.5.0)",
-          title: "Tiered Exploration, Spring XP Polish & Offline App",
-          detail: "Deeper Beyond-the-Yard exploring, Spring XP tuning, and installable offline PWA support so your garden runs without a connection."
+          title: "Spring XP Polish & Offline App",
+          detail: "Spring XP tuning and installable offline app support so your garden runs without a connection."
         },
         {
           tag: "Future Seasons",
@@ -880,7 +880,7 @@
       { item_id: "ITEM_LEAVES", name: "Dry Leaves", category: "Supply", qty: 5, sprite_key: "item_dry_leaves",
         tags: { wild: true, cultivated: false, forageOnly: false, compostBrown: true, mulchSource: true },
         desc: "Browns for Compost, Bed Mulch (+1 in), and Fire Pit fuel." },
-      { item_id: "ITEM_COMPOST", name: "Rich Compost", category: "Amendment", qty: 1, sprite_key: "item_compost",
+      { item_id: "ITEM_COMPOST", name: "Compost", category: "Amendment", qty: 1, sprite_key: "item_compost",
         tags: { wild: false, cultivated: true, forageOnly: false },
         desc: "Living humus that feeds N-P-K and builds Organic Matter." },
       { item_id: "ITEM_BIOCHAR", name: "Charged Biochar", category: "Amendment", qty: 0, sprite_key: "item_biochar",
@@ -1233,7 +1233,7 @@
           {
             choice_id: "DORA_BARK_SALVAGE",
             label: "Scoop Forest Leaf Mold",
-            sublabel: "+4 Dry Leaves and +2 Rich Compost",
+            sublabel: "+4 Dry Leaves and +2 Compost",
             cat_id: "CAT_DORA",
             stamina_delta: -2,
             give_items: { ITEM_LEAVES: 4, ITEM_COMPOST: 2 },

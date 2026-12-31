@@ -151,7 +151,7 @@
       });
       ctx.showToast("Spot Watered (+root moisture)");
     } else if (kind === "side_dress") {
-      if (ctx.getItemQty("ITEM_COMPOST") < 1) { ctx.showToast("Need 1 Rich Compost.", "warn"); return false; }
+      if (ctx.getItemQty("ITEM_COMPOST") < 1) { ctx.showToast("Need 1 Compost.", "warn"); return false; }
       if (!ctx.spendStamina(1, "soil", false, "Side-Dressing Compost")) return false;
       ctx.withTx(() => {
         ctx.addItemQty("ITEM_COMPOST", -1);
