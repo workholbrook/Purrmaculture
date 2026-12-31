@@ -154,18 +154,19 @@
     }
     if (!ctx.spendStamina(2, "scout", false, "Beyond-the-Yard Forage")) return { ok: false };
     const leavesQty = stage >= 2 ? 4 : 3;
+    const greensQty = stage >= 2 ? 2 : 1;
     ctx.withTx(() => {
       ctx.addItemQty("ITEM_LEAVES", leavesQty);
-      if (stage >= 2) ctx.addItemQty("ITEM_COMPOST_GREENS", 1);
+      ctx.addItemQty("ITEM_COMPOST_GREENS", greensQty);
       ctx.awardXp("forage", "SKILL_ROOT_HANDLING");
       ctx.addLog("Outside Forage", stage >= 2 ? "Deeper Neighborhood Walk" : "Front Edge Walk",
-        `Gathered +${leavesQty} Dry Leaves along the sidewalk edge.`);
+        `Gathered +${leavesQty} Dry Leaves and +${greensQty} Fresh Greens along the sidewalk edge.`);
     });
     if (ctx.triggerHaptic) ctx.triggerHaptic(14);
-    if (ctx.showToast) ctx.showToast(`Outside Forage: +${leavesQty} Dry Leaves${stage >= 2 ? ", +1 Greens" : ""}`);
+    if (ctx.showToast) ctx.showToast(`Outside Forage: +${leavesQty} Dry Leaves, +${greensQty} Fresh Greens`);
     if (ctx.renderAll) ctx.renderAll();
     if (ctx.saveDb) ctx.saveDb();
-    return { ok: true, story: null, leaves: leavesQty };
+    return { ok: true, story: null, leaves: leavesQty, greens: greensQty };
   }
 
   // US-3.23: Dedicated Perennial Berry Patch (outside rotating annual beds)

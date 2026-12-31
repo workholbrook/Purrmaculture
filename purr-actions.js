@@ -140,8 +140,21 @@
     register("scout-treegle", () => api.scoutForTreegle());
     register("rebuild-compost", () => api.rebuildCompostBin());
     register("rebuild-cold-frame", () => api.rebuildColdFrame());
-    register("layer-compost", () => api.layerCompost());
-    register("gather-compost", () => api.gatherCompost());
+    register("layer-compost", () => api.openCompostModal ? api.openCompostModal() : api.layerCompost());
+    register("compost-toggle-group", (el) => api.compostToggleGroup && api.compostToggleGroup(el.dataset.bucket));
+    register("compost-add", (el) => api.compostAdd && api.compostAdd(el.dataset.bucket, el.dataset.itemId));
+    register("compost-remove", (el) => api.compostRemove && api.compostRemove(el.dataset.bucket, el.dataset.itemId));
+    register("compost-submit", () => api.compostSubmit && api.compostSubmit());
+    register("gather-compost", () => api.gatherCompost(false));
+    register("gather-compost-morning", () => api.gatherCompost(true));
+    register("morning-go-to-bed", (el) => {
+      if (api.finishMorningModal) api.finishMorningModal();
+      api.jumpToTask("plot", el.dataset.plotId || "");
+    });
+    register("apply-compost-tier", (el) => {
+      api.closeModal();
+      api.applyCompostTier(el.dataset.plotId, Number(el.dataset.tier) || 2);
+    });
     register("clear-fire-pit", () => api.clearFirePit());
     register("step-biochar", () => api.stepBiochar());
     register("explore-yard", () => api.exploreYard());
