@@ -7,49 +7,44 @@
     version: "6.2.0-c2b-spring-mvp",
     schemaVersion: "6.2c2a",
 
-    // US-1.1 & US-1.7: 5-Card Day-0 Intro starting with Display Preference (Zero Scrolling, Plain Language)
+    // US-1.1 & US-4.27: 4-Card Day-0 Intro with zero-scroll scene illustrations & optional Crew Customization
     introCards: [
       {
         step: 1,
         badge: "Display Preference",
         scene: "intro_yard",
         title: "Choose Your Yard Look",
-        subtitle: "Pick how Purr-maculture looks right away. Switch anytime in Settings.",
-        body: "System follows your device theme automatically, Light stays warm and papery, and Dark feels cozy at night.",
+        subtitle: "Pick your look right away. Switch anytime in Settings.",
+        body: "System follows your device, Light stays warm and papery, and Dark feels cozy at night.",
         isThemePicker: true
       },
       {
         step: 2,
-        badge: "Act I: Spring Wake-Up",
-        scene: "intro_yard",
-        title: "Purr-maculture: The Backyard Crew",
-        subtitle: "A Midwest suburban yard, four clever cats, and living soil waiting to wake up.",
-        body: "Guide four backyard cats as they turn packed spring clay into thriving garden guilds, one cozy day at a time."
+        badge: "An Absolute Travesty",
+        scene: "intro_screens",
+        sceneImg: "./assets/scenes/scene-intro-travesty.webp?v=650",
+        title: "The Humans Forgot the Garden",
+        subtitle: "Glowing screens stole all their attention.",
+        body: "Dinner bowls run late and the yard sits tangled. Four clever cats are taking charge to wake the living soil."
       },
       {
         step: 3,
-        badge: "An Absolute Travesty",
-        scene: "intro_screens",
-        title: "The Humans Forgot the Garden",
-        subtitle: "Glowing screens and AI gadgets stole all their attention.",
-        body: "The humans used to tend this yard every spring. Now dinner bowls run late and the garden sits tangled, so the cats are taking charge to feed the soil and win their humans back."
-      },
-      {
-        step: 4,
         badge: "Meet Your Crew",
         scene: "intro_crew",
+        sceneImg: "./assets/scenes/scene-intro-porch-stage.webp?v=650",
         title: "Four Cats, Four Specialties",
-        subtitle: "Each cat saves -1 energy on their specialty and grows their own permaculture skill tree.",
+        subtitle: "Each cat saves energy on their specialty and grows a skill tree.",
         isCrewGrid: true
       },
       {
-        step: 5,
+        step: 4,
         badge: "Day 1 Kickoff",
         scene: "intro_feeder",
-        title: "Hope Starts Watch on the Porch",
+        sceneImg: "./assets/scenes/scene-intro-first-light.webp?v=650",
+        title: "First Light on the Porch",
         subtitle: "Watch before you dig.",
-        body: "Start by checking the East Porch Bird Feeder for weather, clearing the yard edge to wake Dora, calling Treegle to build Compost and the Cold Frame, and ending Day 1 with Wet Food. Dry Kibble unlocks on Day 5.",
-        cta: "Start Hope's Day 1 Watch"
+        body: "Check the Bird Feeder for weather, clear the yard edge to wake Dora, call Treegle to build Compost and Bed 1, and end Day 1 with Wet Food.",
+        cta: "Start Day 1 Watch"
       }
     ],
 
@@ -254,8 +249,8 @@
         title: "Cedar Compost Bin",
         bucket: "Observation & Foundation",
         icon: "compost",
-        summary: "Turns dead leaves and fresh plant scraps into dark, crumbly plant food overnight.",
-        how_it_works: "Mix up to 3 Browns and 3 Greens, sleep overnight, and tap Gather Compost the next morning to collect Low, Good, or Rich Compost. Keep live invasive runners out of cool compost!",
+        summary: "Turns dead leaves and fresh plant scraps into dark, crumbly plant food.",
+        how_it_works: "Balanced mixes make better compost. The batch size you layer sets both your compost output and how many days it takes to cure. Keep live invasive runners out of cool compost!",
         real_world: "Balancing carbon-rich Browns with nitrogen-rich Greens feeds soil microbes, while cool backyard piles cannot kill tough invasive roots."
       },
       biochar: {
@@ -615,31 +610,31 @@
 
     // BUG-10 & US-2.4: Rising per-tree XP curve + balanced total XP thresholds (zero Summer Day 1 cliff)
     xpConfig: {
-      levelThresholds: [0, 0, 150, 340, 580, 880, 1240, 1660, 2140, 2680, 3300],
-      bucketLevelThresholds: [0, 0, 45, 115, 215, 350, 520, 730, 980, 1280, 1650],
+      levelThresholds: [0, 0, 180, 420, 720, 1100, 1560, 2100, 2720, 3420, 4200],
+      bucketLevelThresholds: [0, 0, 55, 140, 265, 430, 640, 900, 1210, 1570, 2000],
       springMaxLevel: 4,
       actionXp: {
-        routine: 2,
-        feeder: 4,
-        soil_test: 3,
-        weed_sort: 3,
-        plant: 3,
-        rotation_bonus: 3,
-        water: 2,
-        mulch: 3,
-        amend: 3,
-        compost_set: 3,
-        compost_gather: 4,
-        tea_brew: 3,
-        biochar_step: 3,
-        biochar_quench: 5,
-        chop_drop: 4,
-        harvest: 3,
-        guild_harvest: 3,
+        routine: 1,
+        feeder: 3,
+        soil_test: 2,
+        weed_sort: 2,
+        plant: 2,
+        rotation_bonus: 2,
+        water: 1,
+        mulch: 2,
+        amend: 2,
+        compost_set: 2,
+        compost_gather: 3,
+        tea_brew: 2,
+        biochar_step: 2,
+        biochar_quench: 4,
+        chop_drop: 3,
+        harvest: 2,
+        guild_harvest: 2,
         forage: 2,
-        neighbor_swap: 4,
-        discovery: 6,
-        story_gate: 8
+        neighbor_swap: 3,
+        discovery: 5,
+        story_gate: 6
       },
       xpBucketMap: {
         soil_test: "BUCKET_OBSERVE",

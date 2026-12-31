@@ -5,6 +5,7 @@
 
   const CFG = window.PURR_CONFIG;
   const QUALITY = window.PURR_QUALITY;
+  const CREW = window.PURR_CREW;
   const SPR = window.PURR_SPRITES;
   const SPR_ASSETS = window.PURR_SPRITE_ASSETS;
   const DB = window.PURR_DB;
@@ -20,6 +21,7 @@
   const UI_OVERVIEWS = window.PURR_UI_OVERVIEWS;
   const UI_GARDEN = window.PURR_UI_GARDEN;
   const COMPOST_MODAL = window.PURR_UI_COMPOST_MODAL;
+  const CAT_CUSTOM = window.PURR_CAT_CUSTOMIZER;
   const UI_STORY = window.PURR_UI_STORY;
   const STORY_EVENTS = window.PURR_STORY_EVENTS;
   const QA_DRAWER = window.PURR_QA_DRAWER;
@@ -330,6 +332,16 @@
       openSecondWindowPaneModal: UI_GARDEN.openSecondWindowPaneModal,
       openCompostTierPickerModal: UI_GARDEN.openCompostTierPickerModal,
       QUALITY,
+      CREW,
+      openCatCustomizer: CAT_CUSTOM ? CAT_CUSTOM.openCatCustomizer : null,
+      custSelectCat: CAT_CUSTOM ? CAT_CUSTOM.selectCat : null,
+      custSetName: CAT_CUSTOM ? CAT_CUSTOM.setName : null,
+      custSetPronouns: CAT_CUSTOM ? CAT_CUSTOM.setPronouns : null,
+      custSetPreset: CAT_CUSTOM ? CAT_CUSTOM.setPreset : null,
+      custToggleMode: CAT_CUSTOM ? CAT_CUSTOM.toggleCustomMode : null,
+      custSetPart: CAT_CUSTOM ? CAT_CUSTOM.setCustomPart : null,
+      custReset: CAT_CUSTOM ? CAT_CUSTOM.resetDefaultCrew : null,
+      custDone: CAT_CUSTOM ? CAT_CUSTOM.finishCustomizer : null,
       openCompostModal: COMPOST_MODAL ? COMPOST_MODAL.openCompostModal : null,
       compostToggleGroup: COMPOST_MODAL ? COMPOST_MODAL.toggleGroup : null,
       compostAdd: COMPOST_MODAL ? COMPOST_MODAL.addIngredient : null,
@@ -349,12 +361,12 @@
   }
 
   function wireModules(ctx) {
-    for (const mod of [QUALITY, SPR, DB, SCHEMA, CORE, SKILL_FORK, YARD, GARDEN, SIM_STORY, RHYTHM, SPOTLIGHT, UI_PILLS, UI_CORE, UI_OVERVIEWS, UI_GARDEN, COMPOST_MODAL, WHATS_NEW, UI_STORY, STORY_EVENTS, QA_DRAWER, TABS_YARD, TABS_PLOTS]) {
+    for (const mod of [QUALITY, CREW, SPR, DB, SCHEMA, CORE, SKILL_FORK, YARD, GARDEN, SIM_STORY, RHYTHM, SPOTLIGHT, UI_PILLS, UI_CORE, UI_OVERVIEWS, UI_GARDEN, COMPOST_MODAL, CAT_CUSTOM, WHATS_NEW, UI_STORY, STORY_EVENTS, QA_DRAWER, TABS_YARD, TABS_PLOTS]) {
       if (mod && typeof mod.init === "function") mod.init(ctx);
     }
     if (RHYTHM && RHYTHM.setHooks) RHYTHM.setHooks({ scrollToTop });
-    window.PURR_UI = Object.assign({}, SPR, UI_PILLS, UI_CORE, UI_OVERVIEWS, UI_GARDEN, COMPOST_MODAL, WHATS_NEW, UI_STORY, STORY_EVENTS, SPOTLIGHT, QA_DRAWER);
-    ACTIONS.bind(Object.assign({}, ctx, SKILL_FORK, YARD, GARDEN, SIM_STORY, RHYTHM, UI_GARDEN, COMPOST_MODAL, WHATS_NEW, UI_STORY, STORY_EVENTS));
+    window.PURR_UI = Object.assign({}, SPR, UI_PILLS, UI_CORE, UI_OVERVIEWS, UI_GARDEN, COMPOST_MODAL, CAT_CUSTOM, WHATS_NEW, UI_STORY, STORY_EVENTS, SPOTLIGHT, QA_DRAWER);
+    ACTIONS.bind(Object.assign({}, ctx, SKILL_FORK, YARD, GARDEN, SIM_STORY, RHYTHM, UI_GARDEN, COMPOST_MODAL, CAT_CUSTOM, WHATS_NEW, UI_STORY, STORY_EVENTS));
   }
 
   function bindSystemThemeListener() {
@@ -372,7 +384,7 @@
   async function boot() {
     try {
       if (SPR_ASSETS && typeof SPR_ASSETS.attach === "function") {
-        SPR_ASSETS.attach({ esc: CFG.esc, version: "640f" });
+        SPR_ASSETS.attach({ esc: CFG.esc, version: "650" });
       }
       const ctx = buildSharedContext();
       wireModules(ctx);
@@ -383,13 +395,16 @@
       });
 
       const atlasUrls = [
-        "./assets/sprites/atlas.yard-critters.json?v=640f",
-        "./assets/sprites/plants/atlas.day1-plants.json?v=640f",
-        "./assets/sprites/botanical/atlas.botanical-extras.json?v=640f",
-        "./assets/sprites/nightshades/atlas.nightshades.json?v=640f",
-        "./assets/sprites/items/atlas.compost-items.json?v=640f",
-        "./assets/sprites/soil/atlas.sown-soil.json?v=640f",
-        "./assets/sprites/spring/atlas.spring-crops-groups.json?v=640f"
+        "./assets/sprites/atlas.yard-critters.json?v=650",
+        "./assets/sprites/plants/atlas.day1-plants.json?v=650",
+        "./assets/sprites/botanical/atlas.botanical-extras.json?v=650",
+        "./assets/sprites/nightshades/atlas.nightshades.json?v=650",
+        "./assets/sprites/items/atlas.compost-items.json?v=650",
+        "./assets/sprites/soil/atlas.sown-soil.json?v=650",
+        "./assets/sprites/spring/atlas.spring-crops-groups.json?v=650",
+        "./assets/sprites/spring-extra/atlas.spring-crops-extra.json?v=650",
+        "./assets/sprites/weeds-salvage/atlas.weeds-and-salvage.json?v=650",
+        "./assets/sprites/stations/atlas.beds-and-stations.json?v=650"
       ];
       const atlasPromise = (SPR_ASSETS && typeof SPR_ASSETS.loadAtlas === "function")
         ? Promise.all(atlasUrls.map((u) => SPR_ASSETS.loadAtlas(u)))

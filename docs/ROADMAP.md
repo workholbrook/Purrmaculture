@@ -1,7 +1,7 @@
 # Purrmaculture Roadmap
 
-**Current / Live (`dev` -> PR #16):** `v6.3.1-spring-mvp` (Save Schema `"6.3.1"`; standalone `./changelog.html` & `./privacy.html`)  
-**Previous Baseline (`main`):** `v6.3.0-spring-mvp` (PR #15 merged Dec 28, 2026)  
+**Current / Live (`dev` -> PR #20):** `v6.5.0-spring-mvp` (Save Schema `"6.5"`; standalone `./changelog.html`, `./growing-guide.html` & `./privacy.html`)  
+**Previous Baseline (`main`):** `v6.4.0-spring-mvp` (PR #19 merged `?v=640f`)  
 **Live Host:** https://workholbrook.github.io/Purrmacutlure/  
 **North Star Milestone 1:** Full 14-Day Spring Season 1 playable web build on itch.io ($0 upfront / Pay What You Want + optional Ko-fi tips)  
 **Source Tracker:** `Purrmaculture Active Backlog & Review` (Google Drive)
@@ -48,11 +48,27 @@
 
 ## Release Cadence & Upcoming Queue
 
-### **v6.4.0 (Current / Live):** Compost Mixer, 3-Tier Quality, Dedicated Sprites & Morning Digest
+### **v6.5.0 (Current / Live):** Cat Personalization, Multi-Day Compost, Pole Beans & Porch Scenes
+- Optional 1-cat-at-a-time customizer (`US-4.29`, suggested by Jeremy Porter): custom names (max 12 chars), `She / He / They` pronouns, 8 curated SVG coat presets + Custom coat builder (pattern, main coat, markings, eyes), Reset Default Crew, Entry points on Intro Card 1 & Settings -> Customize Crew, Schema `"6.5"` idempotent migration.
+- Multi-day compost curing (`US-3.29`): `cureDays` equals batch yield (1/2/3 days), `compost_days_left` countdown with returning mid-cure save default `1`, discoverable plain-English copy.
+- Spring XP curve retune (`US-2.8`) finishing around Crew Lv 3 to 4 + Dora Lv 3 (`4/day`) / Lv 5 (`5/day`) Beyond-the-Yard forage caps (`US-6.10`).
+- Upstream GT -> PM `CROP_POLE_BEAN` import (Plant Library `X/48`).
+- 3 new sprite packs (`spring-crops-extra`, `weeds-and-salvage`, `beds-and-stations`, 10 atlases total) + 3 compressed 4:3 intro scenes (`<= 110 KB` each) + reusable 4-zone `.scene-stage` porch + Parchment Morning Dispatch.
+
+### **v6.6.0 (Next Up):** Offline App, Local SQLite Engine & Fence Swap Gate
+- Bundle `sql-wasm.js` / `sql-wasm.wasm` locally (`TD-03`), add `manifest.json` + Network-First `sw.js` (`US-11.1`), Stage 2 CSP, and friendlier Fence Swap gate.
+
+### **v6.7.0 (Season 1 Story Finale):** Miss Brenda, Hope's Day 14 Birthday, Almanac & Insects
+- Miss Brenda's porch visit, Hope's Day 14 birthday gathering reusing `.scene-stage`, Backyard Almanac, and friendly garden insects.
+
+### **v1.0.0 (Public Launch):** itch.io HTML5 Pay-What-You-Want Release
+- Polished downloadable ZIP (`index.html` at exact root) and public launch on itch.io.
+
+### **v6.4.0 (Merged, PR #19):** Compost Mixer, 3-Tier Quality, Dedicated Sprites & Morning Digest
 - Interactive Greens (0/3) & Browns (0/3) Compost Mix Modal with `Found`/`Garden`/`Tea` tags, live preview, and locked Low/Good/Rich yield matrix (`US-3.26`).
 - Reusable 3-tier item quality framework on SQLite `inventory` (`base_item_id`, `quality_tier`, Schema `"6.4"`) with base `"Compost"` naming, graded Low/Good/Rich Compost potency & tier picker (`US-3.27`).
 - Balanced `ITEM_COMPOST_GREENS` Yard & Beyond Forage drops plus randomized Beds 2-5 overwintered plants (`US-3.25`).
-- Tiered Beyond-the-Yard daily forage caps (`US-6.10`): Home Yard `5/day`, Stage 1 `3/day` scaling to `4/day` (Dora Lv 4) & `5/day` (Lv 6), Stage 2 `1/day` (`3⚡` base / `2⚡` Dora).
+- Tiered Beyond-the-Yard daily forage caps (`US-6.10`): Home Yard `5/day`, Stage 1 `3/day` scaling to `4/day` & `5/day`, Stage 2 `1/day` (`3⚡` base / `2⚡` Dora).
 - 12 new hand-inked Spring crop/herb/group WebP sprites (`atlas.spring-crops-groups.json`) with dedicated Rule-of-3 SVG fallbacks and `inventory.sprite_key` backfill (`US-4.49`).
 - Scannable Morning Digest with compact bird weather bar, inline Compost Gather, and bed-grouped ready plant chips (`US-4.46`).
 

@@ -119,7 +119,7 @@ Keep each PR small, reversible, and green in CI (never combine big splits with g
 - **Privacy-by-design:** Day 14 telemetry (`US-10.2`) stays 100% client-side, local-only, and player-initiated (zero cookies, zero background tracking, zero PII).
 - **Plant research & automation scope:** PM-side plant research automation is retired. Canonical plant library research and curation live upstream in `workholbrook/My-Garden-Tracker` (GT). Keep PM Antigravity runs limited to game code, QA, and importing compiled, gamified GT regional packs.
 - **Git & releases:** Branch from `main`, open a PR (Vercel Preview deployments optional per `US-11.3`), verify `checks.yml`, audit diff for accidental `_2` / `(1)` duplicates, merge, run a 60-second live smoke test on https://workholbrook.github.io/Purrmacutlure/, and delete the merged branch. Keep public tester docs (`README.md`, `PLAYTESTING.md`) separate from internal dev docs (`docs/ROADMAP.md`, `AGENTS.md`).
-- **Permanent release gates (current baseline: `v6.4.0-spring-mvp`, schema `"6.4"`):**
+- **Permanent release gates (current baseline: `v6.5.0-spring-mvp`, schema `"6.5"`):**
   1. **Visual-first What's New (`<= 5` sprite cards):** Keep `RELEASE_NOTES` highlights in `purr-config.js` visual-first and non-technical (zero internal tokens), linking out to standalone `./changelog.html` for full itemized notes.
   2. **Mandatory `?v=...` cache-buster bump:** Bump `?v=...` on every release AND hotfix across `index.html`, `privacy.html`, `changelog.html`, and verification scripts (plus `sw.js` once added).
   3. **Full docs & pipeline sync:** Sync `SPRING.plannedReleases`, `docs/ROADMAP.md`, `README.md`, `PLAYTESTING.md`, `AGENTS.md`, and CI/verify scripts in the same PR.
