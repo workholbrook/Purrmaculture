@@ -126,7 +126,8 @@
     const greenRows = buildGreenRows();
     const brownRows = buildBrownRows();
     const preview = Q ? Q.computeCompostBatch(draftGreens.length, draftBrowns.length)
-      : { valid: (draftGreens.length + draftBrowns.length) > 0, tier: 2, yieldQty: 1, label: "Good (+1)", cls: "okay" };
+      : { valid: (draftGreens.length + draftBrowns.length) > 0, tier: 2, yieldQty: 1, cureDays: 1, label: "Good (+1)", cls: "okay" };
+    const cureText = preview.cureDays <= 1 ? "Ready tomorrow morning!" : `Ready in ${preview.cureDays} days!`;
     const tierBadge = preview.valid && Q ? Q.renderTierBadge(preview.tier) : "";
     const energyCost = ctx.calcCost(2, "heavy");
     const treegleQuick = ctx.renderQuickCatBanner ? ctx.renderQuickCatBanner("CAT_TREEGLE", "Treegle saves energy layering compost!") : "";
@@ -144,14 +145,14 @@
         </div>
         <div class="card-sub">
           ${preview.valid
-            ? `${draftGreens.length} Greens + ${draftBrowns.length} Browns. Ready tomorrow morning!`
-            : "Add up to 3 Greens and 3 Browns. Balance both for Rich (+3)!"}
+            ? `${draftGreens.length} Greens + ${draftBrowns.length} Browns. ${cureText}`
+            : "Add up to 3 Greens and 3 Browns. Balance both for richer compost!"}
         </div>
       </div>
       ${renderAccordion("greens", "Greens", "group_greens", draftGreens.length, greensOpen, greenRows, "No Greens yet. Forage in the Yard to gather Fresh Greens.")}
       ${renderAccordion("browns", "Browns", "group_browns", draftBrowns.length, brownsOpen, brownRows, "No Browns yet. Forage Dry Leaves in the Yard.")}
       <div class="compost-matrix-note card-sub">
-        <strong>Quality Guide:</strong> All one side = Low (+1) &middot; Mixed small = Good (+1) &middot; 2+2 or 2+3 = Good (+2) &middot; 3+3 = Rich (+3)
+        <strong>Compost Tip:</strong> Balanced mixes make better compost. The batch size you layer sets both your compost output and how many days it takes to cure.
       </div>
       <div class="u-stack-sm u-mt-10">
         <button class="act-btn primary u-full" data-action="compost-submit" ${preview.valid ? "" : "disabled"}>${esc(submitLabel)}</button>

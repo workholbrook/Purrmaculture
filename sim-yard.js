@@ -168,11 +168,14 @@
     }
     if (!ctx.spendStamina(2, "heavy", false, "Layering Compost")) return false;
     const Q = ctx.QUALITY;
-    const batch = Q ? Q.computeCompostBatch(gList.length, bList.length) : { tier: 2, yieldQty: 2, tierLabel: "Good" };
+    const batch = Q ? Q.computeCompostBatch(gList.length, bList.length) : { tier: 2, yieldQty: 2, cureDays: 2, tierLabel: "Good" };
+    const cureDays = Math.max(1, Number(batch.cureDays) || 1);
+    const readyMsg = cureDays <= 1 ? "Ready tomorrow." : `Ready in ${cureDays} days.`;
     let docJustJoined = false;
     ctx.withTx(() => {
       for (const [id, qty] of Object.entries(needCounts)) ctx.addItemQty(id, -qty);
       ctx.setFlag("compost_curing", "1");
+      ctx.setFlag("compost_days_left", String(cureDays));
       ctx.setFlag("compost_batch_tier", String(batch.tier));
       ctx.setFlag("compost_batch_yield", String(batch.yieldQty));
       ctx.bumpDailyStat("compost", 1);
@@ -182,9 +185,9 @@
         ctx.setActiveCatId("CAT_DOC");
         docJustJoined = true;
         ctx.addLog("Crew", "Doc Joined!", "Warm compost scent draws Doc outside for Paw Soil Tests and herbal teas.");
-        ctx.showToast(`Compost curing (${batch.tierLabel} +${batch.yieldQty})! Doc joined.`);
+        ctx.showToast(`Compost curing (${batch.tierLabel} +${batch.yieldQty})! ${readyMsg} Doc joined.`);
       } else {
-        ctx.showToast(`Compost layered (${batch.tierLabel} +${batch.yieldQty})! Gather tomorrow.`);
+        ctx.showToast(`Compost layered (${batch.tierLabel} +${batch.yieldQty})! ${readyMsg}`);
       }
       ctx.awardXp("compost_set", "SKILL_TAPROOT_SPADE");
     });
@@ -210,6 +213,7 @@
 
     ctx.withTx(() => {
       ctx.setFlag("compost_ready", "0");
+      ctx.setFlag("compost_days_left", "0");
       ctx.setFlag("compost_has_invasive", "0");
       ctx.setFlag("compost_batch_tier", "2");
       ctx.setFlag("compost_batch_yield", "2");

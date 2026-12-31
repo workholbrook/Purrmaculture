@@ -18,7 +18,12 @@
     crop_dandelion: { leaf: "#15803d", vein: "#86efac", accent: "#facc15", kind: "bloom" },
     crop_yarrow: { leaf: "#4d7c0f", vein: "#bef264", accent: "#f8fafc", kind: "starbloom" },
     crop_creeping_charlie: { leaf: "#16a34a", vein: "#86efac", accent: "#8b5cf6", kind: "vine" },
-    crop_clover: { leaf: "#16a34a", vein: "#86efac", accent: "#f472b6", kind: "starbloom" }
+    crop_clover: { leaf: "#16a34a", vein: "#86efac", accent: "#f472b6", kind: "starbloom" },
+    crop_pole_bean: { leaf: "#16a34a", vein: "#86efac", accent: "#fef9c3", kind: "vine" },
+    crop_bush_bean: { leaf: "#15803d", vein: "#86efac", accent: "#dcfce7", kind: "rosette" },
+    crop_carrot: { leaf: "#16a34a", vein: "#86efac", accent: "#ea580c", kind: "root" },
+    crop_thistle: { leaf: "#3f6212", vein: "#84cc16", accent: "#a855f7", kind: "bloom" },
+    crop_sunflower: { leaf: "#15803d", vein: "#4ade80", accent: "#facc15", kind: "bloom" }
   };
 
   function wrap(key, body) {
