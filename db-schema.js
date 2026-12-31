@@ -1,4 +1,4 @@
-// Purr-maculture v6.3.1-spring-mvp - SQLite Schema, Idempotent 6.3.1 Migration & Seeding (ZERO DOM calls)
+// Purr-maculture v6.4.0-spring-mvp - SQLite Schema, Idempotent 6.4 Migration & Seeding (ZERO DOM calls)
 // Zero em dashes, zero en dashes, safe to execute directly in headless Node tests
 (function () {
   "use strict";
@@ -17,7 +17,8 @@
     );
     CREATE TABLE IF NOT EXISTS inventory (
       item_id TEXT PRIMARY KEY, name TEXT, category TEXT, qty INTEGER DEFAULT 0,
-      sprite_key TEXT, tags_json TEXT DEFAULT '{}', desc_text TEXT DEFAULT ''
+      sprite_key TEXT, tags_json TEXT DEFAULT '{}', desc_text TEXT DEFAULT '',
+      base_item_id TEXT DEFAULT '', quality_tier INTEGER DEFAULT 2
     );
     CREATE TABLE IF NOT EXISTS discovered_plants (
       crop_id TEXT PRIMARY KEY, unlocked_day INTEGER DEFAULT 1, source TEXT DEFAULT 'STARTER'
@@ -95,6 +96,8 @@
     ["crew_skills", "skill_xp", "INTEGER DEFAULT 0"],
     ["inventory", "tags_json", "TEXT DEFAULT '{}'"],
     ["inventory", "desc_text", "TEXT DEFAULT ''"],
+    ["inventory", "base_item_id", "TEXT DEFAULT ''"],
+    ["inventory", "quality_tier", "INTEGER DEFAULT 2"],
     ["cats", "age_years", "INTEGER DEFAULT 1"],
     ["cats", "role_title", "TEXT DEFAULT ''"],
     ["cats", "domain", "TEXT DEFAULT 'plan'"],
@@ -107,6 +110,7 @@
     day: "1", season: "Spring", year: "1", total_day: "1", kibble_used: "0", kibble_cap: "0",
     feeder_checked_today: "0", GARDEN_CLEARED: "0", COMPOST_FIXED: "0", COLD_FRAME_BUILT: "0",
     FIRE_PIT_CLEARED: "0", compost_curing: "0", compost_ready: "0", compost_has_invasive: "0",
+    compost_batch_tier: "2", compost_batch_yield: "2",
     biochar_stage: "0", biochar_stage_actions: "0", biochar_done_today: "0", action_seq: "0",
     daily_forage_scouts: "0", daily_discovery_rolls: "0", rolls_since_new_unlock: "0",
     crew_xp: "0", crew_xp_level: "1", total_harvests: "0", total_chop_drops: "0",
@@ -201,6 +205,11 @@
     }
   }
 
+  function ensureQualityAndSprites() {
+    const Q = ctx.QUALITY || (typeof window !== "undefined" ? window.PURR_QUALITY : null);
+    if (Q && Q.runSchemaBackfill) Q.runSchemaBackfill();
+  }
+
   function calcBucketLevel(xp) {
     const th = (ctx.SPRING && ctx.SPRING.xpConfig && ctx.SPRING.xpConfig.bucketLevelThresholds)
       || [0, 0, 45, 115, 215, 350, 520, 730, 980, 1280, 1650];
@@ -241,15 +250,19 @@
 
   function rollRemnantsForBed(def) {
     if (def.is_cold_frame || def.plot_id === "PLOT_COLD_FRAME") return [];
-    if (Array.isArray(def.remnants) && def.remnants.length > 0) return def.remnants;
     const totalSlots = (def.primary_slots || 4) + (def.companion_slots || 2);
-    const count = 2 + Math.floor(Math.random() * (Math.min(6, totalSlots) - 1));
-    const list = [];
-    for (let i = 1; i <= count; i++) {
-      const rId = REMNANT_POOL_KEYS[Math.floor(Math.random() * REMNANT_POOL_KEYS.length)];
-      list.push({ slot_index: i, remnant_id: rId });
+    const minC = Math.min(3, totalSlots);
+    const count = minC + Math.floor(Math.random() * (totalSlots - minC + 1));
+    const idxs = [];
+    for (let i = 1; i <= totalSlots; i++) idxs.push(i);
+    for (let i = idxs.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [idxs[i], idxs[j]] = [idxs[j], idxs[i]];
     }
-    return list;
+    return idxs.slice(0, count).map((slotIdx) => ({
+      slot_index: slotIdx,
+      remnant_id: REMNANT_POOL_KEYS[Math.floor(Math.random() * REMNANT_POOL_KEYS.length)]
+    }));
   }
 
   function applyRemnantSoilMods(def, remnants) {
@@ -417,8 +430,7 @@
       ctx.setFlag("harvested_plot_ids_json", JSON.stringify(Array.from(bedSet).sort()));
       ensureSpringItems();
       autoRegisterPlantItems();
-      ctx.execSql("UPDATE inventory SET sprite_key = 'item_dry_leaves' WHERE item_id = 'ITEM_LEAVES'");
-      ctx.execSql("UPDATE inventory SET sprite_key = 'item_fresh_greens' WHERE item_id = 'ITEM_COMPOST_GREENS'");
+      ensureQualityAndSprites();
       syncReadySkillStates();
       ctx.execSql("INSERT OR REPLACE INTO app_meta (key, val) VALUES ('schema_version', ?)", [ctx.SCHEMA_VERSION]);
       ctx.execSql("INSERT OR REPLACE INTO app_meta (key, val) VALUES ('app_version', ?)", [ctx.APP_VERSION]);
@@ -444,6 +456,7 @@
       }
       ensureSpringItems();
       autoRegisterPlantItems();
+      ensureQualityAndSprites();
       for (const cropId of ctx.PLANT_PACK.starterLoadout.unlocked_plant_ids) {
         ctx.execSql("INSERT OR IGNORE INTO discovered_plants (crop_id, unlocked_day, source) VALUES (?, 1, 'STARTER')", [cropId]);
       }

@@ -81,16 +81,27 @@
       });
       ctx.showToast("+1 in Leaf Mulch · Holds moisture longer");
     } else if (kind === "compost") {
-      if (ctx.getItemQty("ITEM_COMPOST") < 1) { ctx.showToast("Need 1 Rich Compost.", "warn"); return false; }
+      const Q = ctx.QUALITY;
+      const stock = Q ? Q.getQualityStock("ITEM_COMPOST") : { total: ctx.getItemQty("ITEM_COMPOST"), tiers: [] };
+      if (stock.total < 1) { ctx.showToast("Need 1 Compost (Low, Good, or Rich).", "warn"); return false; }
+      const chosenTier = Number(ctx._compostTierOverride) || (stock.tiers.length === 1 ? stock.tiers[0].tier : 0);
+      ctx._compostTierOverride = 0;
+      if (!chosenTier && stock.tiers.length > 1 && ctx.openCompostTierPickerModal) {
+        return ctx.openCompostTierPickerModal(plotId);
+      }
+      const useTier = chosenTier || (stock.tiers[0] ? stock.tiers[0].tier : 2);
+      const itemId = Q ? Q.getCompostItemIdForTier(useTier) : "ITEM_COMPOST";
+      if (ctx.getItemQty(itemId) < 1) { ctx.showToast("Need 1 Compost of that tier.", "warn"); return false; }
       if (!ctx.spendStamina(2, "soil", false, "Adding Compost")) return false;
-      const m = ctx.PLANT_PACK.stageActionMultipliers.compost[avgStage];
+      const pot = Q ? Q.getCompostPotency(useTier) : { n: 10, p: 6, k: 6, clay: -2, om: 14 };
+      const tierMeta = Q ? Q.getTierMeta(useTier) : { label: "Good" };
       ctx.withTx(() => {
-        ctx.addItemQty("ITEM_COMPOST", -1);
+        ctx.addItemQty(itemId, -1);
         ctx.execSql("UPDATE plots SET n = MIN(100, ROUND(n + ?)), p = MIN(100, ROUND(p + ?)), k = MIN(100, ROUND(k + ?)), clay = MAX(clay_floor, ROUND(clay + ?)), organic_matter = MIN(100, ROUND(organic_matter + ?)) WHERE plot_id = ?",
-          [m.n, m.p, m.k, m.clay, m.om, plotId]);
+          [pot.n, pot.p, pot.k, pot.clay, pot.om, plotId]);
         earnedPt = ctx.awardXp("amend", "SKILL_TAPROOT_SPADE");
       });
-      ctx.showToast("+Compost · Fed soil N-P-K & organic matter");
+      ctx.showToast(`+${tierMeta.label} Compost · +${pot.om} OM, +${pot.n}/${pot.p}/${pot.k} N-P-K`);
     } else if (kind === "biochar") {
       if (ctx.getItemQty("ITEM_BIOCHAR") < 1) { ctx.showToast("Need 1 Charged Biochar.", "warn"); return false; }
       if (!ctx.spendStamina(2, "soil", false, "Adding Biochar")) return false;
@@ -448,11 +459,17 @@
     return true;
   }
 
+  function applyCompostTier(plotId, tier) {
+    ctx._compostTierOverride = Number(tier) || 2;
+    return applyPlotAction(plotId, "compost");
+  }
+
   window.PURR_SIM_GARDEN = {
     init(c) { ctx = c; },
     togglePlot,
     soilTestPlot,
     applyPlotAction,
+    applyCompostTier,
     applySpotAction,
     resolveWeedSort,
     plantSeedInSlot,

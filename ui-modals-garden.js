@@ -437,6 +437,32 @@
     return true;
   }
 
+  function openCompostTierPickerModal(plotId) {
+    ctx.setModalReopen(null);
+    const esc = ctx.esc;
+    const Q = ctx.QUALITY;
+    const stock = Q ? Q.getQualityStock("ITEM_COMPOST") : { tiers: [] };
+    const plot = ctx.qOne("SELECT name FROM plots WHERE plot_id = ?", [plotId]);
+    const bedName = plot ? plot.name : "Bed";
+    const cost = ctx.calcCost(2, "soil");
+    const rows = stock.tiers.map((t) => {
+      const pot = Q.getCompostPotency(t.tier);
+      const badge = Q.renderTierBadge(t.tier, true);
+      return `
+        <button class="decision-choice-btn" data-action="apply-compost-tier" data-plot-id="${esc(plotId)}" data-tier="${t.tier}">
+          <span class="decision-choice-title">${badge} <strong>${esc(t.name)}</strong> <span class="badge neutral">x${t.qty}</span></span>
+          <span class="decision-choice-sub">+${pot.om} OM, +${pot.n} N, +${pot.p} P, +${pot.k} K, ${pot.clay}% clay &middot; ${cost}⚡</span>
+        </button>
+      `;
+    }).join("");
+    ctx.openModal(`Add Compost to ${bedName}`, `
+      ${ctx.renderSpriteHeader("item_compost", "green", "Choose Quality", "Pick which compost batch to spread", "u-mb-8")}
+      <div class="u-stack">${rows}</div>
+      <button class="act-btn secondary u-full u-mt-8" data-action="close-modal">Cancel</button>
+    `);
+    return true;
+  }
+
   window.PURR_UI_GARDEN = {
     init(c) { ctx = c; },
     openPlantLibrary,
@@ -445,6 +471,7 @@
     openWeedSortModal,
     openSeedPicker,
     openColdFrameUpgradeModal,
-    openSecondWindowPaneModal
+    openSecondWindowPaneModal,
+    openCompostTierPickerModal
   };
 })();

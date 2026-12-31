@@ -242,7 +242,7 @@
           : "";
 
         const leavesHave = ctx.getItemQty("ITEM_LEAVES");
-        const compostHave = ctx.getItemQty("ITEM_COMPOST");
+        const compostHave = ctx.QUALITY ? ctx.QUALITY.getQualityStock("ITEM_COMPOST").total : ctx.getItemQty("ITEM_COMPOST");
         const biocharHave = ctx.getItemQty("ITEM_BIOCHAR");
         const ashHave = ctx.getItemQty("ITEM_WOOD_ASH");
         const mulchHint = leavesHave < 1
