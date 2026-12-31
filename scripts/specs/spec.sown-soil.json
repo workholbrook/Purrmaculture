@@ -1,0 +1,27 @@
+{
+  "pack": "sown-soil",
+  "category": "soil",
+  "input": "./assets/raw/sown-soil-2x3.png",
+  "output_dir": "./assets/sprites/soil",
+  "atlas": "./assets/sprites/soil/atlas.sown-soil.json",
+  "qa_contact": "_qa-sown-soil-contact.png",
+  "cache_version": "631g",
+  "grid": { "rows": 2, "cols": 3 },
+  "padding_px": 4,
+  "min_area_px": 2,
+  "max_attach_dist_ratio": 0.08,
+  "defaultAnchorX": 0.5,
+  "defaultAnchorY": 0.85,
+  "defaultTags": ["soil", "sown", "day0"],
+  "sprites": [
+    { "key": "soil_sown_fine", "row": 0, "col": 0, "tags": ["fine", "herbs"], "check": true, "reason": "Verify scattered soil crumbs and fine surface seeds retained." },
+    { "key": "soil_sown_flat", "row": 0, "col": 1, "tags": ["flat", "nightshades"], "check": true, "reason": "Verify cream flat seeds stay opaque." },
+    { "key": "soil_sown_large", "row": 0, "col": 2, "tags": ["large", "beans"], "check": true, "reason": "Verify cream bean seeds stay opaque." },
+    { "key": "soil_sown_furrow", "row": 1, "col": 0, "tags": ["furrow", "roots"], "check": true, "reason": "Verify furrow seeds and crumbs retained." },
+    { "key": "soil_sown_bulb", "row": 1, "col": 1, "tags": ["bulb", "alliums"], "check": true, "reason": "Verify cream garlic bulb stays opaque." },
+    { "key": "soil_sown_crown", "row": 1, "col": 2, "tags": ["crown", "perennials"], "check": true, "reason": "Verify crown twigs and dry leaves retained." }
+  ],
+  "aliases": {
+    "crop_sown_soil": "soil_sown_fine"
+  }
+}

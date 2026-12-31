@@ -279,6 +279,18 @@
     return missed.length > 3 ? missed.slice(missed.length - 3) : missed;
   }
 
+  const PLANT_LABEL_OVERRIDES = {
+    CROP_YARROW: "Yarrow"
+  };
+
+  function getPlantDisplayLabel(plant, fallback = "") {
+    if (!plant) return String(fallback || "");
+    if (plant.crop_id && PLANT_LABEL_OVERRIDES[plant.crop_id]) {
+      return PLANT_LABEL_OVERRIDES[plant.crop_id];
+    }
+    return String(plant.label || plant.name || fallback || "");
+  }
+
   window.PURR_CONFIG = {
     APP_VERSION,
     APP_VERSION_SHORT,
@@ -306,6 +318,8 @@
     DOMAIN_PREFERRED_CAT,
     DEBUFF_REMEDIES,
     BED_UPGRADE_LABELS,
+    PLANT_LABEL_OVERRIDES,
+    getPlantDisplayLabel,
     RELEASE_NOTES,
     RELEASE_NOTES_LIST,
     compareVersions,

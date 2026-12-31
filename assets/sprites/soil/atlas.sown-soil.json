@@ -1,0 +1,137 @@
+{
+  "sheet": "./assets/raw/sown-soil-2x3.png",
+  "output_dir": "./assets/sprites/soil/",
+  "cache_version": "631g",
+  "category": "soil",
+  "grid": {
+    "rows": 2,
+    "cols": 3
+  },
+  "coordinates_type": "pixels",
+  "estimated": false,
+  "source_width": 1024,
+  "source_height": 683,
+  "detected_alpha": true,
+  "padding_px": 4,
+  "min_area_px": 2,
+  "slicing_method": "connected_components_with_cell_center_primary_and_proximity_merge",
+  "aliases": {
+    "crop_sown_soil": "soil_sown_fine"
+  },
+  "sprites": [
+    {
+      "sprite_key": "soil_sown_fine",
+      "file": "./assets/sprites/soil/soil_sown_fine.webp",
+      "row": 0,
+      "col": 0,
+      "x": 21,
+      "y": 111,
+      "w": 299,
+      "h": 147,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.85,
+      "tags": [
+        "fine",
+        "herbs"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify scattered soil crumbs and fine surface seeds retained."
+    },
+    {
+      "sprite_key": "soil_sown_flat",
+      "file": "./assets/sprites/soil/soil_sown_flat.webp",
+      "row": 0,
+      "col": 1,
+      "x": 362,
+      "y": 112,
+      "w": 300,
+      "h": 146,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.85,
+      "tags": [
+        "flat",
+        "nightshades"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify cream flat seeds stay opaque."
+    },
+    {
+      "sprite_key": "soil_sown_large",
+      "file": "./assets/sprites/soil/soil_sown_large.webp",
+      "row": 0,
+      "col": 2,
+      "x": 704,
+      "y": 112,
+      "w": 299,
+      "h": 146,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.85,
+      "tags": [
+        "large",
+        "beans"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify cream bean seeds stay opaque."
+    },
+    {
+      "sprite_key": "soil_sown_furrow",
+      "file": "./assets/sprites/soil/soil_sown_furrow.webp",
+      "row": 1,
+      "col": 0,
+      "x": 21,
+      "y": 456,
+      "w": 299,
+      "h": 145,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.85,
+      "tags": [
+        "furrow",
+        "roots"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify furrow seeds and crumbs retained."
+    },
+    {
+      "sprite_key": "soil_sown_bulb",
+      "file": "./assets/sprites/soil/soil_sown_bulb.webp",
+      "row": 1,
+      "col": 1,
+      "x": 362,
+      "y": 434,
+      "w": 300,
+      "h": 167,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.85,
+      "tags": [
+        "bulb",
+        "alliums"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify cream garlic bulb stays opaque."
+    },
+    {
+      "sprite_key": "soil_sown_crown",
+      "file": "./assets/sprites/soil/soil_sown_crown.webp",
+      "row": 1,
+      "col": 2,
+      "x": 703,
+      "y": 435,
+      "w": 300,
+      "h": 166,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.85,
+      "tags": [
+        "crown",
+        "perennials"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify crown twigs and dry leaves retained."
+    }
+  ]
+}

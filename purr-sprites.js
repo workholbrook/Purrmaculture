@@ -126,6 +126,12 @@
     crop_empty:
       `<ellipse cx="18" cy="24" rx="12" ry="5" fill="#b59d7e" opacity="0.55"/>` +
       `<path d="M18 12 V24 M12 18 H24" stroke="#6b563e" stroke-width="2.6" stroke-linecap="round"/>`,
+    crop_sown_soil:
+      `<ellipse cx="18" cy="26" rx="12" ry="4.5" fill="#6b4423" opacity="0.9"/>` +
+      `<path d="M7 26 Q18 14 29 26 Z" fill="#8b5a2b" stroke="#4a2e16" stroke-width="1.3"/>` +
+      `<ellipse cx="14" cy="21" rx="1.6" ry="1" fill="#e7cfa0"/>` +
+      `<ellipse cx="18.5" cy="19.5" rx="1.6" ry="1" fill="#e7cfa0"/>` +
+      `<ellipse cx="22.5" cy="21.5" rx="1.6" ry="1" fill="#e7cfa0"/>`,
     cold_frame:
       `<rect x="4" y="16" width="28" height="14" rx="2" fill="#b45309"/>` +
       `<polygon points="4,16 10,7 32,12 32,16" fill="#bae6fd" stroke="#0369a1" stroke-width="1.6"/>` +

@@ -265,7 +265,9 @@
       getWateringBaseCost: CORE.getWateringBaseCost,
       isPlantingIntroSeen: CORE.isPlantingIntroSeen,
       getPlotUpgrades: CORE.getPlotUpgrades,
+      hasUnsortedRemnants: CORE.hasUnsortedRemnants,
       isBedPrepBlocked: CORE.isBedPrepBlocked,
+      getPlantStageSpriteHtml: SPR_ASSETS ? SPR_ASSETS.getPlantStageSpriteHtml : null,
       recordBedHarvest: SKILL_FORK ? SKILL_FORK.recordBedHarvest : null,
       getSelectedBranch: SKILL_FORK ? SKILL_FORK.getSelectedBranch : null,
       getBranchMeta: SKILL_FORK ? SKILL_FORK.getBranchMeta : null,
@@ -357,7 +359,7 @@
   async function boot() {
     try {
       if (SPR_ASSETS && typeof SPR_ASSETS.attach === "function") {
-        SPR_ASSETS.attach({ esc: CFG.esc, version: "631d" });
+        SPR_ASSETS.attach({ esc: CFG.esc, version: "631h" });
       }
       const ctx = buildSharedContext();
       wireModules(ctx);
@@ -367,9 +369,17 @@
         if (document.visibilityState === "hidden") DB.flushDbOnExit();
       });
 
+      const atlasUrls = [
+        "./assets/sprites/atlas.yard-critters.json?v=631h",
+        "./assets/sprites/plants/atlas.day1-plants.json?v=631h",
+        "./assets/sprites/botanical/atlas.botanical-extras.json?v=631h",
+        "./assets/sprites/nightshades/atlas.nightshades.json?v=631h",
+        "./assets/sprites/items/atlas.compost-items.json?v=631h",
+        "./assets/sprites/soil/atlas.sown-soil.json?v=631h"
+      ];
       const atlasPromise = (SPR_ASSETS && typeof SPR_ASSETS.loadAtlas === "function")
-        ? SPR_ASSETS.loadAtlas("./assets/sprites/atlas.yard-critters.json?v=631d")
-        : Promise.resolve(0);
+        ? Promise.all(atlasUrls.map((u) => SPR_ASSETS.loadAtlas(u)))
+        : Promise.resolve([]);
       const SQL = await initSqlJs({
         locateFile: (file) => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
       });

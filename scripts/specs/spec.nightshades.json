@@ -1,0 +1,39 @@
+{
+  "pack": "nightshades",
+  "category": "plant",
+  "input": "./assets/raw/nightshades-5x5.png",
+  "output_dir": "./assets/sprites/nightshades",
+  "atlas": "./assets/sprites/nightshades/atlas.nightshades.json",
+  "qa_contact": "_qa-nightshades-contact.png",
+  "cache_version": "631e",
+  "grid": { "rows": 5, "cols": 5 },
+  "padding_px": 4,
+  "min_area_px": 2,
+  "max_attach_dist_ratio": 0.08,
+  "defaultAnchorX": 0.5,
+  "defaultAnchorY": 1.0,
+  "defaultTags": ["plant", "nightshade"],
+  "columns": [
+    { "col": 0, "prefix": "crop_cherry_tomato", "tags": ["tomato"] },
+    { "col": 1, "prefix": "crop_heirloom_tomato", "tags": ["tomato"] },
+    { "col": 2, "prefix": "crop_tomatillo", "tags": ["tomatillo"] },
+    { "col": 3, "prefix": "crop_jalapeno", "tags": ["pepper"] },
+    { "col": 4, "prefix": "crop_poblano", "tags": ["pepper"] }
+  ],
+  "rows": [
+    { "row": 0, "suffix": "s0_sprout", "tags": ["stage_0"], "check": true, "reason": "Verify tiny sprout and soil crumbs." },
+    { "row": 1, "suffix": "s1_veg", "tags": ["stage_1"] },
+    { "row": 2, "suffix": "s2_flower", "tags": ["stage_2"], "check": true, "reason": "Verify white pepper petals stay opaque." },
+    { "row": 3, "suffix": "s3_unripe", "tags": ["stage_3"] },
+    { "row": 4, "suffix": "s4_ripe", "tags": ["stage_4"], "check": true, "reason": "Verify detached seed/soil flecks retained." }
+  ],
+  "aliases": {
+    "crop_tomato": "crop_heirloom_tomato_s4_ripe",
+    "crop_pepper": "crop_poblano_s4_ripe",
+    "crop_cherry_tomato": "crop_cherry_tomato_s4_ripe",
+    "crop_heirloom_tomato": "crop_heirloom_tomato_s4_ripe",
+    "crop_tomatillo": "crop_tomatillo_s4_ripe",
+    "crop_jalapeno": "crop_jalapeno_s4_ripe",
+    "crop_poblano": "crop_poblano_s4_ripe"
+  }
+}

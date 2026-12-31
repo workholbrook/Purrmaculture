@@ -154,8 +154,8 @@
         icon: "crop_tomato",
         summary: "A crop is ripe! Here is how simplified plot tiles and shorthand pills work.",
         items: [
-          { label: "Harvest vs. Chop & Drop", text: "Tap a Ready crop to harvest fresh food or seeds. When a crop is Spent, Chop & Drop leaves roots in soil for free mulch." },
-          { label: "Why Tiles Stay Calm", text: "Plot tiles show just the sprite, short name, and one status cue. Tap any tile to see days grown, guild pairs, and actions." }
+          { label: "Harvest vs. Chop & Drop", text: "Tap a Ready crop to harvest fresh food or seeds. When a crop has finished its harvest, Chop & Drop leaves roots in soil for free mulch." },
+          { label: "Why Tiles Stay Calm", text: "Plot tiles show just the image, short name, and one status cue. Tap any tile to see days grown, guild pairs, and actions." }
         ],
         showExampleCard: true,
         cta: "Got It"

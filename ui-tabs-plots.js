@@ -6,7 +6,7 @@
   let ctx = null;
 
   // US-4.52 + US-2.7 Option A: Every collapsed slot pill is an interactive sibling <button> outside bed toggle
-  function renderSlotPill(p, s, prepBlocked = false, forkBranch = "") {
+  function renderSlotPill(p, s, prepBlocked = false, forkBranch = "", hasRemnants = false) {
     const esc = ctx.esc;
     if (s.remnant_id) {
       const rem = ctx.SPRING.weedRemnantCatalog[s.remnant_id];
@@ -14,29 +14,33 @@
     }
     const cls = s.slot_type === "PRIMARY" ? "primary" : "companion";
     if (s.crop_id === "CROP_EMPTY") {
+      if (hasRemnants) {
+        return `<button type="button" class="slot-pill prepped" data-action="noop" aria-disabled="true" disabled>Sort first</button>`;
+      }
       if (prepBlocked) {
         return `<button type="button" class="slot-pill prepped" data-action="noop" aria-disabled="true" disabled>Prep</button>`;
       }
       return `<button type="button" class="slot-pill empty" data-action="open-seed-picker" data-slot-id="${esc(s.slot_id)}">+ Empty</button>`;
     }
     const c = ctx.H.getPlantById(s.crop_id);
+    const label = ctx.getPlantDisplayLabel ? ctx.getPlantDisplayLabel(c, s.crop_id) : (c ? c.label : s.crop_id);
     const days = ctx.H.formatGrowthDays(c, s.days_grown);
     const isChop = ctx.H.isSlotExhausted(c, s);
     if (isChop) {
       const clipSvg = ctx.getMicroIconSvg ? ctx.getMicroIconSvg("chop_clippers") : "";
       const act = forkBranch === "QUICK_CLOSED" ? "quick-chop-slot" : "open-plant-actions";
-      return `<button type="button" class="slot-pill chop" data-action="${act}" data-slot-id="${esc(s.slot_id)}">${esc(c ? c.label : s.crop_id)} &middot; ${clipSvg}Chop</button>`;
+      return `<button type="button" class="slot-pill chop" data-action="${act}" data-slot-id="${esc(s.slot_id)}">${esc(label)} &middot; ${clipSvg}Chop</button>`;
     }
     const prev = ctx.H.getHarvestPreview(c, s, ctx.getEffectiveSpotSoil(p, s));
     if (prev.canHarvest) {
       const act = forkBranch === "QUICK_CLOSED" ? "quick-harvest-slot" : "open-plant-actions";
-      return `<button type="button" class="slot-pill ready" data-action="${act}" data-slot-id="${esc(s.slot_id)}">${esc(c ? c.label : s.crop_id)} &#x2605;</button>`;
+      return `<button type="button" class="slot-pill ready" data-action="${act}" data-slot-id="${esc(s.slot_id)}">${esc(label)} &#x2605;</button>`;
     }
     const tag = prev.tier === "COOLDOWN" ? ` CD${s.harvest_cooldown_left}d` : ` ${days.grownDays}d`;
-    return `<button type="button" class="slot-pill ${cls}" data-action="open-plant-actions" data-slot-id="${esc(s.slot_id)}">${esc(c ? c.label : s.crop_id)}${tag}</button>`;
+    return `<button type="button" class="slot-pill ${cls}" data-action="open-plant-actions" data-slot-id="${esc(s.slot_id)}">${esc(label)}${tag}</button>`;
   }
 
-  function renderSlotTile(p, s, displayIdx, g, prepBlocked = false) {
+  function renderSlotTile(p, s, displayIdx, g, prepBlocked = false, hasRemnants = false) {
     const esc = ctx.esc;
     const isTargetSlot = (g.showPulse && g.targetSlotId === s.slot_id);
     if (s.remnant_id) {
@@ -57,6 +61,20 @@
 
     const cls = s.slot_type === "PRIMARY" ? "primary" : "companion";
     if (s.crop_id === "CROP_EMPTY") {
+      if (hasRemnants) {
+        return `
+          <div class="plant-tile prepped-slot" data-action="noop" aria-disabled="true">
+            <div class="tile-top">
+              <span class="sprite-box sm">${ctx.getSpriteSvg("crop_empty")}</span>
+              <div class="tile-meta">
+                <div class="tile-name">Sort bed first</div>
+                <div class="tile-sub">Clear leftovers</div>
+              </div>
+            </div>
+            <div class="tile-chips"><span class="badge prep-badge">Locked</span></div>
+          </div>
+        `;
+      }
       if (prepBlocked) {
         return `
           <div class="plant-tile prepped-slot" data-action="noop" aria-disabled="true">
@@ -86,15 +104,18 @@
     }
 
     const c = ctx.H.getPlantById(s.crop_id);
+    const label = ctx.getPlantDisplayLabel ? ctx.getPlantDisplayLabel(c, s.crop_id) : c.label;
     const prev = ctx.H.getHarvestPreview(c, s, ctx.getEffectiveSpotSoil(p, s));
     const isChop = ctx.H.isSlotExhausted(c, s);
     const isCrowdedSlot = (!isChop && s.slot_type === "COMPANION" && c.slot_type === "PRIMARY");
     const isFloweringWater = (!isChop && !prev.canHarvest && Number(s.growth_stage) === 4 && s.watered_today !== 1);
     const clipSvg = ctx.getMicroIconSvg ? ctx.getMicroIconSvg("chop_clippers") : "";
     const dropSvg = ctx.getMicroIconSvg ? ctx.getMicroIconSvg("water_drop") : "";
+    const stageSprite = ctx.getPlantStageSpriteHtml
+      ? ctx.getPlantStageSpriteHtml(c.sprite_key, { days_grown: s.days_grown, growth_stage: s.growth_stage, readyToHarvest: prev.canHarvest && !isChop, isSpent: isChop })
+      : ctx.getSpriteSvg(c.sprite_key);
 
-    // US-4.50 strict One-Cue Priority Rule:
-    // (1) Ready warm glow, (2) [clippers] Chop, (3) Flowering water droplet corner icon, (4) Crowded subtle ! corner cue, (5) Normal Stg/CD pill
+    // US-4.50 strict One-Cue Priority Rule
     let tileStateCls = cls;
     let statusChip = "";
     let cornerCue = "";
@@ -120,9 +141,9 @@
       <div class="plant-tile tile-compact ${tileStateCls}" data-action="open-plant-actions" data-slot-id="${esc(s.slot_id)}">
         ${cornerCue}
         <div class="tile-top">
-          <span class="sprite-box sm">${ctx.getSpriteSvg(c.sprite_key)}</span>
+          <span class="sprite-box sm">${stageSprite}</span>
           <div class="tile-meta">
-            <div class="tile-name">${esc(c.label)}</div>
+            <div class="tile-name">${esc(label)}</div>
           </div>
         </div>
         <div class="tile-chips">${statusChip}</div>
@@ -170,7 +191,8 @@
       const guild = ctx.H.evaluatePlotGuild(livingIds);
       const crowded = ctx.isPlotCrowded(slots);
       const isExpanded = (expandedPlotId === p.plot_id);
-      const prepBlocked = ctx.isBedPrepBlocked ? ctx.isBedPrepBlocked(p) : false;
+      const hasRemnants = slots.some((s) => !!s.remnant_id);
+      const prepBlocked = !hasRemnants && (ctx.isBedPrepBlocked ? ctx.isBedPrepBlocked(p) : false);
 
       const bedPulse = (g.showPulse && g.targetPlotId === p.plot_id && g.targetAction !== "soil_test" && !isExpanded) ? "pulse-target" : "";
       const testPulse = (g.showPulse && g.targetAction === "soil_test" && g.targetPlotId === p.plot_id) ? "pulse-target" : "";
@@ -258,11 +280,11 @@
         bodyHtml = soilSection + prepNote + bedActions + `
           <div class="slot-group-section primary-section">
             <div class="slot-group-header primary-hdr"><span>Primary Spots (Main Crops)</span><span class="slot-group-count">${pCount}/${primarySlots.length} planted</span></div>
-            <div class="plant-grid">${primarySlots.map((s, idx) => renderSlotTile(p, s, idx + 1, g, prepBlocked)).join("")}</div>
+            <div class="plant-grid">${primarySlots.map((s, idx) => renderSlotTile(p, s, idx + 1, g, prepBlocked, hasRemnants)).join("")}</div>
           </div>
           <div class="slot-group-section companion-section">
             <div class="slot-group-header companion-hdr"><span>Companion Spots (Helpers)</span><span class="slot-group-count">${cCount}/${companionSlots.length} planted</span></div>
-            <div class="plant-grid">${companionSlots.map((s, idx) => renderSlotTile(p, s, idx + 1, g, prepBlocked)).join("")}</div>
+            <div class="plant-grid">${companionSlots.map((s, idx) => renderSlotTile(p, s, idx + 1, g, prepBlocked, hasRemnants)).join("")}</div>
           </div>
         `;
       }
@@ -290,8 +312,8 @@
           ${guildBadges ? `<div class="u-chip-row u-mt-6">${guildBadges}</div>` : ""}
           ${!isExpanded ? `
             <div class="slot-summary-group">
-              <div class="slot-summary-row"><span class="slot-summary-label">Primary</span><div class="slot-summary">${primarySlots.map((s) => renderSlotPill(p, s, prepBlocked, forkBranch)).join("")}</div></div>
-              <div class="slot-summary-row"><span class="slot-summary-label">Companion</span><div class="slot-summary">${companionSlots.map((s) => renderSlotPill(p, s, prepBlocked, forkBranch)).join("")}</div></div>
+              <div class="slot-summary-row"><span class="slot-summary-label">Primary</span><div class="slot-summary">${primarySlots.map((s) => renderSlotPill(p, s, prepBlocked, forkBranch, hasRemnants)).join("")}</div></div>
+              <div class="slot-summary-row"><span class="slot-summary-label">Companion</span><div class="slot-summary">${companionSlots.map((s) => renderSlotPill(p, s, prepBlocked, forkBranch, hasRemnants)).join("")}</div></div>
             </div>
           ` : ""}
           ${bodyHtml}
