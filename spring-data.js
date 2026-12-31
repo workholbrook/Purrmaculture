@@ -152,13 +152,37 @@
         title: "Ready to Harvest & Plant Card Guide",
         badge: "Part 5 of 5",
         icon: "crop_tomato",
-        summary: "A crop is ripe! Here is how simplified plot tiles and shorthand pills work.",
-        items: [
-          { label: "Harvest vs. Chop & Drop", text: "Tap a Ready crop to harvest fresh food or seeds. When a crop has finished its harvest, Chop & Drop leaves roots in soil for free mulch." },
-          { label: "Why Tiles Stay Calm", text: "Plot tiles show just the image, short name, and one status cue. Tap any tile to see days grown, guild pairs, and actions." }
-        ],
-        showExampleCard: true,
-        cta: "Got It"
+        cta: "Got It",
+        slides: [
+          {
+            title: "Harvest vs. Chop & Drop",
+            preview: [
+              { kind: "sprite", key: "crop_tomato", label: "Ripe Crop" },
+              { kind: "badge", tone: "green", label: "Ready" },
+              { kind: "badge", tone: "amber", label: "Chop" }
+            ],
+            text: "Tap Ready crops to gather fresh food. Once a plant finishes its harvests, Chop & Drop leaves roots in soil for free mulch."
+          },
+          {
+            title: "Cooldowns & Food vs. Seeds",
+            preview: [
+              { kind: "badge", tone: "blue", label: "Cooldown" },
+              { kind: "badge", tone: "green", label: "Food" },
+              { kind: "badge", tone: "neutral", label: "Seeds" }
+            ],
+            text: "Repeat-harvest crops rest 1 to 2 days depending on health, water, and nutrients. Pick early for food, or wait longer to save seeds."
+          },
+          {
+            title: "Calm Plant Tiles",
+            customKind: "sample_tile",
+            text: ""
+          },
+          {
+            title: "Shorthand Pill Key",
+            customKind: "pill_key",
+            text: ""
+          }
+        ]
       }
     },
 

@@ -44,9 +44,9 @@ for (const f of rootFiles) {
 // 2. Cache-buster sync & raw asset tracking
 for (const f of ["index.html", "privacy.html", "changelog.html", "app-boot.js"]) {
   const txt = read(f);
-  assert(txt.includes("?v=640c") || txt.includes('version: "640c"'), `${f} uses v640c`);
+  assert(txt.includes("?v=640d") || txt.includes('version: "640d"'), `${f} uses v640d`);
   assert(!/\?v=631[a-h]?([^a-z0-9]|$)/.test(txt), `${f} has no stale ?v=631*`);
-  assert(!/\?v=640[ab]?([^a-z0-9]|$)/.test(txt), `${f} has no stale ?v=640/?v=640a/?v=640b`);
+  assert(!/\?v=640[abc]?([^a-z0-9]|$)/.test(txt), `${f} has no stale ?v=640[abc]?`);
 }
 const trackedRaw = execSync("git ls-files assets/raw", { encoding: "utf8" }).trim();
 assert(trackedRaw === "", "git ls-files assets/raw is empty");
@@ -60,8 +60,8 @@ for (const s of springAtlas.sprites) {
 const compostAtlas = JSON.parse(read("assets/sprites/items/atlas.compost-items.json"));
 assert(!compostAtlas.aliases.group_browns && !compostAtlas.aliases.group_greens, "atlas.compost-items.json removed old group_* aliases");
 const appBoot = read("app-boot.js");
-const atlasMatches = appBoot.match(/atlas\.[^"]+\.json\?v=640c/g) || [];
-assert(atlasMatches.length === 7, `app-boot.js loads all 7 atlases at ?v=640c (${atlasMatches.length})`);
+const atlasMatches = appBoot.match(/atlas\.[^"]+\.json\?v=640d/g) || [];
+assert(atlasMatches.length === 7, `app-boot.js loads all 7 atlases at ?v=640d (${atlasMatches.length})`);
 
 // 4. Community art/plant notes & jargon-free player copy
 const jargonRe = /\b(sprite|svg|webp|sqlite|atlas|modal|ui)\b/i;
@@ -430,23 +430,39 @@ const flowerOk = gBox.PURR_SIM_GARDEN.applyPlotAction("PLOT_1", "water");
 assert(flowerOk === true && gSpendCount === 1 && gFlowerSlots[0].watered_today === 1,
   "Unwatered flowering crop on soaked bed still gets daily watered_today=1 bonus");
 
-// 13. Check plants-midwest-6a.js untouched vs origin/main (skip safely in shallow CI clones)
-let hasOriginMain = false;
-try {
-  execSync("git rev-parse --verify origin/main", { stdio: "ignore" });
-  hasOriginMain = true;
-} catch (_) {
-  hasOriginMain = false;
+// 13. Part 5 first_harvest 4-card zero-scroll deck + One-Screen Modal rule
+const ovBox = { window: {}, console, Math, Object, Array, Number, String, JSON, Boolean, Set, Map };
+ovBox.window = ovBox;
+vm.createContext(ovBox);
+loadScript("spring-data.js", ovBox);
+loadScript("ui-overviews.js", ovBox);
+loadScript("purr-actions.js", ovBox);
+let ovHtml = "";
+const ovFlags = {};
+ovBox.PURR_UI_OVERVIEWS.init({
+  SPRING: ovBox.PURR_SPRING_DATA, esc: CFG.esc, getSpriteSvg: () => "<svg></svg>",
+  getFlag: (k, d = "0") => ovFlags[k] || d, setFlag: (k, v) => { ovFlags[k] = v; },
+  saveDb: () => {}, setModalReopen: () => {}, setModalOnClose: () => {},
+  openModal: (_t, html) => { ovHtml = html; }, closeModal: () => {}
+});
+ovBox.PURR_ACTIONS.bind({ overviewStep: ovBox.PURR_UI_OVERVIEWS.stepOverviewSlide, stepOverviewSlide: ovBox.PURR_UI_OVERVIEWS.stepOverviewSlide, closeModal: () => {} });
+ovBox.PURR_UI_OVERVIEWS.openOverviewModal("first_harvest", true, false);
+for (let i = 0; i < 4; i++) {
+  assert(ovHtml.includes(`Card ${i + 1} of 4`), `first_harvest renders Card ${i + 1} of 4`);
+  assert(!jargonRe.test(ovHtml.replace(/<[^>]+>/g, " ")), `first_harvest Card ${i + 1} has zero dev jargon`);
+  assert(!/[—–]/.test(ovHtml), `first_harvest Card ${i + 1} has zero em/en dashes`);
+  for (const m of ovHtml.matchAll(/data-action="([^"]+)"/g)) assert(typeof ovBox.PURR_ACTIONS.get(m[1]) === "function", `first_harvest action "${m[1]}" registered`);
+  if (i === 3) assert(ovHtml.includes("Got It"), "first_harvest Card 4 shows Got It");
+  else ovBox.PURR_UI_OVERVIEWS.stepOverviewSlide("next");
 }
-if (hasOriginMain) {
-  const plantDiff = execSync("git diff origin/main -- plants-midwest-6a.js", { encoding: "utf8" }).trim();
-  assert(plantDiff === "", "plants-midwest-6a.js is untouched");
-} else {
-  console.log("SKIP: origin/main ref absent in shallow clone (plants-midwest-6a.js diff check)");
-}
+assert(ovBox.PURR_UI_OVERVIEWS.openOverviewModal("first_harvest", false, true) && ovHtml.includes("Card 1 of 4"), "Log Book re-open starts on Card 1 of 4");
+assert(read("AGENTS.md").includes("One-Screen Focused Modals"), "AGENTS.md records One-Screen Focused Modals rule");
 
-if (failures > 0) {
-  console.error(`\nFAILED with ${failures} error(s).`);
-  process.exit(1);
-}
+// 14. Check plants-midwest-6a.js untouched vs origin/main (skip safely in shallow CI clones)
+let hasOriginMain = false;
+try { execSync("git rev-parse --verify origin/main", { stdio: "ignore" }); hasOriginMain = true; } catch (_) {}
+if (hasOriginMain) assert(execSync("git diff origin/main -- plants-midwest-6a.js", { encoding: "utf8" }).trim() === "", "plants-midwest-6a.js is untouched");
+else console.log("SKIP: origin/main ref absent in shallow clone");
+
+if (failures > 0) { console.error(`\nFAILED with ${failures} error(s).`); process.exit(1); }
 console.log("\nALL v6.4.0 CHECKS PASSED!");
