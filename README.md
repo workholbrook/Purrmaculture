@@ -6,7 +6,7 @@
 [![Playtesting Guide](https://img.shields.io/badge/Join%20Playtest-Guide%20%26%20Feedback-b45309?style=for-the-badge)](./PLAYTESTING.md)
 
 * **Play in Your Browser:** [https://workholbrook.github.io/Purrmacutlure/?hl=en-US](https://workholbrook.github.io/Purrmacutlure/?hl=en-US) *(Works on phone and desktop, saves automatically)*
-* **Current Playtest Build:** `v6.3.1-spring-mvp` (14-Day Spring Season 1, see [Changelog](./changelog.html) & [Privacy Policy](./privacy.html))
+* **Current Playtest Build:** `v6.4.0-spring-mvp` (14-Day Spring Season 1, see [Changelog](./changelog.html) & [Privacy Policy](./privacy.html))
 * **Coming Soon:** Public Pay-What-You-Want release on itch.io
 
 ---
@@ -50,8 +50,13 @@ We are actively testing the full 14-day Spring Season 1 experience ahead of our 
 
 ---
 
+## Human-Designed Artwork & Plant Ideas
+
+Our art is evolving toward more **human-designed artwork**. Artists, illustrators, and gardeners with regional or backyard plant ideas (checked for real horticulture and cat safety) are warmly invited to reach out! See **[PLAYTESTING.md](./PLAYTESTING.md)** for details.
+
+---
+
 ## What Is Coming Next
 
-* **v6.4.0 (Next Up):** Interactive Greens & Browns Compost Mixer, 3-Tier Harvest Quality, Dedicated Per-Plant & Herb Sprites, and Scannable Morning Digest.
-* **v6.5.0 (Planned):** Tiered Exploration, Beyond the Yard, Spring XP Polish, and installable offline PWA support.
+* **v6.5.0 (Next Up):** Tiered Exploration, Beyond the Yard, Spring XP Polish, and installable offline app support.
 * **Future Seasons:** Summer, Autumn, and Winter story packs, multi-region plant catalogs, and Year 2 deep garden care.

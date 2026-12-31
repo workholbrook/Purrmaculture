@@ -4,6 +4,7 @@
   "use strict";
 
   const CFG = window.PURR_CONFIG;
+  const QUALITY = window.PURR_QUALITY;
   const SPR = window.PURR_SPRITES;
   const SPR_ASSETS = window.PURR_SPRITE_ASSETS;
   const DB = window.PURR_DB;
@@ -18,6 +19,7 @@
   const UI_CORE = window.PURR_UI_CORE;
   const UI_OVERVIEWS = window.PURR_UI_OVERVIEWS;
   const UI_GARDEN = window.PURR_UI_GARDEN;
+  const COMPOST_MODAL = window.PURR_UI_COMPOST_MODAL;
   const UI_STORY = window.PURR_UI_STORY;
   const STORY_EVENTS = window.PURR_STORY_EVENTS;
   const QA_DRAWER = window.PURR_QA_DRAWER;
@@ -325,6 +327,14 @@
       openPlantDetailModal: UI_GARDEN.openPlantDetailModal,
       openColdFrameUpgradeModal: UI_GARDEN.openColdFrameUpgradeModal,
       openSecondWindowPaneModal: UI_GARDEN.openSecondWindowPaneModal,
+      openCompostTierPickerModal: UI_GARDEN.openCompostTierPickerModal,
+      QUALITY,
+      openCompostModal: COMPOST_MODAL ? COMPOST_MODAL.openCompostModal : null,
+      compostToggleGroup: COMPOST_MODAL ? COMPOST_MODAL.toggleGroup : null,
+      compostAdd: COMPOST_MODAL ? COMPOST_MODAL.addIngredient : null,
+      compostRemove: COMPOST_MODAL ? COMPOST_MODAL.removeIngredient : null,
+      compostSubmit: COMPOST_MODAL ? COMPOST_MODAL.submitCompostMix : null,
+      collectMorningDigestData: RHYTHM.collectMorningDigestData,
       renderEodReadyBanner: TABS_YARD.renderEodReadyBanner,
       jumpToTask,
       switchTab,
@@ -336,12 +346,12 @@
   }
 
   function wireModules(ctx) {
-    for (const mod of [SPR, DB, SCHEMA, CORE, SKILL_FORK, YARD, GARDEN, SIM_STORY, RHYTHM, SPOTLIGHT, UI_PILLS, UI_CORE, UI_OVERVIEWS, UI_GARDEN, WHATS_NEW, UI_STORY, STORY_EVENTS, QA_DRAWER, TABS_YARD, TABS_PLOTS]) {
+    for (const mod of [QUALITY, SPR, DB, SCHEMA, CORE, SKILL_FORK, YARD, GARDEN, SIM_STORY, RHYTHM, SPOTLIGHT, UI_PILLS, UI_CORE, UI_OVERVIEWS, UI_GARDEN, COMPOST_MODAL, WHATS_NEW, UI_STORY, STORY_EVENTS, QA_DRAWER, TABS_YARD, TABS_PLOTS]) {
       if (mod && typeof mod.init === "function") mod.init(ctx);
     }
     if (RHYTHM && RHYTHM.setHooks) RHYTHM.setHooks({ scrollToTop });
-    window.PURR_UI = Object.assign({}, SPR, UI_PILLS, UI_CORE, UI_OVERVIEWS, UI_GARDEN, WHATS_NEW, UI_STORY, STORY_EVENTS, SPOTLIGHT, QA_DRAWER);
-    ACTIONS.bind(Object.assign({}, ctx, SKILL_FORK, YARD, GARDEN, SIM_STORY, RHYTHM, UI_GARDEN, WHATS_NEW, UI_STORY, STORY_EVENTS));
+    window.PURR_UI = Object.assign({}, SPR, UI_PILLS, UI_CORE, UI_OVERVIEWS, UI_GARDEN, COMPOST_MODAL, WHATS_NEW, UI_STORY, STORY_EVENTS, SPOTLIGHT, QA_DRAWER);
+    ACTIONS.bind(Object.assign({}, ctx, SKILL_FORK, YARD, GARDEN, SIM_STORY, RHYTHM, UI_GARDEN, COMPOST_MODAL, WHATS_NEW, UI_STORY, STORY_EVENTS));
   }
 
   function bindSystemThemeListener() {
@@ -359,7 +369,7 @@
   async function boot() {
     try {
       if (SPR_ASSETS && typeof SPR_ASSETS.attach === "function") {
-        SPR_ASSETS.attach({ esc: CFG.esc, version: "631h" });
+        SPR_ASSETS.attach({ esc: CFG.esc, version: "640" });
       }
       const ctx = buildSharedContext();
       wireModules(ctx);
@@ -370,12 +380,13 @@
       });
 
       const atlasUrls = [
-        "./assets/sprites/atlas.yard-critters.json?v=631h",
-        "./assets/sprites/plants/atlas.day1-plants.json?v=631h",
-        "./assets/sprites/botanical/atlas.botanical-extras.json?v=631h",
-        "./assets/sprites/nightshades/atlas.nightshades.json?v=631h",
-        "./assets/sprites/items/atlas.compost-items.json?v=631h",
-        "./assets/sprites/soil/atlas.sown-soil.json?v=631h"
+        "./assets/sprites/atlas.yard-critters.json?v=640",
+        "./assets/sprites/plants/atlas.day1-plants.json?v=640",
+        "./assets/sprites/botanical/atlas.botanical-extras.json?v=640",
+        "./assets/sprites/nightshades/atlas.nightshades.json?v=640",
+        "./assets/sprites/items/atlas.compost-items.json?v=640",
+        "./assets/sprites/soil/atlas.sown-soil.json?v=640",
+        "./assets/sprites/spring/atlas.spring-crops-groups.json?v=640"
       ];
       const atlasPromise = (SPR_ASSETS && typeof SPR_ASSETS.loadAtlas === "function")
         ? Promise.all(atlasUrls.map((u) => SPR_ASSETS.loadAtlas(u)))

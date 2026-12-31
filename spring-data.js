@@ -275,22 +275,17 @@
     // US-4.22: In-Game Planned Releases & Roadmap (Suggested by Tester Nate Harris)
     plannedReleases: {
       suggestedBy: "Nate Harris",
-      currentVersion: "v6.3.1-spring-mvp",
-      nextReleaseTitle: "Next Up: v6.4.0 Compost Mixer, Quality & Sprites",
-      nextReleaseSummary: "We are polishing the full 14-day Spring Season 1 experience with hands-on compost mixing, richer plant art, and offline play right from your phone home screen.",
+      currentVersion: "v6.4.0-spring-mvp",
+      nextReleaseTitle: "Next Up: v6.5.0 Exploration, XP Polish & Offline App",
+      nextReleaseSummary: "We are polishing the full 14-day Spring Season 1 experience with deeper Beyond-the-Yard exploring, XP tuning, and offline play right from your phone home screen.",
       milestones: [
         {
-          tag: "Live Now (v6.3.1)",
-          title: "Upgradable Beds 1-5, Glass Tutorial & Pacing",
-          detail: "Normalized Beds 1 through 5 with dynamic upgrade badges, Day 1 Bed 1 rebuild plus Treegle's salvaged glass tutorial, Days 2 to 4 second window pane, curated warm Cold-Frame seeds, and calm one-per-day story pacing."
+          tag: "Live Now (v6.4.0)",
+          title: "Compost Mixer, 3-Tier Quality, Fresh Art & Morning Digest",
+          detail: "Interactive Greens and Browns Compost Mixer, Low/Good/Rich compost quality tiers, new hand-inked Spring herb and crop pictures, grouped bundle icons, and a scannable Morning Digest with inline Compost Gather."
         },
         {
-          tag: "Next Up (v6.4.0)",
-          title: "Compost Mixer, 3-Tier Quality & Dedicated Sprites",
-          detail: "Interactive Greens and Browns Compost Mixer, 3-tier harvest quality, dedicated per-plant and herb sprites, and a scannable Morning Digest."
-        },
-        {
-          tag: "Planned (v6.5.0)",
+          tag: "Next Up (v6.5.0)",
           title: "Tiered Exploration, Spring XP Polish & Offline App",
           detail: "Deeper Beyond-the-Yard exploring, Spring XP tuning, and installable offline PWA support so your garden runs without a connection."
         },

@@ -88,13 +88,13 @@ jobs:
         run: |
           for f in index.html privacy.html changelog.html; do
             grep -q 'http-equiv="Content-Security-Policy"' "$f" || { echo "::error file=$f::Missing CSP meta tag"; exit 1; }
-            grep -q '?v=631h' "$f" || { echo "::error file=$f::Missing ?v=631h cache-buster"; exit 1; }
+            grep -q '?v=640' "$f" || { echo "::error file=$f::Missing ?v=640 cache-buster"; exit 1; }
           done
-          if grep -rnE '\?v=630([^a-z0-9]|$)|\?v=631[bcdefg]?([^a-z0-9]|$)' index.html privacy.html changelog.html; then
-            echo "::error::Found stale ?v=630/?v=631/?v=631b/?v=631c/?v=631d/?v=631e/?v=631f/?v=631g cache-buster in HTML pages"
+          if grep -rnE '\?v=630([^a-z0-9]|$)|\?v=631[a-h]?([^a-z0-9]|$)' index.html privacy.html changelog.html app-boot.js; then
+            echo "::error::Found stale ?v=630/?v=631* cache-buster"
             exit 1
           fi
-          echo "OK: index.html, privacy.html, changelog.html CSP & ?v=631h synced"
+          echo "OK: index.html, privacy.html, changelog.html CSP & ?v=640 synced"
 
       - name: JS syntax check
         run: |
@@ -103,7 +103,7 @@ jobs:
           done
           echo "OK: all JS files passed node --check"
 
-      - name: Run local & v6.3.1 verification suites
+      - name: Run local, v6.3.1 & v6.4.0 verification suites
         run: |
           node scripts/verify-local.mjs
-          node scripts/verify-v631.mjs
+          node scripts/verify-v640.mjs
