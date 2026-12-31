@@ -164,31 +164,31 @@
     "6.4.0-spring-mvp": {
       version: "6.4.0",
       title: "What's New in v6.4.0",
-      subtitle: "Compost Mixing, Quality Tiers & Fresh Art",
+      subtitle: "Graded Compost, Forage Caps & Fresh Art",
       highlights: [
         {
           iconType: "sprite",
           iconKey: "group_browns",
-          title: "Compost Mix Menu",
-          blurb: "Pick up to 3 Greens and 3 Browns to brew compost."
-        },
-        {
-          iconType: "sprite",
-          iconKey: "item_compost",
-          title: "3-Tier Quality",
-          blurb: "Balanced mixes craft Low, Good, or Rich compost for soil."
+          title: "Custom Compost & Grades",
+          blurb: "Mix Greens and Browns to craft Low, Good, or Rich Compost."
         },
         {
           iconType: "sprite",
           iconKey: "group_greens",
           title: "Scannable Morning Digest",
-          blurb: "Gather ready compost inline and spot ready beds fast."
+          blurb: "Gather ready compost inline and spot grouped ready beds fast."
+        },
+        {
+          iconType: "sprite",
+          iconKey: "cat_dora",
+          title: "Beyond-the-Yard Caps",
+          blurb: "Near trips start at 3/day (up to 5); deep outings 1/day."
         },
         {
           iconType: "sprite",
           iconKey: "group_herbs",
           title: "Fresh Spring Artwork",
-          blurb: "New hand-inked pictures for herbs, crops, and bundles."
+          blurb: "New hand-inked pictures for herbs, crops, soil mounds, and bundles."
         },
         {
           iconType: "sprite",

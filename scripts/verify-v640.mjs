@@ -44,9 +44,9 @@ for (const f of rootFiles) {
 // 2. Cache-buster sync & raw asset tracking
 for (const f of ["index.html", "privacy.html", "changelog.html", "app-boot.js"]) {
   const txt = read(f);
-  assert(txt.includes("?v=640a") || txt.includes('version: "640a"'), `${f} uses v640a`);
+  assert(txt.includes("?v=640b") || txt.includes('version: "640b"'), `${f} uses v640b`);
   assert(!/\?v=631[a-h]?([^a-z0-9]|$)/.test(txt), `${f} has no stale ?v=631*`);
-  assert(!/\?v=640([^a-z0-9]|$)/.test(txt), `${f} has no stale ?v=640`);
+  assert(!/\?v=640a?([^a-z0-9]|$)/.test(txt), `${f} has no stale ?v=640/?v=640a`);
 }
 const trackedRaw = execSync("git ls-files assets/raw", { encoding: "utf8" }).trim();
 assert(trackedRaw === "", "git ls-files assets/raw is empty");
@@ -60,8 +60,8 @@ for (const s of springAtlas.sprites) {
 const compostAtlas = JSON.parse(read("assets/sprites/items/atlas.compost-items.json"));
 assert(!compostAtlas.aliases.group_browns && !compostAtlas.aliases.group_greens, "atlas.compost-items.json removed old group_* aliases");
 const appBoot = read("app-boot.js");
-const atlasMatches = appBoot.match(/atlas\.[^"]+\.json\?v=640a/g) || [];
-assert(atlasMatches.length === 7, `app-boot.js loads all 7 atlases at ?v=640a (${atlasMatches.length})`);
+const atlasMatches = appBoot.match(/atlas\.[^"]+\.json\?v=640b/g) || [];
+assert(atlasMatches.length === 7, `app-boot.js loads all 7 atlases at ?v=640b (${atlasMatches.length})`);
 
 // 4. Community art/plant notes & jargon-free player copy
 const jargonRe = /\b(sprite|svg|webp|sqlite|atlas|modal|ui)\b/i;
@@ -318,7 +318,79 @@ e2eFlags.compost_ready = "1";
 e2eBox.PURR_SIM_YARD.gatherCompost(false);
 assert(e2eInv.get("ITEM_COMPOST") === 2, `Morning gather granted +2 Good Compost (got ${e2eInv.get("ITEM_COMPOST")})`);
 
-// 11. Check plants-midwest-6a.js untouched vs origin/main
+// 11. Graded "Compost" naming (zero doubled "Rich Compost") + US-6.10 Beyond-the-Yard forage caps
+const bannedDoubled = /(Low|Good|Rich)\s+Rich\s+Compost/i;
+assert(Q.COMPOST_TIERS.every((t) => t.name === "Compost"), "All COMPOST_TIERS base names are 'Compost'");
+assert(!bannedDoubled.test(Q.formatGradedCompost(1) + Q.formatGradedCompost(2) + Q.formatGradedCompost(3)), "formatGradedCompost produces zero doubled Rich");
+const staleRichRe = /(Low|Good|Rich)\s+Rich\s+Compost|\+\d+\s+Rich\s+Compost|Need\s+1\s+Rich\s+Compost|cured\s+Rich\s+Compost|name:\s*"Rich Compost"/i;
+for (const rel of ["sim-core.js", "sim-garden.js", "sim-yard.js", "ui-tabs-yard.js", "ui-modals-garden.js", "ui-compost-modal.js", "ui-modals-story.js", "spring-data.js", "spring-story-expansion.js", "README.md", "PLAYTESTING.md", "changelog.html"]) {
+  assert(!staleRichRe.test(read(rel)), `${rel} has zero stale 'Rich Compost' base phrasing`);
+}
+const backfillBox = { window: {}, console, Math, Object, Array, Number, String, JSON, Boolean, Set, Map };
+backfillBox.window = backfillBox;
+vm.createContext(backfillBox);
+loadScript("purr-config.js", backfillBox);
+loadScript("purr-quality.js", backfillBox);
+const bfInv = new Map([
+  ["ITEM_COMPOST", { item_id: "ITEM_COMPOST", name: "Rich Compost", qty: 2, sprite_key: "item_compost", base_item_id: "ITEM_COMPOST", quality_tier: 2 }],
+  ["ITEM_COMPOST_LOW", { item_id: "ITEM_COMPOST_LOW", name: "Low Compost", qty: 1, sprite_key: "item_compost", base_item_id: "ITEM_COMPOST", quality_tier: 1 }],
+  ["ITEM_COMPOST_HIGH", { item_id: "ITEM_COMPOST_HIGH", name: "Rich Compost", qty: 3, sprite_key: "item_compost", base_item_id: "ITEM_COMPOST", quality_tier: 3 }]
+]);
+backfillBox.PURR_QUALITY.init({
+  esc: backfillBox.PURR_CONFIG.esc,
+  execSql: (sql) => {
+    const m = sql.match(/SET name = 'Compost', base_item_id = 'ITEM_COMPOST', quality_tier = (\d) WHERE item_id = '([^']+)'/);
+    if (m && bfInv.has(m[2])) bfInv.get(m[2]).name = "Compost";
+  }
+});
+backfillBox.PURR_QUALITY.runSchemaBackfill();
+assert(["ITEM_COMPOST", "ITEM_COMPOST_LOW", "ITEM_COMPOST_HIGH"].every((id) => bfInv.get(id).name === "Compost"),
+  "6.4 -> 6.4 idempotent backfill normalizes all 3 compost inventory.name rows to 'Compost'");
+
+const storyBox = { window: {}, console, Math, Object, Array, Number, String, JSON, Boolean, Set, Map };
+storyBox.window = storyBox;
+vm.createContext(storyBox);
+loadScript("sim-story.js", storyBox);
+const stFlags = { FLAG_STAGE1_OPEN: "1", FLAG_STAGE2_OPEN: "1", daily_beyond_forage: "0", daily_deep_forage: "0" };
+let doraLvl = 1;
+let spendAllow = true;
+const spendLog = [];
+storyBox.PURR_SIM_STORY.init({
+  getFlag: (k, d = "") => (Object.prototype.hasOwnProperty.call(stFlags, k) ? stFlags[k] : d),
+  getIntFlag: (k, d = 0) => parseInt(stFlags[k] ?? String(d), 10) || d,
+  setFlag: (k, v) => { stFlags[k] = String(v); },
+  qOne: (sql) => (sql.includes("BUCKET_GUILDS") ? { level: doraLvl } : null),
+  SPRING: { storyEvents: [] },
+  withTx: (fn) => fn(),
+  spendStamina: (cost) => { spendLog.push(cost); return spendAllow; },
+  addItemQty: () => {},
+  awardXp: () => {},
+  addLog: () => {},
+  showToast: () => {},
+  triggerHaptic: () => {},
+  renderAll: () => {},
+  saveDb: () => {}
+});
+assert(storyBox.PURR_SIM_STORY.getOutsideForageState().stage1.cap === 3, "Stage 1 starts at 3/day");
+doraLvl = 4;
+assert(storyBox.PURR_SIM_STORY.getOutsideForageState().stage1.cap === 4, "Stage 1 scales to 4/day at Dora Lv 4");
+doraLvl = 6;
+assert(storyBox.PURR_SIM_STORY.getOutsideForageState().stage1.cap === 5, "Stage 1 scales to 5/day at Dora Lv 6");
+spendAllow = false;
+assert(storyBox.PURR_SIM_STORY.exploreOutside(1).ok === false && stFlags.daily_beyond_forage === "0", "OOE cancel does not increment Stage 1 counter");
+spendAllow = true;
+doraLvl = 1;
+for (let i = 0; i < 3; i++) assert(storyBox.PURR_SIM_STORY.exploreOutside(1).ok === true, `Stage 1 explore #${i + 1}/3 succeeds`);
+assert(storyBox.PURR_SIM_STORY.exploreOutside(1).capped === true, "Stage 1 blocks 4th explore at 3/day cap");
+assert(storyBox.PURR_SIM_STORY.exploreOutside(2).ok === true && spendLog[spendLog.length - 1] === 3, "Stage 2 succeeds at base cost 3");
+assert(storyBox.PURR_SIM_STORY.exploreOutside(2).capped === true, "Stage 2 blocks 2nd explore at 1/day cap");
+assert(read("sim-rhythm.js").includes('"daily_beyond_forage", "daily_deep_forage"'), "sim-rhythm.js resets both Beyond forage counters overnight");
+
+const wn64 = CFG.RELEASE_NOTES["6.4.0-spring-mvp"].highlights;
+assert(wn64.some((h) => /Custom Compost/i.test(h.title)) && wn64.some((h) => /Beyond-the-Yard Caps/i.test(h.title)), "v6.4.0 What's New includes graded Compost & Beyond-the-Yard Caps");
+assert(read("docs/ROADMAP.md").includes("US-6.10"), "docs/ROADMAP.md lists US-6.10 under v6.4.0");
+
+// 12. Check plants-midwest-6a.js untouched vs origin/main
 const plantDiff = execSync("git diff origin/main -- plants-midwest-6a.js", { encoding: "utf8" }).trim();
 assert(plantDiff === "", "plants-midwest-6a.js is untouched");
 

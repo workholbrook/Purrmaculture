@@ -88,13 +88,13 @@ jobs:
         run: |
           for f in index.html privacy.html changelog.html; do
             grep -q 'http-equiv="Content-Security-Policy"' "$f" || { echo "::error file=$f::Missing CSP meta tag"; exit 1; }
-            grep -q '?v=640a' "$f" || { echo "::error file=$f::Missing ?v=640a cache-buster"; exit 1; }
+            grep -q '?v=640b' "$f" || { echo "::error file=$f::Missing ?v=640b cache-buster"; exit 1; }
           done
-          if grep -rnE '\?v=630([^a-z0-9]|$)|\?v=631[a-h]?([^a-z0-9]|$)|\?v=640([^a-z0-9]|$)' index.html privacy.html changelog.html app-boot.js; then
-            echo "::error::Found stale ?v=630/?v=631*/?v=640 cache-buster"
+          if grep -rnE '\?v=630([^a-z0-9]|$)|\?v=631[a-h]?([^a-z0-9]|$)|\?v=640a?([^a-z0-9]|$)' index.html privacy.html changelog.html app-boot.js; then
+            echo "::error::Found stale ?v=630/?v=631*/?v=640/?v=640a cache-buster"
             exit 1
           fi
-          echo "OK: index.html, privacy.html, changelog.html CSP & ?v=640a synced"
+          echo "OK: index.html, privacy.html, changelog.html CSP & ?v=640b synced"
 
       - name: JS syntax check
         run: |

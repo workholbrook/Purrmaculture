@@ -32,8 +32,9 @@ Purrmaculture blends relaxing daily gardening with real ecological habits. Inste
 
 * **14-Day Spring Story Loop:** Start each morning at the East Porch Bird Feeder, rebuild Bed 1 and scout salvaged glass with Treegle on Day 1, enjoy calm one-per-day story pacing, and tuck the crew in with Wet Food each night.
 * **Normalized Upgradable Beds (Bed 1 to Bed 5):** Upgrade any open bed with a Salvaged Window Pane for dynamic Cold Frame badges and early-spring warmth.
-* **Living Soil & Real Permaculture Habits:** Run daily Paw Soil Tests with Doc, balance compost batches, tend 3-step biochar burns, use Chop & Drop to feed the next crop, and learn which wild yard plants to save or pull.
+* **Living Soil & Real Permaculture Habits:** Run daily Paw Soil Tests with Doc, mix Greens and Browns to craft graded Low, Good, or Rich Compost, tend 3-step biochar burns, use Chop & Drop to feed the next crop, and learn which wild yard plants to save or pull.
 * **47 Midwest Plants to Discover:** Uncover cool-spring greens, clay-breaking taproots, curated early warm Cold-Frame crops (Tomato, Bush Bean, Summer Squash, Pepper), pollinator flowers, and wild backyard herbs as you build your Plant Library.
+* **Tiered Exploring Beyond the Yard:** Forage the Home Yard (5/day), Near Perimeter trips starting at 3/day (scaling up to 5/day as Dora levels up), and 1/day Deep Neighborhood outings.
 * **Cat-Led Skill Trees:** Guide each cat through their own permaculture specialty (plus Hope's late-Spring team skill choice) to unlock lasting bonuses and grow your crew's daily energy naturally.
 * **Built for Mobile Play:** One-handed thumb navigation, System/Light/Dark themes with Standard and Large Text right on the Intro screen, visual What's New cards, automatic local saving, and quick guides whenever a new mechanic unlocks.
 
@@ -58,5 +59,5 @@ Our art is evolving toward more **human-designed artwork**. Artists, illustrator
 
 ## What Is Coming Next
 
-* **v6.5.0 (Next Up):** Tiered Exploration, Beyond the Yard, Spring XP Polish, and installable offline app support.
+* **v6.5.0 (Next Up):** Spring XP Polish and installable offline app support.
 * **Future Seasons:** Summer, Autumn, and Winter story packs, multi-region plant catalogs, and Year 2 deep garden care.
