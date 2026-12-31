@@ -288,6 +288,7 @@
       findStoryById: SIM_STORY.findStoryById,
       resolveStoryChoice: SIM_STORY.resolveStoryChoice,
       getOutsideStage: SIM_STORY.getOutsideStage,
+      getOutsideForageState: SIM_STORY.getOutsideForageState,
       exploreOutside: SIM_STORY.exploreOutside,
       getBerryPatchState: SIM_STORY.getBerryPatchState,
       plantBerryStart: SIM_STORY.plantBerryStart,
@@ -371,7 +372,7 @@
   async function boot() {
     try {
       if (SPR_ASSETS && typeof SPR_ASSETS.attach === "function") {
-        SPR_ASSETS.attach({ esc: CFG.esc, version: "640a" });
+        SPR_ASSETS.attach({ esc: CFG.esc, version: "640b" });
       }
       const ctx = buildSharedContext();
       wireModules(ctx);
@@ -382,13 +383,13 @@
       });
 
       const atlasUrls = [
-        "./assets/sprites/atlas.yard-critters.json?v=640a",
-        "./assets/sprites/plants/atlas.day1-plants.json?v=640a",
-        "./assets/sprites/botanical/atlas.botanical-extras.json?v=640a",
-        "./assets/sprites/nightshades/atlas.nightshades.json?v=640a",
-        "./assets/sprites/items/atlas.compost-items.json?v=640a",
-        "./assets/sprites/soil/atlas.sown-soil.json?v=640a",
-        "./assets/sprites/spring/atlas.spring-crops-groups.json?v=640a"
+        "./assets/sprites/atlas.yard-critters.json?v=640b",
+        "./assets/sprites/plants/atlas.day1-plants.json?v=640b",
+        "./assets/sprites/botanical/atlas.botanical-extras.json?v=640b",
+        "./assets/sprites/nightshades/atlas.nightshades.json?v=640b",
+        "./assets/sprites/items/atlas.compost-items.json?v=640b",
+        "./assets/sprites/soil/atlas.sown-soil.json?v=640b",
+        "./assets/sprites/spring/atlas.spring-crops-groups.json?v=640b"
       ];
       const atlasPromise = (SPR_ASSETS && typeof SPR_ASSETS.loadAtlas === "function")
         ? Promise.all(atlasUrls.map((u) => SPR_ASSETS.loadAtlas(u)))

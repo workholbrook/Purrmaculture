@@ -355,7 +355,7 @@
     const hasMulchSkill = ctx.hasActiveSkill("SKILL_MULCH_RETENTION");
     const resetFlags = [
       "biochar_stage", "biochar_stage_actions", "biochar_done_today", "feeder_checked_today",
-      "neighbor_swap_done_today", "daily_forage_scouts", "daily_discovery_rolls", "kibble_used",
+      "neighbor_swap_done_today", "daily_forage_scouts", "daily_beyond_forage", "daily_deep_forage", "daily_discovery_rolls", "kibble_used",
       "today_planted", "today_harvested", "today_compost", "today_biochar", "today_discovered", "today_xp"
     ];
 

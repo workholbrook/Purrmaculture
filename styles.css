@@ -1706,3 +1706,9 @@ body.large-text .plant-tile.tile-compact .sprite-box.sm {
   object-fit: contain;
 }
 .u-ml-4 { margin-left: 4px; }
+.u-wrap-pills {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+

@@ -140,22 +140,55 @@
     return 0;
   }
 
-  function exploreOutside(stageReq) {
+  function getStage1OutsideCap() {
+    const row = ctx.qOne("SELECT level FROM skill_buckets WHERE bucket_id = 'BUCKET_GUILDS'");
+    const lvl = row ? (Number(row.level) || 1) : 1;
+    if (lvl >= 6) return { cap: 5, level: lvl, nextLevel: 0 };
+    if (lvl >= 4) return { cap: 4, level: lvl, nextLevel: 6 };
+    return { cap: 3, level: lvl, nextLevel: 4 };
+  }
+
+  function getOutsideForageState() {
     const maxStage = getOutsideStage();
+    const s1 = getStage1OutsideCap();
+    const s1Used = ctx.getIntFlag("daily_beyond_forage", 0);
+    const s1Left = Math.max(0, s1.cap - s1Used);
+    const s2Cap = 1;
+    const s2Used = ctx.getIntFlag("daily_deep_forage", 0);
+    const s2Left = Math.max(0, s2Cap - s2Used);
+    return {
+      maxStage,
+      stage1: { cap: s1.cap, used: s1Used, left: s1Left, baseCost: 2, nextLevel: s1.nextLevel, doraLevel: s1.level },
+      stage2: { cap: s2Cap, used: s2Used, left: s2Left, baseCost: 3 }
+    };
+  }
+
+  function exploreOutside(stageReq) {
+    const state = getOutsideForageState();
+    const maxStage = state.maxStage;
     if (maxStage < 1) {
       if (ctx.showToast) ctx.showToast("Discover the Crabapple Lookout first via Yard Forage!", "warn");
       return { ok: false };
     }
     const stage = stageReq ? Math.min(stageReq, maxStage) : maxStage;
+    const tier = stage >= 2 ? state.stage2 : state.stage1;
+    const flagKey = stage >= 2 ? "daily_deep_forage" : "daily_beyond_forage";
+    const zoneLabel = stage >= 2 ? "Deep Neighborhood" : "Beyond-the-Yard";
+    if (tier.left <= 0) {
+      if (ctx.showToast) ctx.showToast(`${zoneLabel} fully explored today (${tier.cap}/${tier.cap}). Check back tomorrow!`, "warn");
+      return { ok: false, capped: true, stage };
+    }
     const forced = findNextStoryForTrigger("OUTSIDE_FORAGE", { stage });
     if (forced) {
       if (ctx.openStoryEvent) ctx.openStoryEvent(forced.id);
       return { ok: true, story: forced };
     }
-    if (!ctx.spendStamina(2, "scout", false, "Beyond-the-Yard Forage")) return { ok: false };
+    if (!ctx.spendStamina(tier.baseCost, "scout", false, `${zoneLabel} Forage`)) return { ok: false };
     const leavesQty = stage >= 2 ? 4 : 3;
     const greensQty = stage >= 2 ? 2 : 1;
+    const usedAfter = tier.used + 1;
     ctx.withTx(() => {
+      ctx.setFlag(flagKey, String(usedAfter));
       ctx.addItemQty("ITEM_LEAVES", leavesQty);
       ctx.addItemQty("ITEM_COMPOST_GREENS", greensQty);
       ctx.awardXp("forage", "SKILL_ROOT_HANDLING");
@@ -163,10 +196,10 @@
         `Gathered +${leavesQty} Dry Leaves and +${greensQty} Fresh Greens along the sidewalk edge.`);
     });
     if (ctx.triggerHaptic) ctx.triggerHaptic(14);
-    if (ctx.showToast) ctx.showToast(`Outside Forage: +${leavesQty} Dry Leaves, +${greensQty} Fresh Greens`);
+    if (ctx.showToast) ctx.showToast(`${zoneLabel}: +${leavesQty} Dry Leaves, +${greensQty} Fresh Greens (${usedAfter}/${tier.cap})`);
     if (ctx.renderAll) ctx.renderAll();
     if (ctx.saveDb) ctx.saveDb();
-    return { ok: true, story: null, leaves: leavesQty, greens: greensQty };
+    return { ok: true, story: null, stage, leaves: leavesQty, greens: greensQty, used: usedAfter, cap: tier.cap };
   }
 
   // US-3.23: Dedicated Perennial Berry Patch (outside rotating annual beds)
@@ -299,6 +332,7 @@
     findStoryById,
     resolveStoryChoice,
     getOutsideStage,
+    getOutsideForageState,
     exploreOutside,
     ensureBerryPatchRow,
     getBerryPatchState,

@@ -112,7 +112,7 @@
     FIRE_PIT_CLEARED: "0", compost_curing: "0", compost_ready: "0", compost_has_invasive: "0",
     compost_batch_tier: "2", compost_batch_yield: "2",
     biochar_stage: "0", biochar_stage_actions: "0", biochar_done_today: "0", action_seq: "0",
-    daily_forage_scouts: "0", daily_discovery_rolls: "0", rolls_since_new_unlock: "0",
+    daily_forage_scouts: "0", daily_beyond_forage: "0", daily_deep_forage: "0", daily_discovery_rolls: "0", rolls_since_new_unlock: "0",
     crew_xp: "0", crew_xp_level: "1", total_harvests: "0", total_chop_drops: "0",
     pending_gate_id: "", day14_playtest_modal_seen: "0", playtest_modal_pending: "0",
     weather_id: "WX_CHICKADEE_FROST", weather_key: "FROST_RISK",

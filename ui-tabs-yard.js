@@ -147,9 +147,18 @@
 
     html += `<div class="card"><div class="card-head"><div class="card-title-row"><span class="sprite-box">${ctx.getSpriteSvg(critter.sprite_key)}</span><div><h3 class="card-title">Yard Forage &amp; Fence Swap</h3><p class="card-sub"><strong>${esc(critter.name)}:</strong> ${esc(critter.line)}</p></div></div><span class="badge ${forageLeft > 0 ? "green" : "neutral"}">Forage ${forageLeft}/${ctx.DAILY_FORAGE_CAP}</span></div><div class="btn-row"><button class="act-btn primary" data-action="explore-yard" ${forageLeft <= 0 ? "disabled" : ""}>${forageLeft <= 0 ? `Foraged (${ctx.DAILY_FORAGE_CAP}/${ctx.DAILY_FORAGE_CAP})` : fmt({ label: "Forage", energyCost: ctx.calcCost(2, "scout") })}</button><button class="act-btn secondary" data-action="neighbor-swap" data-mode="auto" ${swapDone || !swapPay ? "disabled" : ""}>${swapBtnHtml}</button></div>${altSwapButtons ? `<div class="u-chip-row u-mt-6">${altSwapButtons}</div>` : ""}</div>`;
     if (outsideStage >= 1) {
+      const fState = ctx.getOutsideForageState ? ctx.getOutsideForageState() : {
+        maxStage: outsideStage,
+        stage1: { cap: 3, used: ctx.getIntFlag("daily_beyond_forage", 0), left: Math.max(0, 3 - ctx.getIntFlag("daily_beyond_forage", 0)), baseCost: 2, nextLevel: 4 },
+        stage2: { cap: 1, used: ctx.getIntFlag("daily_deep_forage", 0), left: Math.max(0, 1 - ctx.getIntFlag("daily_deep_forage", 0)), baseCost: 3 }
+      };
+      const s1 = fState.stage1;
+      const s2 = fState.stage2;
+      const nextHint = s1.nextLevel ? ` · Next +1/day at Dora Lv ${s1.nextLevel}` : "";
       const stageDesc = outsideStage >= 2
-        ? "Stage 2: Neighbor's Yard Edge & Deeper Block"
-        : "Stage 1: Front Yard Edge & Front Mailboxes";
+        ? `Mailboxes & Deeper Block${nextHint}`
+        : `Front Yard Edge & Mailboxes${nextHint}`;
+      const pillsHtml = `<div class="u-chip-row-tight u-wrap-pills"><span class="badge ${s1.left > 0 ? "green" : "neutral"}">Explore ${s1.left}/${s1.cap}</span>${outsideStage >= 2 ? `<span class="badge ${s2.left > 0 ? "blue" : "neutral"}">Deep ${s2.left}/${s2.cap}</span>` : ""}</div>`;
       html += `
         <div class="card">
           <div class="card-head">
@@ -160,11 +169,11 @@
                 <p class="card-sub">${esc(stageDesc)}</p>
               </div>
             </div>
-            <span class="badge blue">Stage ${outsideStage}</span>
+            ${pillsHtml}
           </div>
           <div class="btn-row">
-            <button class="act-btn primary compact" data-action="explore-outside" data-stage="1">${fmt({ label: "Stage 1: Mailboxes", energyCost: ctx.calcCost(2, "scout") })}</button>
-            ${outsideStage >= 2 ? `<button class="act-btn warn compact" data-action="explore-outside" data-stage="2">${fmt({ label: "Stage 2: Neighbor Edge", energyCost: ctx.calcCost(2, "scout") })}</button>` : ""}
+            <button class="act-btn primary compact" data-action="explore-outside" data-stage="1" ${s1.left <= 0 ? "disabled" : ""}>${s1.left <= 0 ? `Explored (${s1.cap}/${s1.cap})` : fmt({ label: "Mailboxes", energyCost: ctx.calcCost(s1.baseCost, "scout") })}</button>
+            ${outsideStage >= 2 ? `<button class="act-btn warn compact" data-action="explore-outside" data-stage="2" ${s2.left <= 0 ? "disabled" : ""}>${s2.left <= 0 ? `Explored (${s2.cap}/${s2.cap})` : fmt({ label: "Deep Edge", energyCost: ctx.calcCost(s2.baseCost, "scout") })}</button>` : ""}
           </div>
         </div>
       `;
