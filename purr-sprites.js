@@ -276,6 +276,10 @@
         `<circle cx="18" cy="18" r="4.5" fill="#b45309"/>`
       );
     }
+    if (typeof window !== "undefined" && window.PURR_PLANT_SPRITES && window.PURR_PLANT_SPRITES.renderFallback) {
+      const dedicated = window.PURR_PLANT_SPRITES.renderFallback(k);
+      if (dedicated) return dedicated;
+    }
     const fill = CROP_COLORS[k] || "#4d7c0f";
     return wrapSvg("0 0 36 36", k,
       `<circle cx="18" cy="18" r="14" fill="${fill}" opacity="0.18"/>` +
@@ -384,7 +388,8 @@
     moon: `<path d="M12.6 10.3A5.5 5.5 0 0 1 5.7 3.4a5.5 5.5 0 1 0 6.9 6.9Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>`,
     system: `<rect x="2" y="2.8" width="12" height="8.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 13.4h5M8 11.2v2.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>`,
     chop_clippers: `<path d="M2.5 4.2l4.2 3.8-4.2 3.8M3.2 4.8L8.8 8l-5.6 3.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="2.5" cy="4.2" r="1.1" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="2.5" cy="11.8" r="1.1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M12.2 13.5V9.2c0-1.6-.9-2.8-2.2-3.4M12.2 9.4c1-.5 1.8-1.4 2-2.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>`,
-    water_drop: `<path d="M8 2.2C5.9 5.3 4 7.7 4 9.8a4 4 0 0 0 8 0c0-2.1-1.9-4.5-4-7.6Z" fill="currentColor" opacity="0.24" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`
+    water_drop: `<path d="M8 2.2C5.9 5.3 4 7.7 4 9.8a4 4 0 0 0 8 0c0-2.1-1.9-4.5-4-7.6Z" fill="currentColor" opacity="0.24" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`,
+    watering_can: `<path d="M5 6.5h6.5a1 1 0 0 1 1 1v4.8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6.5Z" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.2 6.5V4.8a2 2 0 0 1 4 0v1.7M5 8.5L2.4 6.2M1.8 5.6l1.4-1.2M12.5 8h1.1a1.2 1.2 0 0 1 0 2.4h-1.1" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>`
   };
 
   function getMicroIconSvg(key) {

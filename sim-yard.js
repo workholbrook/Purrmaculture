@@ -134,6 +134,16 @@
   }
 
   function layerCompost() {
+    if (ctx.openCompostModal) return ctx.openCompostModal();
+    const greenId = ctx.findAvailableGreen();
+    if (ctx.getItemQty("ITEM_LEAVES") < 1 || !greenId) {
+      ctx.showToast("Need 1 Dry Leaves + 1 Fresh Greens.", "warn");
+      return false;
+    }
+    return layerCompostCustom([greenId], ["ITEM_LEAVES"]);
+  }
+
+  function layerCompostCustom(greenIds, brownIds, opts = {}) {
     if (ctx.getFlag("compost_ready", "0") === "1") {
       ctx.showToast("Gather your cured Compost first!", "warn");
       return false;
@@ -142,17 +152,29 @@
       ctx.showToast("Compost already curing overnight.", "warn");
       return false;
     }
-    const greenId = ctx.findAvailableGreen();
-    if (ctx.getItemQty("ITEM_LEAVES") < 1 || !greenId) {
-      ctx.showToast("Need 1 Dry Leaves + 1 Fresh Greens.", "warn");
+    const gList = Array.isArray(greenIds) ? greenIds.filter(Boolean).slice(0, 3) : [];
+    const bList = Array.isArray(brownIds) ? brownIds.filter(Boolean).slice(0, 3) : [];
+    if (gList.length + bList.length < 1) {
+      ctx.showToast("Pick at least 1 Green or Brown to layer.", "warn");
       return false;
     }
+    const needCounts = {};
+    for (const id of gList.concat(bList)) needCounts[id] = (needCounts[id] || 0) + 1;
+    for (const [id, qty] of Object.entries(needCounts)) {
+      if (ctx.getItemQty(id) < qty) {
+        ctx.showToast(`Not enough ${ctx.formatItemName(id)}.`, "warn");
+        return false;
+      }
+    }
     if (!ctx.spendStamina(2, "heavy", false, "Layering Compost")) return false;
+    const Q = ctx.QUALITY;
+    const batch = Q ? Q.computeCompostBatch(gList.length, bList.length) : { tier: 2, yieldQty: 2, tierLabel: "Good" };
     let docJustJoined = false;
     ctx.withTx(() => {
-      ctx.addItemQty("ITEM_LEAVES", -1);
-      ctx.addItemQty(greenId, -1);
+      for (const [id, qty] of Object.entries(needCounts)) ctx.addItemQty(id, -qty);
       ctx.setFlag("compost_curing", "1");
+      ctx.setFlag("compost_batch_tier", String(batch.tier));
+      ctx.setFlag("compost_batch_yield", String(batch.yieldQty));
       ctx.bumpDailyStat("compost", 1);
       const doc = ctx.qOne("SELECT unlocked FROM cats WHERE cat_id = 'CAT_DOC'");
       if (doc && doc.unlocked === 0) {
@@ -160,12 +182,13 @@
         ctx.setActiveCatId("CAT_DOC");
         docJustJoined = true;
         ctx.addLog("Crew", "Doc Joined!", "Warm compost scent draws Doc outside for Paw Soil Tests and herbal teas.");
-        ctx.showToast("Compost curing! Doc joined for Soil Tests.");
+        ctx.showToast(`Compost curing (${batch.tierLabel} +${batch.yieldQty})! Doc joined.`);
       } else {
-        ctx.showToast("Compost layered! Gather it tomorrow morning.");
+        ctx.showToast(`Compost layered (${batch.tierLabel} +${batch.yieldQty})! Gather tomorrow.`);
       }
       ctx.awardXp("compost_set", "SKILL_TAPROOT_SPADE");
     });
+    if (opts && typeof opts.onCommitted === "function") opts.onCommitted();
     ctx.triggerHaptic(16);
     ctx.renderAll();
     ctx.saveDb();
@@ -173,20 +196,32 @@
     return true;
   }
 
-  function gatherCompost() {
+  function gatherCompost(fromMorning = false) {
     if (ctx.getFlag("compost_ready", "0") !== "1") return false;
     if (!ctx.spendStamina(1, "heavy", false, "Gathering Compost")) return false;
     const hadInvasive = ctx.getFlag("compost_has_invasive", "0") === "1";
+    const batchTier = Math.max(1, Math.min(3, ctx.getIntFlag("compost_batch_tier", 2) || 2));
+    const queuedYield = Math.max(1, ctx.getIntFlag("compost_batch_yield", 2) || 2);
+    const Q = ctx.QUALITY;
+    const tierMeta = Q ? Q.getTierMeta(batchTier) : { label: "Good" };
+    const finalQty = hadInvasive ? 1 : queuedYield;
+    const finalTier = hadInvasive ? Math.min(batchTier, 1) : batchTier;
+    const finalMeta = Q ? Q.getTierMeta(finalTier) : tierMeta;
 
     ctx.withTx(() => {
       ctx.setFlag("compost_ready", "0");
       ctx.setFlag("compost_has_invasive", "0");
-      if (hadInvasive) {
-        ctx.addItemQty("ITEM_COMPOST", 1);
-        ctx.addLog("Compost Lesson", "Invasive Runners Sprouted!", "Live invasive weeds survived the cool cedar compost pile, cutting this batch to +1 Compost. Pull and discard invasives next time!");
+      ctx.setFlag("compost_batch_tier", "2");
+      ctx.setFlag("compost_batch_yield", "2");
+      if (Q && Q.addQualityItem) {
+        Q.addQualityItem("ITEM_COMPOST", finalQty, finalTier);
       } else {
-        ctx.addItemQty("ITEM_COMPOST", 2);
-        ctx.addLog("Compost", "Gathered Rich Compost", "Collected +2 Rich Compost from the cedar bin.");
+        ctx.addItemQty("ITEM_COMPOST", finalQty);
+      }
+      if (hadInvasive) {
+        ctx.addLog("Compost Lesson", "Invasive Runners Sprouted!", "Live invasive weeds survived the cool cedar compost pile, cutting this batch to +1 Low Compost. Pull and discard invasives next time!");
+      } else {
+        ctx.addLog("Compost", `Gathered ${finalMeta.label} Compost`, `Collected +${finalQty} ${finalMeta.label} Compost from the cedar bin.`);
       }
       ctx.awardXp("compost_gather", "SKILL_TAPROOT_SPADE");
     });
@@ -200,12 +235,15 @@
           <strong>Cool Compost Lesson:</strong> Live invasive roots or runners tossed into the cedar bin survived overnight and sprouted tangles!
         </div>
         <p class="u-note">
-          You salvaged <strong>+1 Rich Compost</strong> instead of +2. In the real world, backyard compost bins rarely get hot enough to kill creeping weeds like Creeping Charlie or Thistle. Always <strong>Pull &amp; Discard</strong> live invasives instead!
+          You salvaged <strong>+1 Low Compost</strong> instead of +${queuedYield}. In the real world, backyard compost bins rarely get hot enough to kill creeping weeds like Creeping Charlie or Thistle. Always <strong>Pull &amp; Discard</strong> live invasives instead!
         </p>
         <button class="act-btn primary u-full" data-action="close-modal">Good Catch</button>
       `);
     } else {
-      ctx.showToast("Gathered +2 Rich Compost!");
+      ctx.showToast(`Gathered +${finalQty} ${finalMeta.label} Compost!`);
+      if (fromMorning && ctx.openMorningBriefingModal) {
+        ctx.openMorningBriefingModal([], { compostGathered: `+${finalQty} ${finalMeta.label}` });
+      }
     }
     return true;
   }
@@ -291,14 +329,16 @@
     const season = ctx.getFlag("season", "Spring");
     const totalDay = ctx.getIntFlag("total_day", 1);
     const pool = ctx.PLANT_PACK.yardForagePool.filter((f) => f.seasons.includes(season) && totalDay >= f.min_total_day);
-    // US-3.22: Reliable Dry Leaves balance so mulching, composting, and swaps do not starve each other
+    // US-3.22 + US-3.25: Balanced Dry Leaves & Fresh Greens drops (no Greens wall after Day 2)
     const lowLeaves = ctx.getItemQty("ITEM_LEAVES") < 4;
+    const lowGreens = ctx.getItemQty("ITEM_COMPOST_GREENS") < 3;
     let pick = null;
     if (Math.random() < (lowLeaves ? 0.55 : 0.30)) {
       pick = pool.find((f) => f.item_id === "ITEM_LEAVES") || null;
     }
     if (!pick) pick = pool[Math.floor(Math.random() * pool.length)] || ctx.PLANT_PACK.yardForagePool[0];
     const bonusLeaves = pick.item_id === "ITEM_LEAVES" ? 1 : (Math.random() < 0.5 ? 1 : 0);
+    const bonusGreens = (lowGreens || Math.random() < 0.5) ? (lowGreens ? 2 : 1) : 0;
     const usedAfter = used + 1;
     let earnedPt = null;
     let foundPane1 = false;
@@ -310,6 +350,7 @@
       ctx.setFlag("daily_forage_scouts", usedAfter);
       ctx.addItemQty(pick.item_id, pick.qty);
       if (bonusLeaves > 0) ctx.addItemQty("ITEM_LEAVES", bonusLeaves);
+      if (bonusGreens > 0) ctx.addItemQty("ITEM_COMPOST_GREENS", bonusGreens);
       if (pick.crop_id) {
         ctx.execSql("INSERT OR IGNORE INTO discovered_plants (crop_id, unlocked_day, source) VALUES (?, ?, 'YARD_FORAGE')",
           [pick.crop_id, totalDay]);
@@ -337,7 +378,8 @@
       ctx.triggerDiscoveryRoll("YARD_FORAGE");
     });
     ctx.triggerHaptic(14);
-    const bNote = (bonusLeaves > 0 && pick.item_id !== "ITEM_LEAVES") ? ` +${bonusLeaves} Leaves` : "";
+    const bNote = ((bonusLeaves > 0 && pick.item_id !== "ITEM_LEAVES") ? ` +${bonusLeaves} Leaves` : "") +
+      ((bonusGreens > 0 && pick.item_id !== "ITEM_COMPOST_GREENS") ? ` +${bonusGreens} Greens` : "");
     ctx.showToast(`Foraged +${pick.qty + (pick.item_id === "ITEM_LEAVES" ? bonusLeaves : 0)} ${pick.title}${bNote} (${usedAfter}/${ctx.DAILY_FORAGE_CAP})`);
     ctx.renderAll();
     ctx.saveDb();
@@ -397,6 +439,7 @@
     rebuildCompostBin,
     rebuildColdFrame,
     layerCompost,
+    layerCompostCustom,
     gatherCompost,
     clearFirePit,
     stepBiochar,

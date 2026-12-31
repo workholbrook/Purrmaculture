@@ -289,7 +289,7 @@
     if (!tr || tr.unlocked !== 1) return Object.assign(base, { text: "Next: Scout with Dora to call Treegle outside.", targetTab: "yard", targetAction: "call_treegle", targetCatId: "CAT_DORA" });
     if (ctx.getFlag("COMPOST_FIXED", "0") !== "1") return Object.assign(base, { text: "Next: Rebuild the Cedar Compost Bin with Treegle.", targetTab: "yard", targetAction: "rebuild_compost", targetCatId: "CAT_TREEGLE" });
     if (ctx.getFlag("COLD_FRAME_BUILT", "0") !== "1") return Object.assign(base, { text: "Next: Rebuild Bed 1 with Treegle.", targetTab: "yard", targetAction: "build_cold_frame", targetCatId: "CAT_TREEGLE" });
-    if (ctx.getFlag("compost_ready", "0") === "1") return Object.assign(base, { text: "Next: Gather cured Rich Compost from the Cedar Bin.", targetTab: "yard", targetAction: "gather_compost", targetCatId: "CAT_TREEGLE" });
+    if (ctx.getFlag("compost_ready", "0") === "1") return Object.assign(base, { text: "Next: Gather cured Compost from the Cedar Bin.", targetTab: "yard", targetAction: "gather_compost", targetCatId: "CAT_TREEGLE" });
     const doc = ctx.qOne("SELECT unlocked FROM cats WHERE cat_id = 'CAT_DOC'");
     if (!doc || doc.unlocked !== 1) return Object.assign(base, { text: "Next: Layer Browns + Greens in Compost to wake Doc.", targetTab: "yard", targetAction: "layer_compost", targetCatId: "CAT_TREEGLE" });
 
@@ -384,7 +384,7 @@
     };
     if (ctx.getFlag("pending_gate_id", "")) add("Open pending Crew Story Decision", "yard", "decision", "Go");
     if (ctx.getFlag("feeder_checked_today", "0") !== "1") add("Check the East Porch Bird Feeder", "yard", "feeder", "Go");
-    if (ctx.getFlag("compost_ready", "0") === "1") add("Gather cured Rich Compost", "yard", "compost", "Go");
+    if (ctx.getFlag("compost_ready", "0") === "1") add("Gather cured Compost", "yard", "compost", "Go");
     const bioStage = ctx.getIntFlag("biochar_stage", 0);
     if (bioStage === 1 || bioStage === 2) add(`Finish mid-burn Fire Pit Biochar (Step ${bioStage}/3)`, "yard", "fire_pit", "Go");
     if (ctx.getFlag("GARDEN_CLEARED", "0") !== "1") add("Clear the Overgrown Yard Edge", "yard", "clear_fog", "Go");

@@ -1506,6 +1506,271 @@ body.large-text .plant-tile.tile-compact .sprite-box.sm {
   }
 }
 
+/* v6.4.0: 3-Tier Quality Pip Badges */
+.q-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+}
+.q-badge.q-bad { background: rgba(180, 83, 9, 0.14); color: #92400e; }
+.q-badge.q-okay { background: rgba(21, 128, 61, 0.14); color: #166534; }
+.q-badge.q-good { background: rgba(22, 101, 52, 0.22); color: #14532d; }
+.q-pips {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+}
+.q-pip {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.24;
+}
+.q-pip.on { opacity: 1; }
+
+/* v6.4.0: Interactive Compost Layering Modal */
+.compost-preview-box {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background: var(--bg-soft);
+}
+.compost-preview-box.is-good { border-color: #16a34a; }
+.compost-preview-box.is-okay { border-color: #65a30d; }
+.compost-preview-box.is-bad { border-color: #d97706; }
+.compost-preview-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.compost-group-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  background: var(--card-bg);
+}
+.compost-group-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border: 0;
+  background: var(--bg-soft);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.compost-pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+}
+.compost-pick-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.compost-pick-row.is-picked {
+  border-color: #16a34a;
+  background: rgba(22, 163, 74, 0.08);
+}
+.compost-pick-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.compost-qty-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.compost-step-btn {
+  min-width: 30px;
+  padding: 4px 8px;
+}
+.compost-picked-num {
+  min-width: 16px;
+  text-align: center;
+  font-weight: 700;
+}
+.compost-empty-msg { padding: 8px 10px; margin: 0; }
+.compost-matrix-note { margin-top: 6px; font-size: 0.78rem; }
+
+/* v6.4.0: Stash Herb Group Header & Community Art Note */
+.stash-group-hdr {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 6px 4px;
+  margin-top: 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0.9;
+}
+.community-art-note {
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  background: var(--bg-soft);
+}
+
+/* v6.4.0: Scannable Morning Digest */
+.digest-wx-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+  font-size: 0.86rem;
+}
+.digest-wx-sky { flex: 1; font-weight: 600; min-width: 0; }
+.digest-wx-metrics {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+.digest-wx-metrics > span { display: inline-flex; align-items: center; gap: 2px; }
+.digest-section { display: flex; flex-direction: column; gap: 8px; }
+.digest-compost-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+}
+.digest-compost-row.is-ready { border-color: #d97706; }
+.digest-compost-row.is-done { border-color: #16a34a; }
+.digest-bed-row {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: var(--card-bg);
+}
+.digest-bed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.digest-chip-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.digest-plant-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.digest-chip-img {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.digest-chip-img img, .digest-chip-img svg {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.u-ml-4 { margin-left: 4px; }
+.u-wrap-pills {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+/* v6.4.0e: Card 3 & Growing Guide 4-state lifecycle strip */
+.ov-lifecycle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ov-lifecycle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  line-height: 1.25;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+}
+.ov-lc-pill {
+  flex-shrink: 0;
+  min-width: 62px;
+  justify-content: center;
+}
+.ov-guide-link-row {
+  margin-top: 8px;
+}
+body.large-text .ov-lifecycle-list { gap: 4px; }
+body.large-text .ov-lifecycle-row {
+  font-size: 0.78rem;
+  padding: 5px 7px;
+  gap: 6px;
+}
+
+/* v6.4.0f: Dynamic water icon & effect-first bed action buttons */
+.bed-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  text-align: center;
+  line-height: 1.2;
+}
+.bed-water-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bed-water-icon .micro-icon {
+  width: 17px;
+  height: 17px;
+}
+body.large-text .bed-water-icon .micro-icon {
+  width: 18px;
+  height: 18px;
+}
+body.large-text .bed-action-btn {
+  font-size: 0.78rem;
+  padding: 6px 6px;
+}
 
 
 

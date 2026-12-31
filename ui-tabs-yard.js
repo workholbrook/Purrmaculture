@@ -56,8 +56,10 @@
     const bioDone = ctx.getFlag("biochar_done_today", "0") === "1";
     const pulse = (act) => (g.showPulse && g.targetAction === act) ? "pulse-target" : "";
 
-    const leafQty = ctx.getItemQty("ITEM_LEAVES");
-    const greenQty = ctx.COMPOST_GREEN_IDS ? ctx.COMPOST_GREEN_IDS.reduce((sum, id) => sum + ctx.getItemQty(id), 0) : ctx.getItemQty("ITEM_COMPOST_GREENS");
+    const Q = ctx.QUALITY;
+    const leafQty = Q ? Q.getTotalCompostBrowns() : ctx.getItemQty("ITEM_LEAVES");
+    const greenQty = Q ? Q.getTotalCompostGreens() : (ctx.COMPOST_GREEN_IDS ? ctx.COMPOST_GREEN_IDS.reduce((sum, id) => sum + ctx.getItemQty(id), 0) : ctx.getItemQty("ITEM_COMPOST_GREENS"));
+    const dryLeafOnlyQty = ctx.getItemQty("ITEM_LEAVES");
     const fmt = ctx.formatActionCost || ((o) => `${o.label}${o.energyCost ? ` (${o.energyCost}⚡)` : ""}`);
     const hopeName = (ctx.getCatName && ctx.getCatName("CAT_HOPE")) || "Hope";
     const trName = (ctx.getCatName && ctx.getCatName("CAT_TREEGLE")) || "Treegle";
@@ -69,10 +71,10 @@
       }
       const badgeCls = compostFixed ? "green" : "neutral";
       const badgeTxt = !compostFixed ? "Broken" : compostReady ? "Gather!" : "Ready";
-      const sub = !compostFixed ? "Rebuild cedar boards first." : compostReady ? "Batch cured overnight! Gather Rich Compost now." : "Balance Browns + Greens to build living soil.";
-      const leafIcon = ctx.renderResIcon ? ctx.renderResIcon("item_dry_leaves") : "";
-      const greenIcon = ctx.renderResIcon ? ctx.renderResIcon("item_fresh_greens") : "";
-      const costChips = compostFixed && !compostReady ? `<div class="cost-chip-row compost-cost-chips"><span class="cost-inline">-1 ${leafIcon} (${leafQty})</span><span class="cost-inline">-1 ${greenIcon} (${greenQty})</span></div>` : "";
+      const sub = !compostFixed ? "Rebuild cedar boards first." : compostReady ? "Batch cured overnight! Gather Compost now." : "Mix up to 3 Browns + 3 Greens to craft quality compost.";
+      const leafIcon = ctx.renderResIcon ? ctx.renderResIcon("group_browns") : "";
+      const greenIcon = ctx.renderResIcon ? ctx.renderResIcon("group_greens") : "";
+      const costChips = compostFixed && !compostReady ? `<div class="cost-chip-row compost-cost-chips"><span class="cost-inline">${leafIcon} ${leafQty}</span><span class="cost-inline">${greenIcon} ${greenQty}</span></div>` : "";
       const btn = !compostFixed
         ? `<button class="act-btn primary ${pulse("rebuild_compost")}" data-action="rebuild-compost">${fmt({ label: "Rebuild", energyCost: ctx.calcCost(2, "heavy") })}</button>`
         : compostReady
@@ -116,7 +118,7 @@
     if (trUnlocked && totalDay >= 3) {
       const bioChip = bioDone ? "Done" : bioStage === 0 ? "Idle" : bioStage === 1 ? `Lit ${bioActs}/4` : `Tended ${bioActs}/4`;
       const bioStepHtml = bioStage === 0
-        ? fmt({ label: "1/3 Light", resIcon: "item_dry_leaves", resQty: 2, haveQty: leafQty, energyCost: ctx.calcCost(2, "heavy") })
+        ? fmt({ label: "1/3 Light", resIcon: "item_dry_leaves", resQty: 2, haveQty: dryLeafOnlyQty, energyCost: ctx.calcCost(2, "heavy") })
         : bioStage === 1
         ? fmt({ label: "2/3 Tend", energyCost: ctx.calcCost(1, "heavy") })
         : fmt({ label: "3/3 Quench", energyCost: ctx.calcCost(2, "soil") });
@@ -145,9 +147,18 @@
 
     html += `<div class="card"><div class="card-head"><div class="card-title-row"><span class="sprite-box">${ctx.getSpriteSvg(critter.sprite_key)}</span><div><h3 class="card-title">Yard Forage &amp; Fence Swap</h3><p class="card-sub"><strong>${esc(critter.name)}:</strong> ${esc(critter.line)}</p></div></div><span class="badge ${forageLeft > 0 ? "green" : "neutral"}">Forage ${forageLeft}/${ctx.DAILY_FORAGE_CAP}</span></div><div class="btn-row"><button class="act-btn primary" data-action="explore-yard" ${forageLeft <= 0 ? "disabled" : ""}>${forageLeft <= 0 ? `Foraged (${ctx.DAILY_FORAGE_CAP}/${ctx.DAILY_FORAGE_CAP})` : fmt({ label: "Forage", energyCost: ctx.calcCost(2, "scout") })}</button><button class="act-btn secondary" data-action="neighbor-swap" data-mode="auto" ${swapDone || !swapPay ? "disabled" : ""}>${swapBtnHtml}</button></div>${altSwapButtons ? `<div class="u-chip-row u-mt-6">${altSwapButtons}</div>` : ""}</div>`;
     if (outsideStage >= 1) {
+      const fState = ctx.getOutsideForageState ? ctx.getOutsideForageState() : {
+        maxStage: outsideStage,
+        stage1: { cap: 3, used: ctx.getIntFlag("daily_beyond_forage", 0), left: Math.max(0, 3 - ctx.getIntFlag("daily_beyond_forage", 0)), baseCost: 2, nextLevel: 4 },
+        stage2: { cap: 1, used: ctx.getIntFlag("daily_deep_forage", 0), left: Math.max(0, 1 - ctx.getIntFlag("daily_deep_forage", 0)), baseCost: 3 }
+      };
+      const s1 = fState.stage1;
+      const s2 = fState.stage2;
+      const nextHint = s1.nextLevel ? ` · Next +1/day at Dora Lv ${s1.nextLevel}` : "";
       const stageDesc = outsideStage >= 2
-        ? "Stage 2: Neighbor's Yard Edge & Deeper Block"
-        : "Stage 1: Front Yard Edge & Front Mailboxes";
+        ? `Mailboxes & Deeper Block${nextHint}`
+        : `Front Yard Edge & Mailboxes${nextHint}`;
+      const pillsHtml = `<div class="u-chip-row-tight u-wrap-pills"><span class="badge ${s1.left > 0 ? "green" : "neutral"}">Explore ${s1.left}/${s1.cap}</span>${outsideStage >= 2 ? `<span class="badge ${s2.left > 0 ? "blue" : "neutral"}">Deep ${s2.left}/${s2.cap}</span>` : ""}</div>`;
       html += `
         <div class="card">
           <div class="card-head">
@@ -158,11 +169,11 @@
                 <p class="card-sub">${esc(stageDesc)}</p>
               </div>
             </div>
-            <span class="badge blue">Stage ${outsideStage}</span>
+            ${pillsHtml}
           </div>
           <div class="btn-row">
-            <button class="act-btn primary compact" data-action="explore-outside" data-stage="1">${fmt({ label: "Stage 1: Mailboxes", energyCost: ctx.calcCost(2, "scout") })}</button>
-            ${outsideStage >= 2 ? `<button class="act-btn warn compact" data-action="explore-outside" data-stage="2">${fmt({ label: "Stage 2: Neighbor Edge", energyCost: ctx.calcCost(2, "scout") })}</button>` : ""}
+            <button class="act-btn primary compact" data-action="explore-outside" data-stage="1" ${s1.left <= 0 ? "disabled" : ""}>${s1.left <= 0 ? `Explored (${s1.cap}/${s1.cap})` : fmt({ label: "Mailboxes", energyCost: ctx.calcCost(s1.baseCost, "scout") })}</button>
+            ${outsideStage >= 2 ? `<button class="act-btn warn compact" data-action="explore-outside" data-stage="2" ${s2.left <= 0 ? "disabled" : ""}>${s2.left <= 0 ? `Explored (${s2.cap}/${s2.cap})` : fmt({ label: "Deep Edge", energyCost: ctx.calcCost(s2.baseCost, "scout") })}</button>` : ""}
           </div>
         </div>
       `;
@@ -224,10 +235,20 @@
       return html + `<div class="card"><p class="card-sub">Stash empty. Forage in the Yard for leaves and herbs.</p></div>`;
     }
 
+    const Q = ctx.QUALITY;
+    let htmlHerbHeaderShown = false;
     html += `<div class="card"><h3 class="card-title">Backyard Stash</h3>`;
     for (const it of items) {
       const tags = JSON.parse(it.tags_json || "{}");
+      const isHerbCat = it.category === "Herb" || it.category === "Yard Herb";
+      if (isHerbCat && !htmlHerbHeaderShown) {
+        htmlHerbHeaderShown = true;
+        html += `<div class="stash-group-hdr"><span class="sprite-box sm">${ctx.getSpriteSvg("group_herbs")}</span><span>Herbs &amp; Wild Greens</span></div>`;
+      }
       const tagBadges = [];
+      if (Q && (it.base_item_id === "ITEM_COMPOST" || it.item_id === "ITEM_COMPOST" || it.item_id === "ITEM_COMPOST_LOW" || it.item_id === "ITEM_COMPOST_HIGH")) {
+        tagBadges.push(Q.renderTierBadge(it.quality_tier || (it.item_id === "ITEM_COMPOST_LOW" ? 1 : it.item_id === "ITEM_COMPOST_HIGH" ? 3 : 2), true));
+      }
       if (tags.cultivated) tagBadges.push(`<span class="badge green">Cultivated</span>`);
       if (tags.wild) tagBadges.push(`<span class="badge amber">Wild</span>`);
       if (tags.forageOnly) tagBadges.push(`<span class="badge neutral">Forage</span>`);

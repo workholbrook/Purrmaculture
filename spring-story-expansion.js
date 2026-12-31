@@ -267,7 +267,7 @@
         {
           choice_id: "SB05_DOC_CATALOG",
           label: "Doc: Catalog the Salvage Spout",
-          sublabel: "+1 Watering Can, +4 Dry Leaves, +1 Rich Compost",
+          sublabel: "+1 Watering Can, +4 Dry Leaves, +1 Compost",
           giveItems: { ITEM_WATERING_CAN: 1, ITEM_LEAVES: 4, ITEM_COMPOST: 1 },
           xpKey: "story_gate",
           setFlags: { FLAG_BRENDA_TEASED: "1" },

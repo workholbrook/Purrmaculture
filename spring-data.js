@@ -152,13 +152,37 @@
         title: "Ready to Harvest & Plant Card Guide",
         badge: "Part 5 of 5",
         icon: "crop_tomato",
-        summary: "A crop is ripe! Here is how simplified plot tiles and shorthand pills work.",
-        items: [
-          { label: "Harvest vs. Chop & Drop", text: "Tap a Ready crop to harvest fresh food or seeds. When a crop has finished its harvest, Chop & Drop leaves roots in soil for free mulch." },
-          { label: "Why Tiles Stay Calm", text: "Plot tiles show just the image, short name, and one status cue. Tap any tile to see days grown, guild pairs, and actions." }
-        ],
-        showExampleCard: true,
-        cta: "Got It"
+        cta: "Got It",
+        slides: [
+          {
+            title: "Harvest vs. Chop & Drop",
+            preview: [
+              { kind: "sprite", key: "crop_tomato", label: "Ripe Crop" },
+              { kind: "badge", tone: "green", label: "Ready" },
+              { kind: "badge", tone: "amber", label: "Chop" }
+            ],
+            text: "Tap Ready crops to gather fresh food. Once a plant finishes its harvests, Chop & Drop leaves roots in soil for free mulch."
+          },
+          {
+            title: "Cooldowns & Food vs. Seeds",
+            preview: [
+              { kind: "badge", tone: "blue", label: "Cooldown" },
+              { kind: "badge", tone: "green", label: "Food" },
+              { kind: "badge", tone: "neutral", label: "Seeds" }
+            ],
+            text: "Repeat-harvest crops rest 1 to 2 days depending on health, water, and nutrients. Pick early for food, or wait longer to save seeds."
+          },
+          {
+            title: "Calm Plant Tiles",
+            customKind: "sample_tile",
+            text: ""
+          },
+          {
+            title: "Shorthand Pill Key",
+            customKind: "pill_key",
+            text: ""
+          }
+        ]
       }
     },
 
@@ -231,7 +255,7 @@
         bucket: "Observation & Foundation",
         icon: "compost",
         summary: "Turns dead leaves and fresh plant scraps into dark, crumbly plant food overnight.",
-        how_it_works: "Mix 1 Dry Leaves (Browns) + 1 Fresh Greens, sleep overnight, and tap Gather Compost the next morning to collect +2 Rich Compost. Keep live invasive runners out of cool compost!",
+        how_it_works: "Mix up to 3 Browns and 3 Greens, sleep overnight, and tap Gather Compost the next morning to collect Low, Good, or Rich Compost. Keep live invasive runners out of cool compost!",
         real_world: "Balancing carbon-rich Browns with nitrogen-rich Greens feeds soil microbes, while cool backyard piles cannot kill tough invasive roots."
       },
       biochar: {
@@ -275,24 +299,19 @@
     // US-4.22: In-Game Planned Releases & Roadmap (Suggested by Tester Nate Harris)
     plannedReleases: {
       suggestedBy: "Nate Harris",
-      currentVersion: "v6.3.1-spring-mvp",
-      nextReleaseTitle: "Next Up: v6.4.0 Compost Mixer, Quality & Sprites",
-      nextReleaseSummary: "We are polishing the full 14-day Spring Season 1 experience with hands-on compost mixing, richer plant art, and offline play right from your phone home screen.",
+      currentVersion: "v6.4.0-spring-mvp",
+      nextReleaseTitle: "Next Up: v6.5.0 Spring XP Polish & Offline App",
+      nextReleaseSummary: "We are polishing the full 14-day Spring Season 1 experience with Spring XP tuning and offline play right from your phone home screen.",
       milestones: [
         {
-          tag: "Live Now (v6.3.1)",
-          title: "Upgradable Beds 1-5, Glass Tutorial & Pacing",
-          detail: "Normalized Beds 1 through 5 with dynamic upgrade badges, Day 1 Bed 1 rebuild plus Treegle's salvaged glass tutorial, Days 2 to 4 second window pane, curated warm Cold-Frame seeds, and calm one-per-day story pacing."
+          tag: "Live Now (v6.4.0)",
+          title: "Graded Compost, Beyond-the-Yard Caps, Fresh Art & Morning Digest",
+          detail: "Interactive Greens and Browns Compost Mixer, graded Low/Good/Rich Compost, tiered Beyond-the-Yard daily forage caps (3 to 5 near, 1 deep), new hand-inked Spring herb and crop pictures, and a scannable Morning Digest with inline Compost Gather."
         },
         {
-          tag: "Next Up (v6.4.0)",
-          title: "Compost Mixer, 3-Tier Quality & Dedicated Sprites",
-          detail: "Interactive Greens and Browns Compost Mixer, 3-tier harvest quality, dedicated per-plant and herb sprites, and a scannable Morning Digest."
-        },
-        {
-          tag: "Planned (v6.5.0)",
-          title: "Tiered Exploration, Spring XP Polish & Offline App",
-          detail: "Deeper Beyond-the-Yard exploring, Spring XP tuning, and installable offline PWA support so your garden runs without a connection."
+          tag: "Next Up (v6.5.0)",
+          title: "Spring XP Polish & Offline App",
+          detail: "Spring XP tuning and installable offline app support so your garden runs without a connection."
         },
         {
           tag: "Future Seasons",
@@ -885,7 +904,7 @@
       { item_id: "ITEM_LEAVES", name: "Dry Leaves", category: "Supply", qty: 5, sprite_key: "item_dry_leaves",
         tags: { wild: true, cultivated: false, forageOnly: false, compostBrown: true, mulchSource: true },
         desc: "Browns for Compost, Bed Mulch (+1 in), and Fire Pit fuel." },
-      { item_id: "ITEM_COMPOST", name: "Rich Compost", category: "Amendment", qty: 1, sprite_key: "item_compost",
+      { item_id: "ITEM_COMPOST", name: "Compost", category: "Amendment", qty: 1, sprite_key: "item_compost",
         tags: { wild: false, cultivated: true, forageOnly: false },
         desc: "Living humus that feeds N-P-K and builds Organic Matter." },
       { item_id: "ITEM_BIOCHAR", name: "Charged Biochar", category: "Amendment", qty: 0, sprite_key: "item_biochar",
@@ -1238,7 +1257,7 @@
           {
             choice_id: "DORA_BARK_SALVAGE",
             label: "Scoop Forest Leaf Mold",
-            sublabel: "+4 Dry Leaves and +2 Rich Compost",
+            sublabel: "+4 Dry Leaves and +2 Compost",
             cat_id: "CAT_DORA",
             stamina_delta: -2,
             give_items: { ITEM_LEAVES: 4, ITEM_COMPOST: 2 },

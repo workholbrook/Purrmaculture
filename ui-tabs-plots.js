@@ -242,7 +242,7 @@
           : "";
 
         const leavesHave = ctx.getItemQty("ITEM_LEAVES");
-        const compostHave = ctx.getItemQty("ITEM_COMPOST");
+        const compostHave = ctx.QUALITY ? ctx.QUALITY.getQualityStock("ITEM_COMPOST").total : ctx.getItemQty("ITEM_COMPOST");
         const biocharHave = ctx.getItemQty("ITEM_BIOCHAR");
         const ashHave = ctx.getItemQty("ITEM_WOOD_ASH");
         const mulchHint = leavesHave < 1
@@ -264,13 +264,20 @@
           if (bulkBtns.length) bulkHtml = `<div class="btn-row u-mt-6">${bulkBtns.join("")}</div>`;
         }
 
+        const needsFlowerWater = slots.some((s) => s.crop_id !== "CROP_EMPTY" && !s.remnant_id && Number(s.growth_stage) === 4 && Number(s.watered_today) !== 1);
+        const isSoaked = p.tested_today === 1 && Number(p.water) >= 95 && !needsFlowerWater;
+        const hasWaterCan = ctx.getItemQty("ITEM_WATERING_CAN") > 0;
+        const wIconKey = hasWaterCan ? "watering_can" : "water_drop";
+        const wIconSvg = ctx.getMicroIconSvg ? ctx.getMicroIconSvg(wIconKey) : "";
+        const wAria = isSoaked ? "Bed is already soaked" : (hasWaterCan ? "Water bed with Salvaged Watering Can" : "Water bed");
+        const wCost = ctx.calcCost(baseWaterCost, "heavy");
         const bedActions = `
           <div class="btn-row">
-            <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="water">${fmt({ label: "Water", energyCost: ctx.calcCost(baseWaterCost, "heavy") })}</button>
-            <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="mulch">${fmt({ label: "Mulch", resIcon: "item_dry_leaves", resQty: 1, haveQty: leavesHave, energyCost: ctx.calcCost(2, "heavy") })}</button>
-            <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="compost">${fmt({ label: "Compost", resIcon: "compost", resQty: 1, haveQty: compostHave, energyCost: ctx.calcCost(2, "soil") })}</button>
-            <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="biochar">${fmt({ label: "Biochar", resIcon: "biochar", resQty: 1, haveQty: biocharHave, energyCost: ctx.calcCost(2, "soil") })}</button>
-            <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="wood_ash">${fmt({ label: "Ash", resIcon: "item_wood_ash", resQty: 1, haveQty: ashHave, energyCost: ctx.calcCost(1, "soil") })}</button>
+            <button class="act-btn compact bed-action-btn" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="water" aria-label="${wAria}" title="${wAria}" ${isSoaked ? "disabled" : ""}>${isSoaked ? "Soaked" : `<span class="bed-water-icon" data-water-icon="${wIconKey}">${wIconSvg}</span> &middot; ${wCost}⚡`}</button>
+            <button class="act-btn compact bed-action-btn" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="mulch" aria-label="Add Leaf Mulch (+Mulch, +OM)" title="Add Leaf Mulch (+Mulch, +OM)">${fmt({ label: "+Mulch +OM", resIcon: "item_dry_leaves", resQty: 1, haveQty: leavesHave, energyCost: ctx.calcCost(2, "heavy") })}</button>
+            <button class="act-btn compact bed-action-btn" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="compost" aria-label="Add Compost (+N, +P, +K, +OM, -Clay)" title="Add Compost (+N, +P, +K, +OM, -Clay)">${fmt({ label: "+NPK +OM -Clay", resIcon: "compost", resQty: 1, haveQty: compostHave, energyCost: ctx.calcCost(2, "soil") })}</button>
+            <button class="act-btn compact bed-action-btn" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="biochar" aria-label="Add Charged Biochar (+N, +P, +K, +OM, -Clay, holds moisture)" title="Add Charged Biochar (+N, +P, +K, +OM, -Clay, holds moisture)">${fmt({ label: "+OM -Clay +Hold", resIcon: "biochar", resQty: 1, haveQty: biocharHave, energyCost: ctx.calcCost(2, "soil") })}</button>
+            <button class="act-btn compact bed-action-btn" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="wood_ash" aria-label="Add Wood Ash (+P, +K, -Clay)" title="Add Wood Ash (+P, +K, -Clay)">${fmt({ label: "+P +K -Clay", resIcon: "item_wood_ash", resQty: 1, haveQty: ashHave, energyCost: ctx.calcCost(1, "soil") })}</button>
           </div>
           ${bulkHtml}
           ${mulchHint}

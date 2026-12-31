@@ -21,9 +21,7 @@
     "item_ash": "item_wood_ash",
     "item_dry_leaves": "item_leaves",
     "item_fresh_greens": "item_compost_greens",
-    "item_tea": "item_yarrow_tonic",
-    "group_browns": "item_leaves",
-    "group_greens": "item_compost_greens"
+    "item_tea": "item_yarrow_tonic"
   },
   "sprites": [
     {

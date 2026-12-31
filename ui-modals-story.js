@@ -187,8 +187,8 @@
     `, false);
   }
 
-  function openMorningBriefingModal(recapNotes = []) {
-    ctx.setModalReopen(() => openMorningBriefingModal(recapNotes));
+  function openMorningBriefingModal(recapNotes = [], opts = {}) {
+    ctx.setModalReopen(() => openMorningBriefingModal(recapNotes, opts));
     const esc = ctx.esc;
     const day = ctx.getIntFlag("day", 1);
     const season = ctx.getFlag("season", "Spring");
@@ -201,19 +201,52 @@
       ? ctx.getBirdSpriteKey(ctx.getFlag("weather_bird", "") || ctx.getFlag("weather_key", ""))
       : "bird_chickadee";
     const birdIcon = `<span class="bird-icon-inline">${ctx.getSpriteSvg(birdKey)}</span>`;
+    const sunIcon = ctx.getMicroIconSvg ? ctx.getMicroIconSvg("sun") : "";
+    const rainIcon = ctx.getMicroIconSvg ? ctx.getMicroIconSvg("water_drop") : "";
     const wxBlock = feederDone
-      ? `<div class="tip-banner weather-banner-row">${birdIcon}<span><strong>Today's Weather:</strong> ${esc(ctx.getFlag("weather_headline", ""))} (Sun ${esc(ctx.getFlag("weather_sun", "7"))}h, Rain +${esc(ctx.getFlag("weather_rain", "0"))}%)</span></div>`
-      : `<div class="card priority-spotlight u-mb-8"><div class="card-head"><div class="u-media-row-tight"><span class="sprite-box">${ctx.getSpriteSvg(birdKey)}</span><div><strong>East Porch Bird Feeder</strong><div class="card-sub">Check morning weather before heading out.</div></div></div><button class="act-btn primary compact pulse-target" data-action="check-feeder-morning">Check Feeder (${ctx.calcCost(1, "plan")}⚡)</button></div></div>`;
-    const allNotes = [...recapNotes, ...ctx.collectMorningGardenAlerts()];
-    const alertHtml = allNotes.length
-      ? `<div class="u-mb-10"><div class="card-sub u-note-bold u-mb-4">Garden Alerts</div><ul class="u-alert-list">${allNotes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>`
+      ? `<div class="digest-wx-bar">${birdIcon}<span class="digest-wx-sky">${esc(ctx.getFlag("weather_headline", ""))}</span><span class="digest-wx-metrics"><span>${sunIcon}${esc(ctx.getFlag("weather_sun", "7"))}h</span><span>${rainIcon}+${esc(ctx.getFlag("weather_rain", "0"))}%</span></span></div>`
+      : `<div class="card priority-spotlight u-mb-8"><div class="card-head"><div class="u-media-row-tight"><span class="sprite-box sm">${ctx.getSpriteSvg(birdKey)}</span><div><strong>East Porch Bird Feeder</strong><div class="card-sub">Check morning weather before heading out.</div></div></div><button class="act-btn primary compact pulse-target" data-action="check-feeder-morning">Check (${ctx.calcCost(1, "plan")}⚡)</button></div></div>`;
+
+    const digest = ctx.collectMorningDigestData ? ctx.collectMorningDigestData() : { compostReady: false, beds: [] };
+    const gatheredNote = opts && opts.compostGathered ? String(opts.compostGathered) : "";
+    const compostRow = gatheredNote
+      ? `<div class="digest-compost-row is-done"><div class="u-media-row-tight"><span class="sprite-box sm">${ctx.getSpriteSvg("compost")}</span><strong>Compost Bin</strong></div><span class="badge green">Gathered (${esc(gatheredNote)})</span></div>`
+      : digest.compostReady
+      ? `<div class="digest-compost-row is-ready"><div class="u-media-row-tight"><span class="sprite-box sm">${ctx.getSpriteSvg("compost")}</span><div><strong>Compost Bin</strong><span class="badge amber u-ml-4">READY!</span></div></div><button class="act-btn primary compact" data-action="gather-compost-morning">Gather (${ctx.calcCost(1, "heavy")}⚡)</button></div>`
+      : "";
+
+    const bedCards = (digest.beds || []).map((b) => {
+      const tags = [];
+      if (b.weedCount) tags.push(`<span class="badge amber">Sort (${b.weedCount})</span>`);
+      if (b.spentCount) tags.push(`<span class="badge neutral">Chop (${b.spentCount})</span>`);
+      if (b.flowerWater) tags.push(`<span class="badge blue">${rainIcon}Water</span>`);
+      if (b.crowded) tags.push(`<span class="badge red">Crowded</span>`);
+      const chips = (b.readyPlants || []).map((rp) =>
+        `<span class="digest-plant-chip"><span class="digest-chip-img">${ctx.getSpriteSvg(rp.sprite_key)}</span>${esc(rp.label)}</span>`
+      ).join("");
+      return `
+        <div class="digest-bed-row">
+          <div class="digest-bed-head">
+            <div class="u-chip-row-tight"><strong>${esc(b.name)}</strong>${tags.join("")}</div>
+            <button class="act-btn secondary compact" data-action="morning-go-to-bed" data-plot-id="${esc(b.plot_id)}">Go to Bed</button>
+          </div>
+          ${chips ? `<div class="digest-chip-strip">${chips}</div>` : ""}
+        </div>
+      `;
+    }).join("");
+
+    const recapHtml = recapNotes && recapNotes.length
+      ? `<ul class="u-alert-list u-mb-8">${recapNotes.slice(0, 3).map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`
+      : "";
+    const digestSection = (compostRow || bedCards || recapHtml)
+      ? `<div class="digest-section">${compostRow}${bedCards}${recapHtml}</div>`
       : "";
 
     ctx.openModal(`Good Morning! ${season} Day ${day}`, `
       <p class="u-title-md u-mb-4">${esc(beat.title)}</p>
       <p class="card-sub u-mb-8">${esc(beat.tip)}</p>
-      ${hopeQuickBar}${wxBlock}${alertHtml}
-      <button class="act-btn primary u-full" data-action="finish-morning">Start ${esc(season)} Day ${day}</button>
+      ${hopeQuickBar}${wxBlock}${digestSection}
+      <button class="act-btn primary u-full u-mt-8" data-action="finish-morning">Start ${esc(season)} Day ${day}</button>
     `, false);
   }
 
@@ -267,6 +300,7 @@
         <a class="act-btn secondary u-full" href="${mailtoHref}">Email Feedback to ${esc(email)}</a>
       </div>
       ${nbUrl ? `<div class="tip-banner u-block u-mb-10"><strong>Secondary Option (Gemini Notebook):</strong> Ask questions or share notes in the Playtester Companion Notebook.<div class="u-mt-6"><a class="act-btn secondary compact" href="${esc(nbUrl)}" target="_blank" rel="noopener noreferrer">Open Playtester Companion Notebook</a></div></div>` : ""}
+      <div class="community-art-note u-mb-10"><strong>Art &amp; Plant Ideas Welcome:</strong> Want to share hand-drawn artwork or suggest a regional plant? Include a note with your feedback (all plants are checked for cat safety).</div>
       <button class="act-btn primary u-full" data-action="close-modal">Continue Into Summer</button>
     `);
   }
@@ -305,8 +339,9 @@
     const unlockedGuides = Object.values(ctx.SPRING.fieldGuides || {})
       .filter((g) => ctx.getFlag("guide_seen_" + g.id, "0") === "1");
 
+    const guideBanner = `<div class="tip-banner u-block u-mb-8"><strong>Growing Guide &amp; Real-World Tips:</strong> Read stages, pill keys, watering cues, and outdoor tips anytime.<div class="u-mt-6"><a class="act-btn secondary compact" href="./growing-guide.html" target="_blank" rel="noopener noreferrer">Open Growing Guide</a></div></div>`;
     if (!overviewHtml && !unlockedUnlocks.length && !unlockedGuides.length) {
-      return `
+      return `${guideBanner}
         <div class="tip-banner u-block">
           <strong>No guides unlocked yet!</strong> Keep exploring the Yard, building stations, planting beds, and running Doc's Soil Tests to unlock Field Guides here.
         </div>
@@ -325,7 +360,7 @@
       </div>
     `;
 
-    let out = overviewHtml;
+    let out = guideBanner + overviewHtml;
     if (unlockedUnlocks.length) {
       out += `<div class="card-sub u-section-hdr">Mechanic Quick Guides</div>` +
         unlockedUnlocks.map((u) => row(u.icon, u.title, u.badge || "Mechanic Guide", "open-unlock-modal", "data-unlock-id", u.id)).join("");
@@ -397,7 +432,7 @@
         <button class="act-btn ${largeTextOn ? "selected" : "secondary"}" data-action="toggle-large-text">Large Text: ${largeTextOn ? "On" : "Off"}</button>
         <button class="act-btn ${hapticsOn ? "selected" : "secondary"}" data-action="toggle-haptics">Haptic Vibration: ${hapticsOn ? "On" : "Off"}</button>
         <button class="act-btn ${wxFxOn ? "selected" : "secondary"}" data-action="toggle-weather-fx">Weather Effects: ${wxFxOn ? "On" : "Off"}</button>
-        <button class="act-btn secondary" data-action="open-whats-new">What's New (v${ctx.esc(ctx.APP_VERSION_SHORT || "6.3.1")})</button>
+        <button class="act-btn secondary" data-action="open-whats-new">What's New (v${ctx.esc(ctx.APP_VERSION_SHORT || "6.4.0")})</button>
         <button class="act-btn secondary" data-action="open-planned-releases">Planned Releases &amp; Roadmap</button>
         <button class="act-btn secondary" data-action="replay-intro">Replay Intro</button>
         ${ctx.ENABLE_PLAYTEST_MODAL
@@ -406,6 +441,7 @@
         <button class="act-btn warn" data-action="reset-save">Reset Save (Fresh Day 1)</button>
       </div>
       ${ctx.renderQaDrawerHtml ? ctx.renderQaDrawerHtml() : ""}
+      <div class="community-art-note u-mt-10"><strong>Art &amp; Plant Ideas:</strong> Artists and gardeners are warmly invited to share hand-drawn art or regional plant ideas alongside playtest feedback.</div>
       <p class="card-sub u-mt-10">Original permaculture skill principles inspired by ecological gardening practice. Built for cross-session play.</p>
       <div class="privacy-link-row"><a class="privacy-link-subtle" href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a></div>
     `);

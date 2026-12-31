@@ -1,8 +1,8 @@
 # Purrmaculture Playtesting Guide
 
-Thank you for helping test **Purrmaculture (14-Day Spring Season 1, v6.3.1-spring-mvp)**! Your feedback directly shapes our upcoming public Pay-What-You-Want itch.io release.
+Thank you for helping test **Purrmaculture (14-Day Spring Season 1, v6.4.0-spring-mvp)**! Your feedback directly shapes our upcoming public Pay-What-You-Want itch.io release.
 
-See what changed in the **[Changelog](./changelog.html)**, pick your Theme and Standard / Large Text size on the opening Intro screen, and review our zero-tracking **[Privacy Policy](./privacy.html)** anytime. Pick the track below that fits your comfort level.
+See what changed in the **[Changelog](./changelog.html)** (including **graded Low / Good / Rich Compost** and **tiered Beyond-the-Yard daily forage caps**: 3/day scaling up to 5/day near perimeter, 1/day deep outing), pick your Theme and Standard / Large Text size on the opening Intro screen, and review our zero-tracking **[Privacy Policy](./privacy.html)** anytime. Pick the track below that fits your comfort level.
 
 ---
 
@@ -50,3 +50,13 @@ You do not need to write an essay. Even 2 or 3 sentences answering any of these 
 1. **Where did you pause or feel confused?** (For example: a button, soil test label, or newly unlocked mechanic.)
 2. **What felt the most fun or satisfying?**
 3. **Did anything break or look weird on your screen?** (Let us know if you played on iPhone, Android, or Desktop.)
+
+---
+
+## Human-Designed Artwork & Community Plant Submissions
+
+Purrmaculture is currently using placeholder artwork while the game grows, and we are actively working toward replacing it with more **human-designed artwork** over time.
+
+* **Artists & Illustrators:** If you love cozy botanical sketches, cat portraits, or hand-inked garden scenes and would like to contribute or collaborate on artwork, we would love to hear from you.
+* **Regional & Backyard Plant Ideas:** Players are warmly invited to suggest favorite regional plants, wildflowers, herbs, or heirloom crops! Every submitted plant is reviewed for real horticulture accuracy and cat safety before joining the game.
+* **How to Reach Us:** Email `work.holbrook@gmail.com` (with a quick intro, sketch sample, or plant note) or share ideas inside the [Purrmaculture Playtester Companion](https://notebook.google.com/notebook/a3837665-a995-40c8-99c1-faf7d1e937c2) notebook.

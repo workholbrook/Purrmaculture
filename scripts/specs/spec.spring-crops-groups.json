@@ -1,0 +1,31 @@
+{
+  "pack": "spring-crops-groups",
+  "category": "plant",
+  "input": "./assets/raw/spring-crops-groups-3x4.png",
+  "output_dir": "./assets/sprites/spring",
+  "atlas": "./assets/sprites/spring/atlas.spring-crops-groups.json",
+  "qa_contact": "_qa-spring-crops-groups-contact.png",
+  "cache_version": "640",
+  "grid": { "rows": 3, "cols": 4 },
+  "padding_px": 4,
+  "min_area_px": 2,
+  "max_attach_dist_ratio": 0.08,
+  "defaultAnchorX": 0.5,
+  "defaultAnchorY": 1.0,
+  "defaultTags": ["spring"],
+  "sprites": [
+    { "key": "crop_plantain", "row": 0, "col": 0, "tags": ["plant", "herb", "yard_herb"] },
+    { "key": "crop_chickweed", "row": 0, "col": 1, "tags": ["plant", "herb", "yard_herb"] },
+    { "key": "crop_nasturtium", "row": 0, "col": 2, "tags": ["plant", "flower", "companion"] },
+    { "key": "crop_marigold", "row": 0, "col": 3, "tags": ["plant", "flower", "companion"] },
+    { "key": "crop_kale", "row": 1, "col": 0, "tags": ["plant", "crop", "greens"] },
+    { "key": "crop_lettuce", "row": 1, "col": 1, "tags": ["plant", "crop", "greens"] },
+    { "key": "crop_spinach", "row": 1, "col": 2, "tags": ["plant", "crop", "greens"] },
+    { "key": "crop_radish", "row": 1, "col": 3, "ay": 0.78, "tags": ["plant", "crop", "root"], "check": true, "reason": "Verify scattered soil crumbs and root tips retained." },
+    { "key": "crop_pea", "row": 2, "col": 0, "tags": ["plant", "crop", "legume"] },
+    { "key": "group_browns", "row": 2, "col": 1, "ay": 0.5, "tags": ["group", "compost", "browns"], "check": true, "reason": "Verify torn cardboard piece and crumbs retained." },
+    { "key": "group_greens", "row": 2, "col": 2, "ay": 0.5, "tags": ["group", "compost", "greens"] },
+    { "key": "group_herbs", "row": 2, "col": 3, "ay": 0.5, "tags": ["group", "herb"] }
+  ],
+  "aliases": {}
+}

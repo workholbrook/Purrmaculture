@@ -52,6 +52,15 @@
       ? () => { if (!ctx.isModalOpen()) ctx.startSpotlightTour("planting_first_visit", false); }
       : null;
 
+    const customHtml = slide.customKind === "sample_tile"
+      ? renderSamplePlantTile()
+      : slide.customKind === "pill_key"
+      ? renderShorthandPillKey()
+      : "";
+    const slideBody = customHtml
+      ? `${customHtml}${slide.text ? `<p class="ov-slide-copy u-mt-6">${esc(slide.text)}</p>` : ""}`
+      : `<div class="ov-slide-tray">${previewHtml}</div><p class="ov-slide-copy">${esc(slide.text)}</p>`;
+
     ctx.openModal(ov.title, `
       <div class="ov-slide-meta">
         <span class="badge amber">${esc(ov.badge)}</span>
@@ -59,8 +68,7 @@
       </div>
       <div class="ov-slide-card">
         <div class="u-title-sm ov-slide-title">${esc(slide.title)}</div>
-        <div class="ov-slide-tray">${previewHtml}</div>
-        <p class="ov-slide-copy">${esc(slide.text)}</p>
+        ${slideBody}
       </div>
       <div class="intro-dots">${dotsHtml}</div>
       <div class="u-nav-row">${navBack}${navNext}</div>
@@ -80,9 +88,23 @@
     return true;
   }
 
-  function renderAnnotatedExampleCard() {
+  function renderSamplePlantTile() {
+    const clipSvg = ctx.getMicroIconSvg ? ctx.getMicroIconSvg("chop_clippers") : "";
+    return `
+      <div class="ov-example-wrap">
+        <div class="ov-lifecycle-list">
+          <div class="ov-lifecycle-row"><span class="badge neutral ov-lc-pill">Stg 2/5</span><span><strong>Stage 2 of 5:</strong> Still growing. Keep water steady.</span></div>
+          <div class="ov-lifecycle-row"><span class="badge green ov-lc-pill">Ready</span><span><strong>Ripe now!</strong> Tap to harvest food or seeds.</span></div>
+          <div class="ov-lifecycle-row"><span class="badge amber ov-lc-pill">CD 1d</span><span><strong>Cooldown:</strong> Resting 1 to 2 days before next harvest.</span></div>
+          <div class="ov-lifecycle-row"><span class="badge chop-pill ov-lc-pill">${clipSvg}<span>Chop</span></span><span><strong>Done growing:</strong> Chop &amp; Drop for free root mulch.</span></div>
+        </div>
+        <div class="privacy-link-row ov-guide-link-row"><a class="privacy-link-subtle" href="./growing-guide.html" target="_blank" rel="noopener noreferrer">Full Growing Guide &amp; Real-World Tips</a></div>
+      </div>
+    `;
+  }
+
+  function renderShorthandPillKey() {
     const esc = ctx.esc;
-    const sprite = ctx.getSpriteSvg ? ctx.getSpriteSvg("crop_tomato") : "";
     const winPill = ctx.renderWindowPill
       ? ctx.renderWindowPill({ state: "IDEAL", rangeText: "SPR D6-14", label: "Ideal Spring Day 6 to 14" })
       : `<span class="badge green">SPR D6-14</span>`;
@@ -98,32 +120,18 @@
 
     return `
       <div class="ov-example-wrap">
-        <div class="card-sub u-note-bold u-mb-4">Example Simplified Plant Tile</div>
-        <div class="plant-tile primary ov-example-tile" aria-label="Example Tomato tile">
-          <div class="tile-top">
-            <span class="sprite-box sm">${sprite}</span>
-            <div class="tile-meta">
-              <div class="tile-name">Tomato</div>
-            </div>
-          </div>
-          <div class="tile-chips">
-            <span class="badge green">Ready</span>
-          </div>
-        </div>
+        <div class="u-chip-row u-mb-6">${winPill}${synPill}${soilPill}${crowdPill}</div>
         <div class="ov-callouts">
-          <div class="ov-callout"><strong>1. Image + Name:</strong> Quick spot scan across the bed.</div>
-          <div class="ov-callout"><strong>2. Single Status:</strong> Ready, Chop, Cooldown, or Stage.</div>
-          <div class="ov-callout"><strong>3. Tap Tile:</strong> Opens days grown, guild pairs, and Chop &amp; Drop.</div>
-        </div>
-        <div class="card-sub u-note-bold u-mt-8 u-mb-4">Shorthand Pill Key</div>
-        <div class="u-chip-row">${winPill}${synPill}${soilPill}${crowdPill}</div>
-        <div class="ov-callouts u-mt-4">
           <div class="ov-callout"><strong>${esc("SPR D6-14")}:</strong> Ideal planting window (calendar icon).</div>
           <div class="ov-callout"><strong>${esc("+Kale / !Fennel")}:</strong> Helpful pair or clash.</div>
           <div class="ov-callout"><strong>${esc("Soil+ / Same Fam / Crowds")}:</strong> Rotation boost, repeat family, or crowded helper spot.</div>
         </div>
       </div>
     `;
+  }
+
+  function renderAnnotatedExampleCard() {
+    return `${renderSamplePlantTile()}<div class="card-sub u-note-bold u-mt-8 u-mb-4">Shorthand Pill Key</div>${renderShorthandPillKey()}`;
   }
 
   function openOverviewModal(overviewId, markFirstTime = true, requireUnlocked = false) {

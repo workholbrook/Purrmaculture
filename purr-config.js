@@ -1,11 +1,11 @@
-// Purr-maculture v6.3.1-spring-mvp - Shared Config, Helpers, Single esc() & Lookup Tables
+// Purr-maculture v6.4.0-spring-mvp - Shared Config, Helpers, Single esc() & Lookup Tables
 // Zero em dashes, zero en dashes, zero DOM mutations, TD-04 single-quote safe esc()
 (function () {
   "use strict";
 
-  const APP_VERSION = "6.3.1-spring-mvp";
-  const APP_VERSION_SHORT = "6.3.1";
-  const SCHEMA_VERSION = "6.3.1";
+  const APP_VERSION = "6.4.0-spring-mvp";
+  const APP_VERSION_SHORT = "6.4.0";
+  const SCHEMA_VERSION = "6.4";
   const REGION_ID = "midwest-6a";
   const GLOBAL_MIN_CLAY_PCT = 15;
   const DAILY_FORAGE_CAP = 5;
@@ -123,9 +123,11 @@
   function getStoplightTier(metric, val) {
     const v = Number(val) || 0;
     if (metric === "water") {
-      if (v >= 45 && v <= 82) return { label: "Good", cls: "good" };
-      if ((v >= 28 && v < 45) || v > 82) return { label: "Okay", cls: "okay" };
-      return { label: "Bad", cls: "bad" };
+      if (v >= 95) return { label: "Soaked", cls: "okay" };
+      if (v > 82) return { label: "Too Wet", cls: "okay" };
+      if (v >= 45) return { label: "Good", cls: "good" };
+      if (v >= 28) return { label: "Thirsty", cls: "okay" };
+      return { label: "Dry", cls: "bad" };
     }
     if (metric === "clay") {
       if (v <= 28) return { label: "Good", cls: "good" };
@@ -161,6 +163,43 @@
 
   // US-4.53: Strictly player-facing release notes (zero internal IDs, filenames, or dev jargon)
   const RELEASE_NOTES = {
+    "6.4.0-spring-mvp": {
+      version: "6.4.0",
+      title: "What's New in v6.4.0",
+      subtitle: "Graded Compost, Forage Caps & Fresh Art",
+      highlights: [
+        {
+          iconType: "sprite",
+          iconKey: "group_browns",
+          title: "Custom Compost & Grades",
+          blurb: "Mix Greens and Browns to craft Low, Good, or Rich Compost."
+        },
+        {
+          iconType: "sprite",
+          iconKey: "group_greens",
+          title: "Scannable Morning Digest",
+          blurb: "Gather ready compost inline and spot grouped ready beds fast."
+        },
+        {
+          iconType: "sprite",
+          iconKey: "cat_dora",
+          title: "Beyond-the-Yard Caps",
+          blurb: "Near trips start at 3/day (up to 5); deep outings 1/day."
+        },
+        {
+          iconType: "sprite",
+          iconKey: "group_herbs",
+          title: "Fresh Spring Artwork",
+          blurb: "New hand-inked pictures for herbs, crops, soil mounds, and bundles."
+        },
+        {
+          iconType: "sprite",
+          iconKey: "cat_hope",
+          title: "Human Art & Plant Ideas",
+          blurb: "Share hand-drawn art or plant ideas! See Playtesting notes."
+        }
+      ]
+    },
     "6.3.1-spring-mvp": {
       version: "6.3.1",
       title: "What's New in v6.3.1",
@@ -246,7 +285,8 @@
   // Ordered oldest -> newest release registry for returning-player catch-up & archive switcher
   const RELEASE_NOTES_LIST = [
     Object.assign({ id: "6.3.0-spring-mvp", anchorId: "v6-3-0" }, RELEASE_NOTES["6.3.0-spring-mvp"]),
-    Object.assign({ id: "6.3.1-spring-mvp", anchorId: "v6-3-1" }, RELEASE_NOTES["6.3.1-spring-mvp"])
+    Object.assign({ id: "6.3.1-spring-mvp", anchorId: "v6-3-1" }, RELEASE_NOTES["6.3.1-spring-mvp"]),
+    Object.assign({ id: "6.4.0-spring-mvp", anchorId: "v6-4-0" }, RELEASE_NOTES["6.4.0-spring-mvp"])
   ];
 
   // SemVer comparator: compares numeric major.minor.patch; pre-release suffixes (e.g. 6.2.0-c2b) rank older than clean releases

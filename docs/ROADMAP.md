@@ -48,7 +48,15 @@
 
 ## Release Cadence & Upcoming Queue
 
-### **v6.3.1 (Current / Live):** Normalized Upgradable Beds, Glass Tutorial & Story Pacing
+### **v6.4.0 (Current / Live):** Compost Mixer, 3-Tier Quality, Dedicated Sprites & Morning Digest
+- Interactive Greens (0/3) & Browns (0/3) Compost Mix Modal with `Found`/`Garden`/`Tea` tags, live preview, and locked Low/Good/Rich yield matrix (`US-3.26`).
+- Reusable 3-tier item quality framework on SQLite `inventory` (`base_item_id`, `quality_tier`, Schema `"6.4"`) with base `"Compost"` naming, graded Low/Good/Rich Compost potency & tier picker (`US-3.27`).
+- Balanced `ITEM_COMPOST_GREENS` Yard & Beyond Forage drops plus randomized Beds 2-5 overwintered plants (`US-3.25`).
+- Tiered Beyond-the-Yard daily forage caps (`US-6.10`): Home Yard `5/day`, Stage 1 `3/day` scaling to `4/day` (Dora Lv 4) & `5/day` (Lv 6), Stage 2 `1/day` (`3⚡` base / `2⚡` Dora).
+- 12 new hand-inked Spring crop/herb/group WebP sprites (`atlas.spring-crops-groups.json`) with dedicated Rule-of-3 SVG fallbacks and `inventory.sprite_key` backfill (`US-4.49`).
+- Scannable Morning Digest with compact bird weather bar, inline Compost Gather, and bed-grouped ready plant chips (`US-4.46`).
+
+### **v6.3.1 (Merged, PR #18):** Normalized Upgradable Beds, Glass Tutorial & Story Pacing
 - Normalized Beds 1-5 base names with extensible `plots.upgrades_json` and dynamic upgrade pill badges.
 - Day 1 Bed 1 rebuild + Doc's Frost Watch hint + Treegle's 3-card salvaged glass tutorial (`SB-04`) with `"Upgrade Bed 1"` handoff to Stash spotlight.
 - Days 2-4 second Salvaged Window Pane (guaranteed Day 4, short modal, zero repeated tutorial).
@@ -64,14 +72,7 @@
 - Wet Food one-tap jump links, clear `Soil Prep · Plant Tomorrow` beds, and Plots transition auto-snap.
 - Visual-first What's New splash linking to standalone `./changelog.html`, plus Intro Display Standard / Large Text picker.
 
-### **v6.4.0 (Next Up):** Compost, Quality, Sprites & Morning Digest
-- Interactive Greens & Browns Compost Mixer.
-- 3-Tier Harvest Quality.
-- Dedicated Per-Plant & Herb Sprites.
-- Scannable Morning Digest.
-
-### **v6.5.0 (Planned):** Exploration, XP Polish & Offline PWA
-- Tiered Exploration & Beyond the Yard.
+### **v6.5.0 (Next Up):** XP Polish & Offline PWA
 - Spring XP Polish.
 - Offline PWA Support (`./vendor/` `sql-wasm`, `manifest.json`, Network-First `sw.js`, Stage 2 Strict CSP).
 
