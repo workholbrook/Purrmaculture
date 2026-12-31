@@ -1,0 +1,33 @@
+{
+  "pack": "weeds-and-salvage",
+  "category": "mixed",
+  "input": "./assets/raw/weeds-and-salvage-3x3.png",
+  "output_dir": "./assets/sprites/weeds-salvage",
+  "atlas": "./assets/sprites/weeds-salvage/atlas.weeds-and-salvage.json",
+  "qa_contact": "_qa-weeds-and-salvage-contact.png",
+  "cache_version": "650",
+  "grid": { "rows": 3, "cols": 3 },
+  "padding_px": 4,
+  "min_area_px": 2,
+  "max_attach_dist_ratio": 0.08,
+  "defaultAnchorX": 0.5,
+  "defaultAnchorY": 0.88,
+  "defaultTags": ["spring", "v650"],
+  "sprites": [
+    { "key": "crop_creeping_charlie", "row": 0, "col": 0, "tags": ["weed", "invasive"] },
+    { "key": "crop_thistle", "row": 0, "col": 1, "tags": ["weed", "invasive"] },
+    { "key": "crop_summer_squash", "row": 0, "col": 2, "tags": ["plant", "crop"] },
+    { "key": "crop_raspberry", "row": 1, "col": 0, "tags": ["plant", "perennial", "berry"] },
+    { "key": "crop_green_onion", "row": 1, "col": 1, "tags": ["plant", "companion", "allium"] },
+    { "key": "crop_sunflower", "row": 1, "col": 2, "tags": ["plant", "flower", "pollinator"] },
+    { "key": "item_watering_can", "row": 2, "col": 0, "ay": 0.85, "tags": ["item", "tool", "salvage"] },
+    { "key": "item_window_pane", "row": 2, "col": 1, "ay": 0.5, "tags": ["item", "upgrade", "salvage"] },
+    { "key": "item_wet_food_tin", "row": 2, "col": 2, "ay": 0.85, "tags": ["item", "food"] }
+  ],
+  "aliases": {
+    "crop_squash": "crop_summer_squash",
+    "crop_onion": "crop_green_onion",
+    "item_raspberry": "crop_raspberry",
+    "item_raspberry_start": "crop_raspberry"
+  }
+}

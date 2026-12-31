@@ -1,0 +1,202 @@
+{
+  "sheet": "./assets/raw/weeds-and-salvage-3x3.png",
+  "output_dir": "./assets/sprites/weeds-salvage/",
+  "cache_version": "650",
+  "category": "mixed",
+  "grid": {
+    "rows": 3,
+    "cols": 3
+  },
+  "coordinates_type": "pixels",
+  "estimated": false,
+  "source_width": 1024,
+  "source_height": 1024,
+  "detected_alpha": true,
+  "padding_px": 4,
+  "min_area_px": 2,
+  "slicing_method": "connected_components_with_cell_center_primary_and_proximity_merge",
+  "aliases": {
+    "crop_squash": "crop_summer_squash",
+    "crop_onion": "crop_green_onion",
+    "item_raspberry": "crop_raspberry",
+    "item_raspberry_start": "crop_raspberry"
+  },
+  "sprites": [
+    {
+      "sprite_key": "crop_creeping_charlie",
+      "file": "./assets/sprites/weeds-salvage/crop_creeping_charlie.webp",
+      "row": 0,
+      "col": 0,
+      "x": 36,
+      "y": 51,
+      "w": 274,
+      "h": 254,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.88,
+      "tags": [
+        "weed",
+        "invasive"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "crop_thistle",
+      "file": "./assets/sprites/weeds-salvage/crop_thistle.webp",
+      "row": 0,
+      "col": 1,
+      "x": 389,
+      "y": 38,
+      "w": 245,
+      "h": 277,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.88,
+      "tags": [
+        "weed",
+        "invasive"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "crop_summer_squash",
+      "file": "./assets/sprites/weeds-salvage/crop_summer_squash.webp",
+      "row": 0,
+      "col": 2,
+      "x": 708,
+      "y": 49,
+      "w": 284,
+      "h": 253,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.88,
+      "tags": [
+        "plant",
+        "crop"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "crop_raspberry",
+      "file": "./assets/sprites/weeds-salvage/crop_raspberry.webp",
+      "row": 1,
+      "col": 0,
+      "x": 36,
+      "y": 379,
+      "w": 272,
+      "h": 275,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.88,
+      "tags": [
+        "plant",
+        "perennial",
+        "berry"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "crop_green_onion",
+      "file": "./assets/sprites/weeds-salvage/crop_green_onion.webp",
+      "row": 1,
+      "col": 1,
+      "x": 433,
+      "y": 376,
+      "w": 176,
+      "h": 281,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.88,
+      "tags": [
+        "plant",
+        "companion",
+        "allium"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "crop_sunflower",
+      "file": "./assets/sprites/weeds-salvage/crop_sunflower.webp",
+      "row": 1,
+      "col": 2,
+      "x": 752,
+      "y": 381,
+      "w": 208,
+      "h": 273,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.88,
+      "tags": [
+        "plant",
+        "flower",
+        "pollinator"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "item_watering_can",
+      "file": "./assets/sprites/weeds-salvage/item_watering_can.webp",
+      "row": 2,
+      "col": 0,
+      "x": 31,
+      "y": 730,
+      "w": 279,
+      "h": 247,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.85,
+      "tags": [
+        "item",
+        "tool",
+        "salvage"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "item_window_pane",
+      "file": "./assets/sprites/weeds-salvage/item_window_pane.webp",
+      "row": 2,
+      "col": 1,
+      "x": 394,
+      "y": 730,
+      "w": 236,
+      "h": 246,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "item",
+        "upgrade",
+        "salvage"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "item_wet_food_tin",
+      "file": "./assets/sprites/weeds-salvage/item_wet_food_tin.webp",
+      "row": 2,
+      "col": 2,
+      "x": 752,
+      "y": 766,
+      "w": 202,
+      "h": 176,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.85,
+      "tags": [
+        "item",
+        "food"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    }
+  ]
+}
