@@ -113,15 +113,18 @@
       ? `<div class="intro-dots">${cards.map((_, i) => `<span class="intro-dot ${i === deckStep ? "active" : ""}"></span>`).join("")}</div>`
       : "";
 
+    const CR = (ctx && ctx.CREW) || (typeof window !== "undefined" ? window.PURR_CREW : null);
+    const fmt = (s) => (CR && CR.formatCrewText) ? CR.formatCrewText(s) : String(s || "");
+    const isVented = activeDeck.id === "SB_04C";
     const bannerHtml = `
       <div class="scene-banner scene-banner-clean ${activeDeck.isDecision ? "decision-banner" : ""}">
-        <div class="scene-art scene-art-hero">${ctx.getSceneSvg(card.scene)}</div>
+        <div class="scene-art scene-art-hero">${isVented ? ctx.getSpriteSvg("bed_cold_frame_vented") : ctx.getSceneSvg(card.scene)}</div>
         <span class="sprite-box lg story-deck-speaker">${ctx.getSpriteSvg(activeDeck.speakerSprite || "cat_dora")}</span>
       </div>
     `;
 
     const eduHtml = card.eduNote
-      ? `<div class="takeaway-box u-mb-10"><strong>Permaculture Note:</strong> ${esc(card.eduNote)}</div>`
+      ? `<div class="takeaway-box u-mb-10"><strong>Permaculture Note:</strong> ${esc(fmt(card.eduNote))}</div>`
       : "";
 
     const choicesHtml = isLast
@@ -129,8 +132,8 @@
           const isPrimary = ch.choice_id === primaryChoiceId;
           return `
           <button class="decision-choice-btn ${isPrimary ? "is-primary" : "is-secondary"}" data-action="${esc(activeDeck.choiceAction)}" ${activeDeck.choiceIdAttr}="${esc(activeDeck.id)}" data-choice-id="${esc(ch.choice_id)}">
-            <span class="decision-choice-title">${esc(ch.label)}</span>
-            ${ch.sublabel ? `<span class="decision-choice-sub">${esc(ch.sublabel)}</span>` : ""}
+            <span class="decision-choice-title">${esc(fmt(ch.label))}</span>
+            ${ch.sublabel ? `<span class="decision-choice-sub">${esc(fmt(ch.sublabel))}</span>` : ""}
           </button>`;
         }).join("")}</div>`
       : "";
@@ -147,9 +150,9 @@
 
     const navHtml = `${dotsHtml}${(navLeft || navRight) ? `<div class="u-nav-row">${navLeft}${navRight}</div>` : ""}`;
 
-    ctx.openModal(activeDeck.title, `
+    ctx.openModal(fmt(activeDeck.title), `
       ${bannerHtml}
-      <p class="story-deck-body">${esc(card.text)}</p>
+      <p class="story-deck-body">${esc(fmt(card.text))}</p>
       ${eduHtml}
       ${choicesHtml}
       ${navHtml}

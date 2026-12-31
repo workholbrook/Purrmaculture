@@ -60,6 +60,8 @@
         `<polygon points="27.5,13 25.4,${s.earTipX === 9 ? 5.5 : 6.8} 22,11" fill="${s.earIn}" opacity="${s.earInOp}"/>`
       : "";
     const bib = s.bib ? `<path d="${s.bib}" fill="${s.bibCol}"/>` : "";
+    const mask = s.mask ? `<path d="${s.mask}" fill="${s.maskCol}"/>` : "";
+    const patches = (s.patches || []).map((p) => `<path d="${p.d}" fill="${p.col}"/>`).join("");
     const stripes = (s.stripes || [])
       .map((d, idx) => `<path d="${d}" stroke="${s.stripeCol}" stroke-width="${idx === 0 ? 1.3 : 1.2}" stroke-linecap="round"/>`)
       .join("");
@@ -69,7 +71,7 @@
       `<polygon points="30,15 ${36 - s.earTipX},${s.earTipX === 9 ? 2 : 4} 20,11" fill="${s.ear}"/>` +
       innerEars +
       `<circle cx="18" cy="${s.headY}" r="${s.headR}" fill="${s.head}"/>` +
-      bib + stripes +
+      patches + bib + mask + stripes +
       `<ellipse cx="18" cy="24.5" rx="${s.muzzleRx}" ry="${s.muzzleRy}" fill="${s.muzzleCol}"/>` +
       `<circle cx="${s.eyeLx}" cy="${s.eyeY}" r="${s.eyeR}" fill="${s.eyeCol}"/>` +
       `<circle cx="${s.eyeRx}" cy="${s.eyeY}" r="${s.eyeR}" fill="${s.eyeCol}"/>` +
@@ -77,6 +79,14 @@
       `<circle cx="${(s.eyeRx + 0.2).toFixed(1)}" cy="${s.eyeY}" r="${s.pupilR}" fill="${s.pupilCol}"/>` +
       `<polygon points="18,${s.noseY} 16.4,${noseTop} 19.6,${noseTop}" fill="${s.noseCol}"/>`
     );
+  }
+
+  function renderCatForRow(key, catRow) {
+    const CR = (ctx && ctx.CREW) || (typeof window !== "undefined" ? window.PURR_CREW : null);
+    if (CR && CR.getCoatSpecForRow && catRow) {
+      return renderCatSvg(key, CR.getCoatSpecForRow(catRow));
+    }
+    return renderCatSvg(key, CAT_SPECS[key] || CAT_SPECS.cat_hope);
   }
 
   const CRITTER_COLORS = {
@@ -243,7 +253,11 @@
 
   function getSpriteSvg(key) {
     const k = key || "crop_empty";
-    if (CAT_SPECS[k]) return renderCatSvg(k, CAT_SPECS[k]);
+    if (CAT_SPECS[k]) {
+      const CR = (ctx && ctx.CREW) || (typeof window !== "undefined" ? window.PURR_CREW : null);
+      const liveSpec = (CR && CR.getCoatSpecForKey) ? CR.getCoatSpecForKey(k) : null;
+      return renderCatSvg(k, liveSpec || CAT_SPECS[k]);
+    }
     if (BIRD_SPECS[k]) return renderBirdSvg(k, BIRD_SPECS[k]);
     if (k.startsWith("critter_")) {
       const fill = CRITTER_COLORS[k] || "#92400e";
@@ -400,6 +414,7 @@
   window.PURR_SPRITES = {
     init(c) { ctx = c; },
     getSpriteSvg,
+    renderCatForRow,
     getSceneSvg,
     getBirdSpriteKey,
     getMicroIconSvg

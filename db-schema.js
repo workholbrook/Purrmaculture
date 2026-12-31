@@ -13,7 +13,8 @@
       cat_id TEXT PRIMARY KEY, name TEXT, age_years INTEGER, role_title TEXT,
       domain TEXT, specialty_discount INTEGER DEFAULT 1, stamina INTEGER,
       max_stamina INTEGER, unlocked INTEGER DEFAULT 0, debuff TEXT DEFAULT '',
-      debuff_turns INTEGER DEFAULT 0, sprite_key TEXT
+      debuff_turns INTEGER DEFAULT 0, sprite_key TEXT,
+      pronouns TEXT DEFAULT 'she', coat_preset TEXT DEFAULT '', coat_custom_json TEXT DEFAULT '{}'
     );
     CREATE TABLE IF NOT EXISTS inventory (
       item_id TEXT PRIMARY KEY, name TEXT, category TEXT, qty INTEGER DEFAULT 0,
@@ -102,14 +103,17 @@
     ["cats", "role_title", "TEXT DEFAULT ''"],
     ["cats", "domain", "TEXT DEFAULT 'plan'"],
     ["cats", "specialty_discount", "INTEGER DEFAULT 1"],
-    ["cats", "sprite_key", "TEXT DEFAULT 'cat_hope'"]
+    ["cats", "sprite_key", "TEXT DEFAULT 'cat_hope'"],
+    ["cats", "pronouns", "TEXT DEFAULT 'she'"],
+    ["cats", "coat_preset", "TEXT DEFAULT ''"],
+    ["cats", "coat_custom_json", "TEXT DEFAULT '{}'"]
   ];
 
   const DEFAULT_FLAGS = {
     splash_seen: "0", weather_fx_enabled: "1", haptics_enabled: "1", large_text_enabled: "0",
     day: "1", season: "Spring", year: "1", total_day: "1", kibble_used: "0", kibble_cap: "0",
     feeder_checked_today: "0", GARDEN_CLEARED: "0", COMPOST_FIXED: "0", COLD_FRAME_BUILT: "0",
-    FIRE_PIT_CLEARED: "0", compost_curing: "0", compost_ready: "0", compost_has_invasive: "0",
+    FIRE_PIT_CLEARED: "0", compost_curing: "0", compost_ready: "0", compost_days_left: "0", compost_has_invasive: "0",
     compost_batch_tier: "2", compost_batch_yield: "2",
     biochar_stage: "0", biochar_stage_actions: "0", biochar_done_today: "0", action_seq: "0",
     daily_forage_scouts: "0", daily_beyond_forage: "0", daily_deep_forage: "0", daily_discovery_rolls: "0", rolls_since_new_unlock: "0",
@@ -208,11 +212,13 @@
   function ensureQualityAndSprites() {
     const Q = ctx.QUALITY || (typeof window !== "undefined" ? window.PURR_QUALITY : null);
     if (Q && Q.runSchemaBackfill) Q.runSchemaBackfill();
+    const CR = ctx.CREW || (typeof window !== "undefined" ? window.PURR_CREW : null);
+    if (CR && CR.runCatSchemaBackfill) CR.runCatSchemaBackfill();
   }
 
   function calcBucketLevel(xp) {
     const th = (ctx.SPRING && ctx.SPRING.xpConfig && ctx.SPRING.xpConfig.bucketLevelThresholds)
-      || [0, 0, 45, 115, 215, 350, 520, 730, 980, 1280, 1650];
+      || [0, 0, 55, 140, 265, 430, 640, 900, 1210, 1570, 2000];
     let lvl = 1;
     for (let i = 2; i < th.length; i++) if (xp >= th[i]) lvl = i;
     return ctx.clamp(lvl, 1, 10);
@@ -220,7 +226,7 @@
 
   function calcCrewLevel(xp, season, year) {
     const th = (ctx.SPRING && ctx.SPRING.xpConfig && ctx.SPRING.xpConfig.levelThresholds)
-      || [0, 0, 150, 340, 580, 880, 1240, 1660, 2140, 2680, 3300];
+      || [0, 0, 180, 420, 720, 1100, 1560, 2100, 2720, 3420, 4200];
     let lvl = 1;
     for (let i = 2; i < th.length; i++) if (xp >= th[i]) lvl = i;
     if (season === "Spring" && year === 1) {
@@ -449,9 +455,10 @@
         ctx.execSql("INSERT INTO skill_buckets (bucket_id, xp, level, points_earned, points_spent) VALUES (?, 0, 1, 0, 0)", [b.bucket_id]);
       }
       for (const c of ctx.SPRING.cats) {
+        const def = (ctx.CREW && ctx.CREW.CANONICAL_CATS[c.cat_id]) || { pronouns: c.cat_id === "CAT_HOPE" || c.cat_id === "CAT_DORA" ? "she" : "he", coat_preset: c.sprite_key };
         ctx.execSql(
-          "INSERT INTO cats (cat_id, name, age_years, role_title, domain, specialty_discount, stamina, max_stamina, unlocked, sprite_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-          [c.cat_id, c.name, c.age_years, c.role_title, c.domain, c.specialty_discount, c.max_stamina, c.max_stamina, c.unlocked_default, c.sprite_key]
+          "INSERT INTO cats (cat_id, name, age_years, role_title, domain, specialty_discount, stamina, max_stamina, unlocked, sprite_key, pronouns, coat_preset, coat_custom_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '{}')",
+          [c.cat_id, c.name, c.age_years, c.role_title, c.domain, c.specialty_discount, c.max_stamina, c.max_stamina, c.unlocked_default, c.sprite_key, def.pronouns, def.coat_preset]
         );
       }
       ensureSpringItems();

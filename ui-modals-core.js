@@ -36,9 +36,11 @@
       if (drop && drop.parentNode) drop.remove();
       existing.splice(existing.indexOf(drop), 1);
     }
+    const CR = (ctx && ctx.CREW) || (typeof window !== "undefined" ? window.PURR_CREW : null);
+    const text = (CR && CR.formatCrewText) ? CR.formatCrewText(msg) : msg;
     const div = document.createElement("div");
     div.className = "toast-item" + (kind === "warn" ? " warn" : kind === "error" ? " error" : "");
-    div.innerHTML = `<span>${ctx.esc(msg)}</span><button class="toast-dismiss" data-action="dismiss-toast" aria-label="Close">&#x2715;</button>`;
+    div.innerHTML = `<span>${ctx.esc(text)}</span><button class="toast-dismiss" data-action="dismiss-toast" aria-label="Close">&#x2715;</button>`;
     layer.appendChild(div);
     setTimeout(() => { if (div.parentNode) div.remove(); }, kind === "error" ? Math.max(durationMs, 4800) : durationMs);
   }

@@ -310,10 +310,13 @@
         </div>
       `;
 
+      const bedSpriteKey = plotUpgrades.includes("cold_frame") ? "bed_cold_frame"
+        : hasRemnants ? "bed_weedy"
+        : (Number(p.mulch_depth_inches) || 0) >= 1 ? "bed_mulched" : "bed_fixed";
       html += `
         <div class="card plot-card ${prepBlocked ? "soil-prep-card" : ""}" data-plot-card-id="${esc(p.plot_id)}">
           <div class="card-head plot-head-toggle" data-action="toggle-plot" data-plot-id="${esc(p.plot_id)}">
-            <div class="u-min-w0"><h3 class="card-title">${esc(p.name)}</h3><p class="card-sub">${collapsedSub}</p></div>
+            <div class="card-title-row u-min-w0"><span class="sprite-box sm">${ctx.getSpriteSvg(bedSpriteKey)}</span><div class="u-min-w0"><h3 class="card-title">${esc(p.name)}</h3><p class="card-sub">${collapsedSub}</p></div></div>
             ${headerRight}
           </div>
           ${guildBadges ? `<div class="u-chip-row u-mt-6">${guildBadges}</div>` : ""}
@@ -342,7 +345,7 @@
         <div class="card">
           <div class="card-head">
             <div class="card-title-row">
-              <span class="sprite-box">${ctx.getSpriteSvg(bp.ready_qty > 0 ? "item_raspberry" : "item_raspberry_start")}</span>
+              <span class="sprite-box">${ctx.getSpriteSvg("station_berry_patch")}</span>
               <div><h3 class="card-title">Perennial Berry Patch</h3><p class="card-sub">${bpSub}</p></div>
             </div>
             <span class="badge ${bp.ready_qty > 0 ? "green" : "amber"}">${bpBadge}</span>
