@@ -205,14 +205,16 @@
       ctx.showToast("Pick at least 1 Green or Brown to layer.", "warn");
       return false;
     }
-    const ok = ctx.layerCompostCustom
-      ? ctx.layerCompostCustom(draftGreens.slice(), draftBrowns.slice())
-      : false;
-    if (ok) {
-      resetDraft();
-      if (ctx.closeModal) ctx.closeModal();
+    if (typeof ctx.layerCompostCustom !== "function") {
+      ctx.showToast("Compost mixer is not ready yet.", "warn");
+      return false;
     }
-    return ok;
+    return ctx.layerCompostCustom(draftGreens.slice(), draftBrowns.slice(), {
+      onCommitted() {
+        resetDraft();
+        if (ctx.closeModal) ctx.closeModal();
+      }
+    });
   }
 
   window.PURR_UI_COMPOST_MODAL = {

@@ -143,7 +143,7 @@
     return layerCompostCustom([greenId], ["ITEM_LEAVES"]);
   }
 
-  function layerCompostCustom(greenIds, brownIds) {
+  function layerCompostCustom(greenIds, brownIds, opts = {}) {
     if (ctx.getFlag("compost_ready", "0") === "1") {
       ctx.showToast("Gather your cured Compost first!", "warn");
       return false;
@@ -188,6 +188,7 @@
       }
       ctx.awardXp("compost_set", "SKILL_TAPROOT_SPADE");
     });
+    if (opts && typeof opts.onCommitted === "function") opts.onCommitted();
     ctx.triggerHaptic(16);
     ctx.renderAll();
     ctx.saveDb();

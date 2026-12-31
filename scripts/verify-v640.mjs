@@ -44,8 +44,9 @@ for (const f of rootFiles) {
 // 2. Cache-buster sync & raw asset tracking
 for (const f of ["index.html", "privacy.html", "changelog.html", "app-boot.js"]) {
   const txt = read(f);
-  assert(txt.includes("?v=640") || txt.includes('version: "640"'), `${f} uses v640`);
+  assert(txt.includes("?v=640a") || txt.includes('version: "640a"'), `${f} uses v640a`);
   assert(!/\?v=631[a-h]?([^a-z0-9]|$)/.test(txt), `${f} has no stale ?v=631*`);
+  assert(!/\?v=640([^a-z0-9]|$)/.test(txt), `${f} has no stale ?v=640`);
 }
 const trackedRaw = execSync("git ls-files assets/raw", { encoding: "utf8" }).trim();
 assert(trackedRaw === "", "git ls-files assets/raw is empty");
@@ -59,8 +60,8 @@ for (const s of springAtlas.sprites) {
 const compostAtlas = JSON.parse(read("assets/sprites/items/atlas.compost-items.json"));
 assert(!compostAtlas.aliases.group_browns && !compostAtlas.aliases.group_greens, "atlas.compost-items.json removed old group_* aliases");
 const appBoot = read("app-boot.js");
-const atlasMatches = appBoot.match(/atlas\.[^"]+\.json\?v=640/g) || [];
-assert(atlasMatches.length === 7, `app-boot.js loads all 7 atlases at ?v=640 (${atlasMatches.length})`);
+const atlasMatches = appBoot.match(/atlas\.[^"]+\.json\?v=640a/g) || [];
+assert(atlasMatches.length === 7, `app-boot.js loads all 7 atlases at ?v=640a (${atlasMatches.length})`);
 
 // 4. Community art/plant notes & jargon-free player copy
 const jargonRe = /\b(sprite|svg|webp|sqlite|atlas|modal|ui)\b/i;
@@ -203,7 +204,121 @@ for (let d = 1; d <= 1000; d++) {
 }
 console.log("PASS: 1,000-day headless compost/quality soak completed with zero NaNs");
 
-// 10. Check plants-midwest-6a.js untouched vs origin/main
+// 10. ctx.* parity audit + end-to-end compost-submit click regression test
+const bootMatch = appBoot.match(/function buildSharedContext\(\) \{([\s\S]*?)\n  \}/);
+const bootCtxSource = (bootMatch ? bootMatch[1] : "") + "\n" + read("purr-config.js");
+for (const file of ["ui-compost-modal.js", "ui-modals-story.js", "ui-modals-garden.js", "ui-tabs-yard.js", "purr-quality.js"]) {
+  const txt = read(file);
+  const keys = [...new Set([...txt.matchAll(/\bctx\.([a-zA-Z_][a-zA-Z0-9_]*)/g)].map((x) => x[1]))];
+  const missing = keys.filter((k) => !new RegExp("\\b" + k + "\\b").test(bootCtxSource));
+  assert(missing.length === 0, `${file} ctx.* parity (missing: ${missing.join(",") || "none"})`);
+}
+
+const e2eBox = { window: {}, console, Math, Object, Array, Number, String, JSON, Boolean, Set, Map };
+e2eBox.window = e2eBox;
+vm.createContext(e2eBox);
+loadScript("purr-config.js", e2eBox);
+loadScript("purr-quality.js", e2eBox);
+loadScript("sim-yard.js", e2eBox);
+loadScript("ui-compost-modal.js", e2eBox);
+loadScript("purr-actions.js", e2eBox);
+
+const e2eFlags = { compost_curing: "0", compost_ready: "0", compost_has_invasive: "0", compost_batch_tier: "2", compost_batch_yield: "2" };
+const e2eInv = new Map([
+  ["ITEM_COMPOST_GREENS", 3],
+  ["ITEM_LEAVES", 2],
+  ["ITEM_HARDWOOD_TWIGS", 2],
+  ["ITEM_COMPOST", 0],
+  ["ITEM_COMPOST_LOW", 0],
+  ["ITEM_COMPOST_HIGH", 0]
+]);
+const e2eOrder = [];
+let e2eDocUnlocked = false;
+let e2eModalHtml = "";
+const e2eCtx = {
+  esc: e2eBox.PURR_CONFIG.esc,
+  formatItemName: e2eBox.PURR_CONFIG.formatItemName,
+  COMPOST_GREEN_IDS: ["ITEM_COMPOST_GREENS", "ITEM_CLOVER"],
+  QUALITY: e2eBox.PURR_QUALITY,
+  getFlag: (k, d = "") => (Object.prototype.hasOwnProperty.call(e2eFlags, k) ? e2eFlags[k] : d),
+  getIntFlag: (k, d = 0) => parseInt(e2eFlags[k] ?? String(d), 10) || d,
+  setFlag: (k, v) => { e2eFlags[k] = String(v); },
+  getItemQty: (id) => e2eInv.get(id) || 0,
+  addItemQty: (id, delta) => { e2eInv.set(id, Math.max(0, (e2eInv.get(id) || 0) + delta)); },
+  qOne: (sql, params) => {
+    if (sql.includes("FROM inventory")) {
+      const id = params[0];
+      return { item_id: id, name: id, category: "Supply", qty: e2eInv.get(id) || 0, sprite_key: "item_leaves" };
+    }
+    if (sql.includes("FROM cats")) return { unlocked: e2eDocUnlocked ? 1 : 0 };
+    return null;
+  },
+  qAll: () => Array.from(e2eInv.entries()).map(([item_id, qty]) => ({
+    item_id, name: item_id, qty, sprite_key: "item_compost",
+    quality_tier: item_id === "ITEM_COMPOST_LOW" ? 1 : item_id === "ITEM_COMPOST_HIGH" ? 3 : 2
+  })),
+  execSql: (sql, params) => {
+    if (sql.includes("UPDATE cats SET unlocked = 1")) e2eDocUnlocked = true;
+    if (sql.includes("UPDATE inventory SET qty = MAX(0, qty + ?)")) {
+      const [delta, , , id] = params;
+      e2eInv.set(id, Math.max(0, (e2eInv.get(id) || 0) + delta));
+    }
+  },
+  withTx: (fn) => fn(),
+  spendStamina: () => true,
+  calcCost: (n) => n,
+  bumpDailyStat: () => {},
+  setActiveCatId: () => {},
+  addLog: () => {},
+  awardXp: () => {},
+  triggerHaptic: () => {},
+  renderAll: () => { e2eOrder.push("renderAll"); },
+  saveDb: () => { e2eOrder.push("saveDb"); },
+  showToast: () => {},
+  setModalReopen: () => {},
+  closeModal: () => { e2eOrder.push("closeModal"); },
+  openModal: (_title, html) => { e2eModalHtml = html; },
+  maybeOpenUnlockModal: (id) => { e2eOrder.push("unlock:" + id); },
+  getSpriteSvg: () => "<svg></svg>",
+  renderQuickCatBanner: () => "",
+  findAvailableGreen: () => "ITEM_COMPOST_GREENS"
+};
+e2eBox.PURR_QUALITY.init(e2eCtx);
+e2eBox.PURR_SIM_YARD.init(e2eCtx);
+e2eCtx.layerCompostCustom = e2eBox.PURR_SIM_YARD.layerCompostCustom;
+e2eBox.PURR_UI_COMPOST_MODAL.init(e2eCtx);
+
+const e2eApi = Object.assign({}, e2eCtx, e2eBox.PURR_SIM_YARD, {
+  openCompostModal: e2eBox.PURR_UI_COMPOST_MODAL.openCompostModal,
+  compostToggleGroup: e2eBox.PURR_UI_COMPOST_MODAL.toggleGroup,
+  compostAdd: e2eBox.PURR_UI_COMPOST_MODAL.addIngredient,
+  compostRemove: e2eBox.PURR_UI_COMPOST_MODAL.removeIngredient,
+  compostSubmit: e2eBox.PURR_UI_COMPOST_MODAL.submitCompostMix
+});
+e2eBox.PURR_ACTIONS.bind(e2eApi);
+e2eApi.openCompostModal();
+const modalActions = [...new Set([...e2eModalHtml.matchAll(/data-action="([^"]+)"/g)].map((m) => m[1]))];
+for (const act of modalActions) {
+  assert(typeof e2eBox.PURR_ACTIONS.get(act) === "function", `ui-compost-modal data-action="${act}" is registered`);
+}
+e2eBox.PURR_ACTIONS.get("compost-add")({ dataset: { bucket: "greens", itemId: "ITEM_COMPOST_GREENS" } });
+e2eBox.PURR_ACTIONS.get("compost-add")({ dataset: { bucket: "greens", itemId: "ITEM_COMPOST_GREENS" } });
+e2eBox.PURR_ACTIONS.get("compost-add")({ dataset: { bucket: "browns", itemId: "ITEM_LEAVES" } });
+e2eBox.PURR_ACTIONS.get("compost-add")({ dataset: { bucket: "browns", itemId: "ITEM_HARDWOOD_TWIGS" } });
+const submitOk = e2eBox.PURR_ACTIONS.get("compost-submit")({ dataset: {} });
+assert(submitOk === true, "PURR_ACTIONS compost-submit returned true for 2G+2B mix");
+assert(e2eFlags.compost_curing === "1" && e2eFlags.compost_batch_tier === "2" && e2eFlags.compost_batch_yield === "2",
+  `compost flags persisted (curing=${e2eFlags.compost_curing}, tier=${e2eFlags.compost_batch_tier}, yield=${e2eFlags.compost_batch_yield})`);
+assert(e2eInv.get("ITEM_COMPOST_GREENS") === 1 && e2eInv.get("ITEM_LEAVES") === 1 && e2eInv.get("ITEM_HARDWOOD_TWIGS") === 1,
+  "2G+2B inventory quantities deducted accurately");
+assert(e2eOrder.includes("closeModal") && e2eOrder.indexOf("closeModal") < e2eOrder.indexOf("unlock:soil_test_npk"),
+  `closeModal() ran before Doc unlock modal (${e2eOrder.join(" -> ")})`);
+e2eFlags.compost_curing = "0";
+e2eFlags.compost_ready = "1";
+e2eBox.PURR_SIM_YARD.gatherCompost(false);
+assert(e2eInv.get("ITEM_COMPOST") === 2, `Morning gather granted +2 Good Compost (got ${e2eInv.get("ITEM_COMPOST")})`);
+
+// 11. Check plants-midwest-6a.js untouched vs origin/main
 const plantDiff = execSync("git diff origin/main -- plants-midwest-6a.js", { encoding: "utf8" }).trim();
 assert(plantDiff === "", "plants-midwest-6a.js is untouched");
 
