@@ -339,8 +339,9 @@
     const unlockedGuides = Object.values(ctx.SPRING.fieldGuides || {})
       .filter((g) => ctx.getFlag("guide_seen_" + g.id, "0") === "1");
 
+    const guideBanner = `<div class="tip-banner u-block u-mb-8"><strong>Growing Guide &amp; Real-World Tips:</strong> Read stages, pill keys, watering cues, and outdoor tips anytime.<div class="u-mt-6"><a class="act-btn secondary compact" href="./growing-guide.html" target="_blank" rel="noopener noreferrer">Open Growing Guide</a></div></div>`;
     if (!overviewHtml && !unlockedUnlocks.length && !unlockedGuides.length) {
-      return `
+      return `${guideBanner}
         <div class="tip-banner u-block">
           <strong>No guides unlocked yet!</strong> Keep exploring the Yard, building stations, planting beds, and running Doc's Soil Tests to unlock Field Guides here.
         </div>
@@ -359,7 +360,7 @@
       </div>
     `;
 
-    let out = overviewHtml;
+    let out = guideBanner + overviewHtml;
     if (unlockedUnlocks.length) {
       out += `<div class="card-sub u-section-hdr">Mechanic Quick Guides</div>` +
         unlockedUnlocks.map((u) => row(u.icon, u.title, u.badge || "Mechanic Guide", "open-unlock-modal", "data-unlock-id", u.id)).join("");

@@ -84,17 +84,17 @@ jobs:
             exit 1
           fi
 
-      - name: CSP & cache-buster sync across index, privacy & changelog
+      - name: CSP & cache-buster sync across index, privacy, changelog & growing-guide
         run: |
-          for f in index.html privacy.html changelog.html; do
+          for f in index.html privacy.html changelog.html growing-guide.html; do
             grep -q 'http-equiv="Content-Security-Policy"' "$f" || { echo "::error file=$f::Missing CSP meta tag"; exit 1; }
-            grep -q '?v=640d' "$f" || { echo "::error file=$f::Missing ?v=640d cache-buster"; exit 1; }
+            grep -q '?v=640e' "$f" || { echo "::error file=$f::Missing ?v=640e cache-buster"; exit 1; }
           done
-          if grep -rnE '\?v=630([^a-z0-9]|$)|\?v=631[a-h]?([^a-z0-9]|$)|\?v=640[abc]?([^a-z0-9]|$)' index.html privacy.html changelog.html app-boot.js; then
-            echo "::error::Found stale ?v=630/?v=631*/?v=640[abc]? cache-buster"
+          if grep -rnE '\?v=630([^a-z0-9]|$)|\?v=631[a-h]?([^a-z0-9]|$)|\?v=640[abcd]?([^a-z0-9]|$)' index.html privacy.html changelog.html growing-guide.html app-boot.js; then
+            echo "::error::Found stale ?v=630/?v=631*/?v=640[abcd]? cache-buster"
             exit 1
           fi
-          echo "OK: index.html, privacy.html, changelog.html CSP & ?v=640d synced"
+          echo "OK: index.html, privacy.html, changelog.html, growing-guide.html CSP & ?v=640e synced"
 
       - name: JS syntax check
         run: |

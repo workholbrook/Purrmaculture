@@ -1712,3 +1712,36 @@ body.large-text .plant-tile.tile-compact .sprite-box.sm {
   gap: 4px;
 }
 
+/* v6.4.0e: Card 3 & Growing Guide 4-state lifecycle strip */
+.ov-lifecycle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ov-lifecycle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  line-height: 1.25;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+}
+.ov-lc-pill {
+  flex-shrink: 0;
+  min-width: 62px;
+  justify-content: center;
+}
+.ov-guide-link-row {
+  margin-top: 8px;
+}
+body.large-text .ov-lifecycle-list { gap: 4px; }
+body.large-text .ov-lifecycle-row {
+  font-size: 0.78rem;
+  padding: 5px 7px;
+  gap: 6px;
+}
+
+

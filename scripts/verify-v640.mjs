@@ -42,11 +42,11 @@ for (const f of rootFiles) {
 }
 
 // 2. Cache-buster sync & raw asset tracking
-for (const f of ["index.html", "privacy.html", "changelog.html", "app-boot.js"]) {
+for (const f of ["index.html", "privacy.html", "changelog.html", "growing-guide.html", "app-boot.js"]) {
   const txt = read(f);
-  assert(txt.includes("?v=640d") || txt.includes('version: "640d"'), `${f} uses v640d`);
+  assert(txt.includes("?v=640e") || txt.includes('version: "640e"'), `${f} uses v640e`);
   assert(!/\?v=631[a-h]?([^a-z0-9]|$)/.test(txt), `${f} has no stale ?v=631*`);
-  assert(!/\?v=640[abc]?([^a-z0-9]|$)/.test(txt), `${f} has no stale ?v=640[abc]?`);
+  assert(!/\?v=640[abcd]?([^a-z0-9]|$)/.test(txt), `${f} has no stale ?v=640[abcd]?`);
 }
 const trackedRaw = execSync("git ls-files assets/raw", { encoding: "utf8" }).trim();
 assert(trackedRaw === "", "git ls-files assets/raw is empty");
@@ -60,8 +60,8 @@ for (const s of springAtlas.sprites) {
 const compostAtlas = JSON.parse(read("assets/sprites/items/atlas.compost-items.json"));
 assert(!compostAtlas.aliases.group_browns && !compostAtlas.aliases.group_greens, "atlas.compost-items.json removed old group_* aliases");
 const appBoot = read("app-boot.js");
-const atlasMatches = appBoot.match(/atlas\.[^"]+\.json\?v=640d/g) || [];
-assert(atlasMatches.length === 7, `app-boot.js loads all 7 atlases at ?v=640d (${atlasMatches.length})`);
+const atlasMatches = appBoot.match(/atlas\.[^"]+\.json\?v=640e/g) || [];
+assert(atlasMatches.length === 7, `app-boot.js loads all 7 atlases at ?v=640e (${atlasMatches.length})`);
 
 // 4. Community art/plant notes & jargon-free player copy
 const jargonRe = /\b(sprite|svg|webp|sqlite|atlas|modal|ui)\b/i;
@@ -451,12 +451,18 @@ for (let i = 0; i < 4; i++) {
   assert(ovHtml.includes(`Card ${i + 1} of 4`), `first_harvest renders Card ${i + 1} of 4`);
   assert(!jargonRe.test(ovHtml.replace(/<[^>]+>/g, " ")), `first_harvest Card ${i + 1} has zero dev jargon`);
   assert(!/[—–]/.test(ovHtml), `first_harvest Card ${i + 1} has zero em/en dashes`);
+  if (i === 2) {
+    assert(["Stg 2/5", "Ready", "CD 1d", "Chop", "./growing-guide.html", 'target="_blank" rel="noopener noreferrer"'].every((t) => ovHtml.includes(t)), "Card 3 has all 4 live lifecycle pills & growing-guide link");
+  }
   for (const m of ovHtml.matchAll(/data-action="([^"]+)"/g)) assert(typeof ovBox.PURR_ACTIONS.get(m[1]) === "function", `first_harvest action "${m[1]}" registered`);
   if (i === 3) assert(ovHtml.includes("Got It"), "first_harvest Card 4 shows Got It");
   else ovBox.PURR_UI_OVERVIEWS.stepOverviewSlide("next");
 }
 assert(ovBox.PURR_UI_OVERVIEWS.openOverviewModal("first_harvest", false, true) && ovHtml.includes("Card 1 of 4"), "Log Book re-open starts on Card 1 of 4");
 assert(read("AGENTS.md").includes("One-Screen Focused Modals"), "AGENTS.md records One-Screen Focused Modals rule");
+const gg = read("growing-guide.html");
+assert(gg.includes('http-equiv="Content-Security-Policy"') && gg.includes("The biggest mindset shift when thinking of permaculture principles is that the soil is living and everything is connected.") && gg.includes("independent game inspired by real-world ecological gardening"), "growing-guide.html has CSP, verbatim Apply It opening & attribution");
+assert(!jargonRe.test(gg.replace(/<[^>]+>/g, " ")), "growing-guide.html has zero dev jargon");
 
 // 14. Check plants-midwest-6a.js untouched vs origin/main (skip safely in shallow CI clones)
 let hasOriginMain = false;

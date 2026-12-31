@@ -89,22 +89,16 @@
   }
 
   function renderSamplePlantTile() {
-    const sprite = ctx.getSpriteSvg ? ctx.getSpriteSvg("crop_tomato") : "";
+    const clipSvg = ctx.getMicroIconSvg ? ctx.getMicroIconSvg("chop_clippers") : "";
     return `
       <div class="ov-example-wrap">
-        <div class="card-sub u-note-bold u-mb-4">Example Simplified Plant Tile</div>
-        <div class="plant-tile primary ov-example-tile" aria-label="Example Tomato tile">
-          <div class="tile-top">
-            <span class="sprite-box sm">${sprite}</span>
-            <div class="tile-meta"><div class="tile-name">Tomato</div></div>
-          </div>
-          <div class="tile-chips"><span class="badge green">Ready</span></div>
+        <div class="ov-lifecycle-list">
+          <div class="ov-lifecycle-row"><span class="badge neutral ov-lc-pill">Stg 2/5</span><span><strong>Stage 2 of 5:</strong> Still growing. Keep water steady.</span></div>
+          <div class="ov-lifecycle-row"><span class="badge green ov-lc-pill">Ready</span><span><strong>Ripe now!</strong> Tap to harvest food or seeds.</span></div>
+          <div class="ov-lifecycle-row"><span class="badge amber ov-lc-pill">CD 1d</span><span><strong>Cooldown:</strong> Resting 1 to 2 days before next harvest.</span></div>
+          <div class="ov-lifecycle-row"><span class="badge chop-pill ov-lc-pill">${clipSvg}<span>Chop</span></span><span><strong>Done growing:</strong> Chop &amp; Drop for free root mulch.</span></div>
         </div>
-        <div class="ov-callouts">
-          <div class="ov-callout"><strong>1. Image + Name:</strong> Quick spot scan across the bed.</div>
-          <div class="ov-callout"><strong>2. Single Status:</strong> Ready, Chop, Cooldown, or Stage.</div>
-          <div class="ov-callout"><strong>3. Tap Tile:</strong> Opens days grown, guild pairs, and Chop &amp; Drop.</div>
-        </div>
+        <div class="privacy-link-row ov-guide-link-row"><a class="privacy-link-subtle" href="./growing-guide.html" target="_blank" rel="noopener noreferrer">Full Growing Guide &amp; Real-World Tips</a></div>
       </div>
     `;
   }
