@@ -264,9 +264,11 @@
           if (bulkBtns.length) bulkHtml = `<div class="btn-row u-mt-6">${bulkBtns.join("")}</div>`;
         }
 
+        const needsFlowerWater = slots.some((s) => s.crop_id !== "CROP_EMPTY" && !s.remnant_id && Number(s.growth_stage) === 4 && Number(s.watered_today) !== 1);
+        const isSoaked = p.tested_today === 1 && Number(p.water) >= 95 && !needsFlowerWater;
         const bedActions = `
           <div class="btn-row">
-            <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="water">${fmt({ label: "Water", energyCost: ctx.calcCost(baseWaterCost, "heavy") })}</button>
+            <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="water" ${isSoaked ? "disabled" : ""}>${isSoaked ? "Soaked" : fmt({ label: "Water", energyCost: ctx.calcCost(baseWaterCost, "heavy") })}</button>
             <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="mulch">${fmt({ label: "Mulch", resIcon: "item_dry_leaves", resQty: 1, haveQty: leavesHave, energyCost: ctx.calcCost(2, "heavy") })}</button>
             <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="compost">${fmt({ label: "Compost", resIcon: "compost", resQty: 1, haveQty: compostHave, energyCost: ctx.calcCost(2, "soil") })}</button>
             <button class="act-btn compact" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="biochar">${fmt({ label: "Biochar", resIcon: "biochar", resQty: 1, haveQty: biocharHave, energyCost: ctx.calcCost(2, "soil") })}</button>

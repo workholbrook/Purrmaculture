@@ -44,9 +44,9 @@ for (const f of rootFiles) {
 // 2. Cache-buster sync & raw asset tracking
 for (const f of ["index.html", "privacy.html", "changelog.html", "app-boot.js"]) {
   const txt = read(f);
-  assert(txt.includes("?v=640b") || txt.includes('version: "640b"'), `${f} uses v640b`);
+  assert(txt.includes("?v=640c") || txt.includes('version: "640c"'), `${f} uses v640c`);
   assert(!/\?v=631[a-h]?([^a-z0-9]|$)/.test(txt), `${f} has no stale ?v=631*`);
-  assert(!/\?v=640a?([^a-z0-9]|$)/.test(txt), `${f} has no stale ?v=640/?v=640a`);
+  assert(!/\?v=640[ab]?([^a-z0-9]|$)/.test(txt), `${f} has no stale ?v=640/?v=640a/?v=640b`);
 }
 const trackedRaw = execSync("git ls-files assets/raw", { encoding: "utf8" }).trim();
 assert(trackedRaw === "", "git ls-files assets/raw is empty");
@@ -60,8 +60,8 @@ for (const s of springAtlas.sprites) {
 const compostAtlas = JSON.parse(read("assets/sprites/items/atlas.compost-items.json"));
 assert(!compostAtlas.aliases.group_browns && !compostAtlas.aliases.group_greens, "atlas.compost-items.json removed old group_* aliases");
 const appBoot = read("app-boot.js");
-const atlasMatches = appBoot.match(/atlas\.[^"]+\.json\?v=640b/g) || [];
-assert(atlasMatches.length === 7, `app-boot.js loads all 7 atlases at ?v=640b (${atlasMatches.length})`);
+const atlasMatches = appBoot.match(/atlas\.[^"]+\.json\?v=640c/g) || [];
+assert(atlasMatches.length === 7, `app-boot.js loads all 7 atlases at ?v=640c (${atlasMatches.length})`);
 
 // 4. Community art/plant notes & jargon-free player copy
 const jargonRe = /\b(sprite|svg|webp|sqlite|atlas|modal|ui)\b/i;
@@ -390,9 +390,60 @@ const wn64 = CFG.RELEASE_NOTES["6.4.0-spring-mvp"].highlights;
 assert(wn64.some((h) => /Custom Compost/i.test(h.title)) && wn64.some((h) => /Beyond-the-Yard Caps/i.test(h.title)), "v6.4.0 What's New includes graded Compost & Beyond-the-Yard Caps");
 assert(read("docs/ROADMAP.md").includes("US-6.10"), "docs/ROADMAP.md lists US-6.10 under v6.4.0");
 
-// 12. Check plants-midwest-6a.js untouched vs origin/main
-const plantDiff = execSync("git diff origin/main -- plants-midwest-6a.js", { encoding: "utf8" }).trim();
-assert(plantDiff === "", "plants-midwest-6a.js is untouched");
+// 12. Directional Water stoplight labels + soaked-bed watering guard
+assert(CFG.getStoplightTier("water", 10).label === "Dry", "water=10 => Dry");
+assert(CFG.getStoplightTier("water", 35).label === "Thirsty", "water=35 => Thirsty");
+assert(CFG.getStoplightTier("water", 65).label === "Good", "water=65 => Good");
+assert(CFG.getStoplightTier("water", 90).label === "Too Wet", "water=90 => Too Wet");
+assert(CFG.getStoplightTier("water", 95).label === "Soaked", "water=95 => Soaked");
+assert(CFG.getStoplightTier("water", 100).label === "Soaked", "water=100 => Soaked");
+
+const gBox = { window: {}, console, Math, Object, Array, Number, String, JSON, Boolean, Set, Map };
+gBox.window = gBox;
+vm.createContext(gBox);
+loadScript("sim-garden.js", gBox);
+let gSpendCount = 0;
+let gLastToast = "";
+let gFlowerSlots = [{ crop_id: "CROP_TOMATO", remnant_id: "", growth_stage: 4, watered_today: 1 }];
+gBox.PURR_SIM_GARDEN.init({
+  qOne: () => ({ plot_id: "PLOT_1", name: "Bed 2", water: 100, tested_today: 1 }),
+  qAll: () => gFlowerSlots,
+  clamp: CFG.clamp,
+  PLANT_PACK: { stageActionMultipliers: { water: [{ water: 20 }, { water: 20 }, { water: 20 }, { water: 20 }, { water: 20 }, { water: 20 }] } },
+  getWateringBaseCost: () => 3,
+  spendStamina: () => { gSpendCount++; return true; },
+  withTx: (fn) => fn(),
+  execSql: (sql) => {
+    if (sql.includes("SET watered_today = 1")) gFlowerSlots.forEach((s) => { s.watered_today = 1; });
+  },
+  awardXp: () => null,
+  showToast: (msg) => { gLastToast = msg; },
+  triggerHaptic: () => {},
+  renderAll: () => {},
+  saveDb: () => {}
+});
+const soakedBlocked = gBox.PURR_SIM_GARDEN.applyPlotAction("PLOT_1", "water");
+assert(soakedBlocked === false && gSpendCount === 0 && /already soaked/i.test(gLastToast),
+  "Soaked bed with watered flowering crop spends 0 stamina and warns");
+gFlowerSlots = [{ crop_id: "CROP_TOMATO", remnant_id: "", growth_stage: 4, watered_today: 0 }];
+const flowerOk = gBox.PURR_SIM_GARDEN.applyPlotAction("PLOT_1", "water");
+assert(flowerOk === true && gSpendCount === 1 && gFlowerSlots[0].watered_today === 1,
+  "Unwatered flowering crop on soaked bed still gets daily watered_today=1 bonus");
+
+// 13. Check plants-midwest-6a.js untouched vs origin/main (skip safely in shallow CI clones)
+let hasOriginMain = false;
+try {
+  execSync("git rev-parse --verify origin/main", { stdio: "ignore" });
+  hasOriginMain = true;
+} catch (_) {
+  hasOriginMain = false;
+}
+if (hasOriginMain) {
+  const plantDiff = execSync("git diff origin/main -- plants-midwest-6a.js", { encoding: "utf8" }).trim();
+  assert(plantDiff === "", "plants-midwest-6a.js is untouched");
+} else {
+  console.log("SKIP: origin/main ref absent in shallow clone (plants-midwest-6a.js diff check)");
+}
 
 if (failures > 0) {
   console.error(`\nFAILED with ${failures} error(s).`);

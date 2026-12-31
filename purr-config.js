@@ -123,9 +123,11 @@
   function getStoplightTier(metric, val) {
     const v = Number(val) || 0;
     if (metric === "water") {
-      if (v >= 45 && v <= 82) return { label: "Good", cls: "good" };
-      if ((v >= 28 && v < 45) || v > 82) return { label: "Okay", cls: "okay" };
-      return { label: "Bad", cls: "bad" };
+      if (v >= 95) return { label: "Soaked", cls: "okay" };
+      if (v > 82) return { label: "Too Wet", cls: "okay" };
+      if (v >= 45) return { label: "Good", cls: "good" };
+      if (v >= 28) return { label: "Thirsty", cls: "okay" };
+      return { label: "Dry", cls: "bad" };
     }
     if (metric === "clay") {
       if (v <= 28) return { label: "Good", cls: "good" };

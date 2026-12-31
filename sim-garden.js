@@ -58,6 +58,11 @@
     let earnedPt = null;
 
     if (kind === "water") {
+      const needsFlowerWater = slots.some((s) => s.crop_id !== "CROP_EMPTY" && !s.remnant_id && Number(s.growth_stage) === 4 && Number(s.watered_today) !== 1);
+      if (Number(plot.water) >= 95 && !needsFlowerWater) {
+        ctx.showToast(`${plot.name} is already soaked! Let it drain before watering again.`, "warn");
+        return false;
+      }
       const baseWaterCost = ctx.getWateringBaseCost ? ctx.getWateringBaseCost() : 3;
       if (!ctx.spendStamina(baseWaterCost, "heavy", false, "Watering Bed")) return false;
       const mult = ctx.PLANT_PACK.stageActionMultipliers.water[avgStage];
