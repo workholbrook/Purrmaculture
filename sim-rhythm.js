@@ -256,6 +256,38 @@
     return alerts.slice(0, 5);
   }
 
+  function collectMorningDigestData() {
+    const compostReady = ctx.getFlag("compost_ready", "0") === "1";
+    const compostHasInvasive = ctx.getFlag("compost_has_invasive", "0") === "1";
+    const beds = [];
+    for (const p of ctx.qAll("SELECT * FROM plots WHERE unlocked = 1 ORDER BY bed_number ASC, unlock_day ASC")) {
+      const slots = ctx.qAll("SELECT * FROM plot_plants WHERE plot_id = ?", [p.plot_id]);
+      const readyPlants = [];
+      let spentCount = 0, weedCount = 0, flowerWater = 0;
+      for (const s of slots) {
+        if (s.remnant_id) { weedCount++; continue; }
+        if (s.crop_id === "CROP_EMPTY") continue;
+        const c = ctx.H.getPlantById(s.crop_id);
+        if (!c) continue;
+        if (ctx.H.isSlotExhausted(c, s)) { spentCount++; continue; }
+        if (ctx.H.getHarvestPreview(c, s, ctx.getEffectiveSpotSoil(p, s)).canHarvest) {
+          readyPlants.push({
+            slot_id: s.slot_id,
+            crop_id: c.crop_id,
+            label: ctx.getPlantDisplayLabel ? ctx.getPlantDisplayLabel(c, c.label) : c.label,
+            sprite_key: c.sprite_key
+          });
+        }
+        if (s.growth_stage === 4) flowerWater++;
+      }
+      const crowded = ctx.isPlotCrowded(slots);
+      if (readyPlants.length || spentCount || weedCount || flowerWater || crowded) {
+        beds.push({ plot_id: p.plot_id, name: p.name, readyPlants, spentCount, weedCount, flowerWater, crowded });
+      }
+    }
+    return { compostReady, compostHasInvasive, beds };
+  }
+
   function tickPlotsOvernight(weatherKey, hasMulchSkill) {
     for (const p of ctx.qAll("SELECT * FROM plots WHERE unlocked = 1")) {
       const allSlots = ctx.qAll("SELECT * FROM plot_plants WHERE plot_id = ?", [p.plot_id]);
@@ -439,7 +471,7 @@
     init(c) { ctx = c; },
     setHooks,
     craftTea, useStashItem, eatDryKibble, checkAndOpenDecisionGate, resolveDecisionChoice,
-    computeNextCalendar, requestServeWetFood, openNightSleepStep, collectMorningGardenAlerts,
+    computeNextCalendar, requestServeWetFood, openNightSleepStep, collectMorningGardenAlerts, collectMorningDigestData,
     confirmAdvanceToMorning, finishMorningModal, buildPlaytestTelemetry
   };
 })();
