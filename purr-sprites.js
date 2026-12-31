@@ -276,6 +276,10 @@
         `<circle cx="18" cy="18" r="4.5" fill="#b45309"/>`
       );
     }
+    if (typeof window !== "undefined" && window.PURR_PLANT_SPRITES && window.PURR_PLANT_SPRITES.renderFallback) {
+      const dedicated = window.PURR_PLANT_SPRITES.renderFallback(k);
+      if (dedicated) return dedicated;
+    }
     const fill = CROP_COLORS[k] || "#4d7c0f";
     return wrapSvg("0 0 36 36", k,
       `<circle cx="18" cy="18" r="14" fill="${fill}" opacity="0.18"/>` +

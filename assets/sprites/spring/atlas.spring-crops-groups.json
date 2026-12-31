@@ -1,0 +1,260 @@
+{
+  "sheet": "./assets/raw/spring-crops-groups-3x4.png",
+  "output_dir": "./assets/sprites/spring/",
+  "cache_version": "640",
+  "category": "plant",
+  "grid": {
+    "rows": 3,
+    "cols": 4
+  },
+  "coordinates_type": "pixels",
+  "estimated": false,
+  "source_width": 1024,
+  "source_height": 768,
+  "detected_alpha": true,
+  "padding_px": 4,
+  "min_area_px": 2,
+  "slicing_method": "edge_flood_fill_alpha_with_tight_bbox",
+  "aliases": {},
+  "sprites": [
+    {
+      "sprite_key": "crop_plantain",
+      "file": "./assets/sprites/spring/crop_plantain.webp",
+      "row": 0,
+      "col": 0,
+      "x": 33,
+      "y": 31,
+      "w": 192,
+      "h": 199,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1.0,
+      "tags": [
+        "plant",
+        "herb",
+        "yard_herb"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "crop_chickweed",
+      "file": "./assets/sprites/spring/crop_chickweed.webp",
+      "row": 0,
+      "col": 1,
+      "x": 274,
+      "y": 52,
+      "w": 219,
+      "h": 167,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1.0,
+      "tags": [
+        "plant",
+        "herb",
+        "yard_herb"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "crop_nasturtium",
+      "file": "./assets/sprites/spring/crop_nasturtium.webp",
+      "row": 0,
+      "col": 2,
+      "x": 533,
+      "y": 43,
+      "w": 213,
+      "h": 178,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1.0,
+      "tags": [
+        "plant",
+        "flower",
+        "companion"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "crop_marigold",
+      "file": "./assets/sprites/spring/crop_marigold.webp",
+      "row": 0,
+      "col": 3,
+      "x": 795,
+      "y": 37,
+      "w": 200,
+      "h": 190,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1.0,
+      "tags": [
+        "plant",
+        "flower",
+        "companion"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "crop_kale",
+      "file": "./assets/sprites/spring/crop_kale.webp",
+      "row": 1,
+      "col": 0,
+      "x": 20,
+      "y": 296,
+      "w": 216,
+      "h": 180,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1.0,
+      "tags": [
+        "plant",
+        "crop",
+        "greens"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "crop_lettuce",
+      "file": "./assets/sprites/spring/crop_lettuce.webp",
+      "row": 1,
+      "col": 1,
+      "x": 280,
+      "y": 302,
+      "w": 208,
+      "h": 173,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1.0,
+      "tags": [
+        "plant",
+        "crop",
+        "greens"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "crop_spinach",
+      "file": "./assets/sprites/spring/crop_spinach.webp",
+      "row": 1,
+      "col": 2,
+      "x": 539,
+      "y": 301,
+      "w": 202,
+      "h": 172,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1.0,
+      "tags": [
+        "plant",
+        "crop",
+        "greens"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "crop_radish",
+      "file": "./assets/sprites/spring/crop_radish.webp",
+      "row": 1,
+      "col": 3,
+      "x": 791,
+      "y": 290,
+      "w": 202,
+      "h": 198,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.78,
+      "tags": [
+        "plant",
+        "crop",
+        "root"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify scattered soil crumbs and root tips retained."
+    },
+    {
+      "sprite_key": "crop_pea",
+      "file": "./assets/sprites/spring/crop_pea.webp",
+      "row": 2,
+      "col": 0,
+      "x": 29,
+      "y": 540,
+      "w": 195,
+      "h": 206,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 1.0,
+      "tags": [
+        "plant",
+        "crop",
+        "legume"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "group_browns",
+      "file": "./assets/sprites/spring/group_browns.webp",
+      "row": 2,
+      "col": 1,
+      "x": 270,
+      "y": 574,
+      "w": 227,
+      "h": 153,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "group",
+        "compost",
+        "browns"
+      ],
+      "needs_manual_check": true,
+      "reason": "Verify torn cardboard piece and crumbs retained."
+    },
+    {
+      "sprite_key": "group_greens",
+      "file": "./assets/sprites/spring/group_greens.webp",
+      "row": 2,
+      "col": 2,
+      "x": 527,
+      "y": 575,
+      "w": 227,
+      "h": 150,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "group",
+        "compost",
+        "greens"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "group_herbs",
+      "file": "./assets/sprites/spring/group_herbs.webp",
+      "row": 2,
+      "col": 3,
+      "x": 804,
+      "y": 541,
+      "w": 188,
+      "h": 201,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "group",
+        "herb"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    }
+  ]
+}
