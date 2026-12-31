@@ -44,9 +44,9 @@ for (const f of rootFiles) {
 // 2. Cache-buster sync & raw asset tracking
 for (const f of ["index.html", "privacy.html", "changelog.html", "growing-guide.html", "app-boot.js"]) {
   const txt = read(f);
-  assert(txt.includes("?v=640e") || txt.includes('version: "640e"'), `${f} uses v640e`);
+  assert(txt.includes("?v=640f") || txt.includes('version: "640f"'), `${f} uses v640f`);
   assert(!/\?v=631[a-h]?([^a-z0-9]|$)/.test(txt), `${f} has no stale ?v=631*`);
-  assert(!/\?v=640[abcd]?([^a-z0-9]|$)/.test(txt), `${f} has no stale ?v=640[abcd]?`);
+  assert(!/\?v=640[a-e]?([^a-z0-9]|$)/.test(txt), `${f} has no stale ?v=640[a-e]?`);
 }
 const trackedRaw = execSync("git ls-files assets/raw", { encoding: "utf8" }).trim();
 assert(trackedRaw === "", "git ls-files assets/raw is empty");
@@ -60,8 +60,8 @@ for (const s of springAtlas.sprites) {
 const compostAtlas = JSON.parse(read("assets/sprites/items/atlas.compost-items.json"));
 assert(!compostAtlas.aliases.group_browns && !compostAtlas.aliases.group_greens, "atlas.compost-items.json removed old group_* aliases");
 const appBoot = read("app-boot.js");
-const atlasMatches = appBoot.match(/atlas\.[^"]+\.json\?v=640e/g) || [];
-assert(atlasMatches.length === 7, `app-boot.js loads all 7 atlases at ?v=640e (${atlasMatches.length})`);
+const atlasMatches = appBoot.match(/atlas\.[^"]+\.json\?v=640f/g) || [];
+assert(atlasMatches.length === 7, `app-boot.js loads all 7 atlases at ?v=640f (${atlasMatches.length})`);
 
 // 4. Community art/plant notes & jargon-free player copy
 const jargonRe = /\b(sprite|svg|webp|sqlite|atlas|modal|ui)\b/i;
@@ -464,7 +464,15 @@ const gg = read("growing-guide.html");
 assert(gg.includes('http-equiv="Content-Security-Policy"') && gg.includes("The biggest mindset shift when thinking of permaculture principles is that the soil is living and everything is connected.") && gg.includes("independent game inspired by real-world ecological gardening"), "growing-guide.html has CSP, verbatim Apply It opening & attribution");
 assert(!jargonRe.test(gg.replace(/<[^>]+>/g, " ")), "growing-guide.html has zero dev jargon");
 
-// 14. Check plants-midwest-6a.js untouched vs origin/main (skip safely in shallow CI clones)
+// 14. Dynamic water icon & effect-first bed amendment buttons
+const plotsSrc = read("ui-tabs-plots.js");
+assert(read("purr-sprites.js").includes("watering_can:"), "purr-sprites.js defines watering_can micro-icon");
+assert(plotsSrc.includes('ITEM_WATERING_CAN') && plotsSrc.includes('"watering_can" : "water_drop"'), "ui-tabs-plots.js swaps water_drop -> watering_can on ITEM_WATERING_CAN");
+for (const lbl of ["+Mulch +OM", "+NPK +OM -Clay", "+OM -Clay +Hold", "+P +K -Clay"]) assert(plotsSrc.includes(lbl), `bed button shows ${lbl}`);
+assert(!/data-kind="(mulch|compost|biochar|wood_ash)"[^>]*\+Water/i.test(plotsSrc), "amendment buttons never show +Water");
+assert(["Add Leaf Mulch", "Add Compost", "Add Charged Biochar", "Add Wood Ash"].every((a) => plotsSrc.includes(`aria-label="${a}`)), "amendment buttons keep full aria-labels");
+
+// 15. Check plants-midwest-6a.js untouched vs origin/main (skip safely in shallow CI clones)
 let hasOriginMain = false;
 try { execSync("git rev-parse --verify origin/main", { stdio: "ignore" }); hasOriginMain = true; } catch (_) {}
 if (hasOriginMain) assert(execSync("git diff origin/main -- plants-midwest-6a.js", { encoding: "utf8" }).trim() === "", "plants-midwest-6a.js is untouched");

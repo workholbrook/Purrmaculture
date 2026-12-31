@@ -372,7 +372,7 @@
   async function boot() {
     try {
       if (SPR_ASSETS && typeof SPR_ASSETS.attach === "function") {
-        SPR_ASSETS.attach({ esc: CFG.esc, version: "640e" });
+        SPR_ASSETS.attach({ esc: CFG.esc, version: "640f" });
       }
       const ctx = buildSharedContext();
       wireModules(ctx);
@@ -383,13 +383,13 @@
       });
 
       const atlasUrls = [
-        "./assets/sprites/atlas.yard-critters.json?v=640e",
-        "./assets/sprites/plants/atlas.day1-plants.json?v=640e",
-        "./assets/sprites/botanical/atlas.botanical-extras.json?v=640e",
-        "./assets/sprites/nightshades/atlas.nightshades.json?v=640e",
-        "./assets/sprites/items/atlas.compost-items.json?v=640e",
-        "./assets/sprites/soil/atlas.sown-soil.json?v=640e",
-        "./assets/sprites/spring/atlas.spring-crops-groups.json?v=640e"
+        "./assets/sprites/atlas.yard-critters.json?v=640f",
+        "./assets/sprites/plants/atlas.day1-plants.json?v=640f",
+        "./assets/sprites/botanical/atlas.botanical-extras.json?v=640f",
+        "./assets/sprites/nightshades/atlas.nightshades.json?v=640f",
+        "./assets/sprites/items/atlas.compost-items.json?v=640f",
+        "./assets/sprites/soil/atlas.sown-soil.json?v=640f",
+        "./assets/sprites/spring/atlas.spring-crops-groups.json?v=640f"
       ];
       const atlasPromise = (SPR_ASSETS && typeof SPR_ASSETS.loadAtlas === "function")
         ? Promise.all(atlasUrls.map((u) => SPR_ASSETS.loadAtlas(u)))

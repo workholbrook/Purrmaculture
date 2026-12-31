@@ -1744,4 +1744,33 @@ body.large-text .ov-lifecycle-row {
   gap: 6px;
 }
 
+/* v6.4.0f: Dynamic water icon & effect-first bed action buttons */
+.bed-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  text-align: center;
+  line-height: 1.2;
+}
+.bed-water-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bed-water-icon .micro-icon {
+  width: 17px;
+  height: 17px;
+}
+body.large-text .bed-water-icon .micro-icon {
+  width: 18px;
+  height: 18px;
+}
+body.large-text .bed-action-btn {
+  font-size: 0.78rem;
+  padding: 6px 6px;
+}
+
+
 
