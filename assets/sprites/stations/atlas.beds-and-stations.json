@@ -1,0 +1,252 @@
+{
+  "sheet": "./assets/raw/beds-and-stations-4x3.png",
+  "output_dir": "./assets/sprites/stations/",
+  "cache_version": "650",
+  "category": "station",
+  "grid": {
+    "rows": 3,
+    "cols": 4
+  },
+  "coordinates_type": "pixels",
+  "estimated": false,
+  "source_width": 1024,
+  "source_height": 768,
+  "detected_alpha": true,
+  "padding_px": 4,
+  "min_area_px": 2,
+  "slicing_method": "connected_components_with_cell_center_primary_and_proximity_merge",
+  "aliases": {
+    "cold_frame": "bed_cold_frame"
+  },
+  "sprites": [
+    {
+      "sprite_key": "bed_broken",
+      "file": "./assets/sprites/stations/bed_broken.webp",
+      "row": 0,
+      "col": 0,
+      "x": 18,
+      "y": 64,
+      "w": 226,
+      "h": 151,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "tags": [
+        "bed",
+        "state"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "bed_weedy",
+      "file": "./assets/sprites/stations/bed_weedy.webp",
+      "row": 0,
+      "col": 1,
+      "x": 260,
+      "y": 34,
+      "w": 246,
+      "h": 186,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "tags": [
+        "bed",
+        "state"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "bed_fixed",
+      "file": "./assets/sprites/stations/bed_fixed.webp",
+      "row": 0,
+      "col": 2,
+      "x": 531,
+      "y": 64,
+      "w": 217,
+      "h": 150,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "tags": [
+        "bed",
+        "state"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "bed_mulched",
+      "file": "./assets/sprites/stations/bed_mulched.webp",
+      "row": 0,
+      "col": 3,
+      "x": 786,
+      "y": 64,
+      "w": 218,
+      "h": 150,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "tags": [
+        "bed",
+        "state"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "bed_cold_frame",
+      "file": "./assets/sprites/stations/bed_cold_frame.webp",
+      "row": 1,
+      "col": 0,
+      "x": 17,
+      "y": 321,
+      "w": 222,
+      "h": 159,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "tags": [
+        "bed",
+        "upgrade"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "bed_cold_frame_vented",
+      "file": "./assets/sprites/stations/bed_cold_frame_vented.webp",
+      "row": 1,
+      "col": 1,
+      "x": 274,
+      "y": 276,
+      "w": 219,
+      "h": 214,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "tags": [
+        "bed",
+        "upgrade",
+        "vented"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "bed_trellis",
+      "file": "./assets/sprites/stations/bed_trellis.webp",
+      "row": 1,
+      "col": 2,
+      "x": 532,
+      "y": 268,
+      "w": 217,
+      "h": 230,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "tags": [
+        "bed",
+        "upgrade"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "bed_shade_cloth",
+      "file": "./assets/sprites/stations/bed_shade_cloth.webp",
+      "row": 1,
+      "col": 3,
+      "x": 780,
+      "y": 297,
+      "w": 228,
+      "h": 187,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "tags": [
+        "bed",
+        "upgrade"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "station_compost_bin",
+      "file": "./assets/sprites/stations/station_compost_bin.webp",
+      "row": 2,
+      "col": 0,
+      "x": 27,
+      "y": 543,
+      "w": 201,
+      "h": 204,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "tags": [
+        "station",
+        "compost"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "station_fire_pit",
+      "file": "./assets/sprites/stations/station_fire_pit.webp",
+      "row": 2,
+      "col": 1,
+      "x": 286,
+      "y": 568,
+      "w": 197,
+      "h": 168,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "tags": [
+        "station",
+        "biochar"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "station_bird_feeder",
+      "file": "./assets/sprites/stations/station_bird_feeder.webp",
+      "row": 2,
+      "col": 2,
+      "x": 555,
+      "y": 521,
+      "w": 169,
+      "h": 225,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "tags": [
+        "station",
+        "feeder"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "station_berry_patch",
+      "file": "./assets/sprites/stations/station_berry_patch.webp",
+      "row": 2,
+      "col": 3,
+      "x": 779,
+      "y": 539,
+      "w": 231,
+      "h": 201,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.9,
+      "tags": [
+        "station",
+        "berry"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    }
+  ]
+}

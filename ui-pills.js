@@ -133,6 +133,56 @@
     return parts.join(" &middot; ");
   }
 
+  // v6.5.0a: 2-row visual Weather Bar block (no literal "Weather:" prefix)
+  function formatWeatherBlock(opts) {
+    const o = opts || {};
+    const esc = ctx.esc;
+    const headline = String(o.headline || "");
+    const wxKey = String(o.weatherKey || "");
+    const sun = String(o.sun || "7");
+    const rain = String(o.rain || "0");
+    const frostActive = !!o.frostActive;
+    const tempMatch = headline.match(/\b(\d+F)\b/i);
+    const tempTxt = tempMatch ? tempMatch[1] : "";
+    const condTxt = headline.replace(/\b\d+F\b\s*[\u00B7\-]*\s*/i, "").trim() || headline;
+    const skyKey = ctx.getWeatherSpriteKey ? ctx.getWeatherSpriteKey(wxKey, headline) : "wx_sunny_morning";
+    const birdHtml = `<span class="wx-bird-portrait">${ctx.getSpriteSvg(o.birdKey || "bird_chickadee")}</span>`;
+    const skyHtml = `<span class="wx-sky-icon">${ctx.getSpriteSvg(skyKey)}</span>`;
+    const sunIcon = `<span class="wx-metric-icon">${ctx.getSpriteSvg("wx_sun_hours")}</span>`;
+    const dropIcon = `<span class="wx-metric-icon">${ctx.getSpriteSvg("ui_water_drop")}</span>`;
+    const frostPill = frostActive
+      ? `<span class="wx-pill wx-pill--frost"><span class="wx-metric-icon">${ctx.getSpriteSvg("wx_frost")}</span>Frost</span>`
+      : "";
+    return `
+      <div class="tip-banner wx-visual-bar">
+        ${birdHtml}
+        <div class="wx-info-col">
+          <div class="wx-row-top">${skyHtml}${tempTxt ? `<strong class="wx-temp">${esc(tempTxt)}</strong>` : ""}<span class="wx-cond">${esc(condTxt)}</span></div>
+          <div class="wx-row-pills"><span class="wx-pill">${sunIcon}${esc(sun)}h</span><span class="wx-pill wx-pill--rain">${dropIcon}+${esc(rain)}%</span>${frostPill}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // v6.5.0a: Count-free visual bed action tile (>= 44px touch target, muted red empty state)
+  function renderBedActionTile(opts) {
+    const o = opts || {};
+    const esc = ctx.esc;
+    const isEmpty = !!o.isEmpty;
+    const isDisabled = !!o.disabled || isEmpty;
+    const cls = [
+      "bed-action-tile",
+      o.kind ? `bed-action-tile--${esc(o.kind)}` : "",
+      isEmpty ? "bed-action-btn--empty" : "",
+      o.isSoaked ? "bed-action-btn--soaked" : ""
+    ].filter(Boolean).join(" ");
+    const iconHtml = o.iconHtml || (o.iconKey && ctx.getSpriteSvg ? ctx.getSpriteSvg(o.iconKey) : "");
+    const costHtml = o.isSoaked
+      ? `<span class="bat-cost">Full</span>`
+      : `<span class="bat-cost">${esc(o.cost)}⚡</span>`;
+    return `<button type="button" class="${cls}" data-action="apply-plot-action" data-plot-id="${esc(o.plotId)}" data-kind="${esc(o.kind)}" aria-label="${esc(o.ariaLabel || o.label)}" title="${esc(o.title || o.ariaLabel || o.label)}" ${isDisabled ? "disabled" : ""}><span class="bat-icon">${iconHtml}</span><span class="bat-lbl">${esc(o.label)}</span>${costHtml}</button>`;
+  }
+
   window.PURR_UI_PILLS = {
     init(c) { ctx = c; },
     shortSeasonRange,
@@ -144,6 +194,8 @@
     renderRotationPill,
     renderCrowdPill,
     renderPillLegend,
-    formatActionCost
+    formatActionCost,
+    formatWeatherBlock,
+    renderBedActionTile
   };
 })();

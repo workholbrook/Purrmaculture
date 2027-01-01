@@ -361,9 +361,18 @@
 
     ctx.withTx(() => {
       if (ctx.getFlag("compost_curing", "0") === "1") {
-        ctx.setFlag("compost_curing", "0");
-        ctx.setFlag("compost_ready", "1");
-        recapNotes.push("Cedar Compost finished curing overnight! Tap Gather Compost in the Yard.");
+        const rawLeft = ctx.getIntFlag("compost_days_left", 0);
+        const daysLeft = rawLeft > 0 ? rawLeft : 1;
+        const nextLeft = Math.max(0, daysLeft - 1);
+        if (nextLeft <= 0) {
+          ctx.setFlag("compost_curing", "0");
+          ctx.setFlag("compost_ready", "1");
+          ctx.setFlag("compost_days_left", "0");
+          recapNotes.push("Cedar Compost finished curing overnight! Tap Gather Compost in the Yard.");
+        } else {
+          ctx.setFlag("compost_days_left", String(nextLeft));
+          ctx.setFlag("compost_ready", "0");
+        }
       }
       for (const k of resetFlags) ctx.setFlag(k, "0");
 

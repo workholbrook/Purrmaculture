@@ -6,8 +6,8 @@
 [![Playtesting Guide](https://img.shields.io/badge/Join%20Playtest-Guide%20%26%20Feedback-b45309?style=for-the-badge)](./PLAYTESTING.md)
 
 * **Play in Your Browser:** [https://workholbrook.github.io/Purrmacutlure/?hl=en-US](https://workholbrook.github.io/Purrmacutlure/?hl=en-US) *(Works on phone and desktop, saves automatically)*
-* **Current Playtest Build:** `v6.4.0-spring-mvp` (14-Day Spring Season 1, see [Changelog](./changelog.html) & [Privacy Policy](./privacy.html))
-* **Coming Soon:** Public Pay-What-You-Want release on itch.io
+* **Current Playtest Build:** `v6.5.0-spring-mvp` (14-Day Spring Season 1, see [Changelog](./changelog.html), [Growing Guide](./growing-guide.html) & [Privacy Policy](./privacy.html))
+* **Coming Soon:** Offline app support (`v6.6.0`), Season 1 Story Finale (`v6.7.0`), and public Pay-What-You-Want release on itch.io (`v1.0.0`)
 
 ---
 

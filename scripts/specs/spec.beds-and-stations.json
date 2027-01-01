@@ -1,0 +1,33 @@
+{
+  "pack": "beds-and-stations",
+  "category": "station",
+  "input": "./assets/raw/beds-and-stations-4x3.png",
+  "output_dir": "./assets/sprites/stations",
+  "atlas": "./assets/sprites/stations/atlas.beds-and-stations.json",
+  "qa_contact": "_qa-beds-and-stations-contact.png",
+  "cache_version": "650",
+  "grid": { "rows": 3, "cols": 4 },
+  "padding_px": 4,
+  "min_area_px": 2,
+  "max_attach_dist_ratio": 0.08,
+  "defaultAnchorX": 0.5,
+  "defaultAnchorY": 0.9,
+  "defaultTags": ["station", "bed", "v650"],
+  "sprites": [
+    { "key": "bed_broken", "row": 0, "col": 0, "tags": ["bed", "state"] },
+    { "key": "bed_weedy", "row": 0, "col": 1, "tags": ["bed", "state"] },
+    { "key": "bed_fixed", "row": 0, "col": 2, "tags": ["bed", "state"] },
+    { "key": "bed_mulched", "row": 0, "col": 3, "tags": ["bed", "state"] },
+    { "key": "bed_cold_frame", "row": 1, "col": 0, "tags": ["bed", "upgrade"] },
+    { "key": "bed_cold_frame_vented", "row": 1, "col": 1, "tags": ["bed", "upgrade", "vented"] },
+    { "key": "bed_trellis", "row": 1, "col": 2, "tags": ["bed", "upgrade"] },
+    { "key": "bed_shade_cloth", "row": 1, "col": 3, "tags": ["bed", "upgrade"] },
+    { "key": "station_compost_bin", "row": 2, "col": 0, "tags": ["station", "compost"] },
+    { "key": "station_fire_pit", "row": 2, "col": 1, "tags": ["station", "biochar"] },
+    { "key": "station_bird_feeder", "row": 2, "col": 2, "tags": ["station", "feeder"] },
+    { "key": "station_berry_patch", "row": 2, "col": 3, "tags": ["station", "berry"] }
+  ],
+  "aliases": {
+    "cold_frame": "bed_cold_frame"
+  }
+}

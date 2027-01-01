@@ -3,9 +3,9 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "6.4.0-spring-mvp";
-  const APP_VERSION_SHORT = "6.4.0";
-  const SCHEMA_VERSION = "6.4";
+  const APP_VERSION = "6.5.0-spring-mvp";
+  const APP_VERSION_SHORT = "6.5.0";
+  const SCHEMA_VERSION = "6.5";
   const REGION_ID = "midwest-6a";
   const GLOBAL_MIN_CLAY_PCT = 15;
   const DAILY_FORAGE_CAP = 5;
@@ -163,6 +163,43 @@
 
   // US-4.53: Strictly player-facing release notes (zero internal IDs, filenames, or dev jargon)
   const RELEASE_NOTES = {
+    "6.5.0-spring-mvp": {
+      version: "6.5.0",
+      title: "What's New in v6.5.0",
+      subtitle: "Cat Crew Customizer, Multi-Day Compost & New Art",
+      highlights: [
+        {
+          iconType: "sprite",
+          iconKey: "cat_hope",
+          title: "Customize Your Cats",
+          blurb: "Pick names, pronouns, and coats anytime (thanks, Jeremy Porter!)."
+        },
+        {
+          iconType: "sprite",
+          iconKey: "station_compost_bin",
+          title: "1 to 3 Day Compost Curing",
+          blurb: "Larger balanced batches yield more and take longer to cure."
+        },
+        {
+          iconType: "sprite",
+          iconKey: "crop_pole_bean",
+          title: "Climbing Pole Beans",
+          blurb: "A new warm-season bean joins your Spring garden seed catalog."
+        },
+        {
+          iconType: "sprite",
+          iconKey: "bed_cold_frame",
+          title: "Illustrated Beds & Stations",
+          blurb: "New hand-inked beds, weeds, salvage tools, and sunlit intro scenes."
+        },
+        {
+          iconType: "sprite",
+          iconKey: "station_bird_feeder",
+          title: "Parchment Morning Dispatch",
+          blurb: "Wake up to a warm paper-style morning note with your daily chores."
+        }
+      ]
+    },
     "6.4.0-spring-mvp": {
       version: "6.4.0",
       title: "What's New in v6.4.0",
@@ -286,7 +323,8 @@
   const RELEASE_NOTES_LIST = [
     Object.assign({ id: "6.3.0-spring-mvp", anchorId: "v6-3-0" }, RELEASE_NOTES["6.3.0-spring-mvp"]),
     Object.assign({ id: "6.3.1-spring-mvp", anchorId: "v6-3-1" }, RELEASE_NOTES["6.3.1-spring-mvp"]),
-    Object.assign({ id: "6.4.0-spring-mvp", anchorId: "v6-4-0" }, RELEASE_NOTES["6.4.0-spring-mvp"])
+    Object.assign({ id: "6.4.0-spring-mvp", anchorId: "v6-4-0" }, RELEASE_NOTES["6.4.0-spring-mvp"]),
+    Object.assign({ id: "6.5.0-spring-mvp", anchorId: "v6-5-0" }, RELEASE_NOTES["6.5.0-spring-mvp"])
   ];
 
   // SemVer comparator: compares numeric major.minor.patch; pre-release suffixes (e.g. 6.2.0-c2b) rank older than clean releases

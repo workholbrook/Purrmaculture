@@ -60,6 +60,8 @@
         `<polygon points="27.5,13 25.4,${s.earTipX === 9 ? 5.5 : 6.8} 22,11" fill="${s.earIn}" opacity="${s.earInOp}"/>`
       : "";
     const bib = s.bib ? `<path d="${s.bib}" fill="${s.bibCol}"/>` : "";
+    const mask = s.mask ? `<path d="${s.mask}" fill="${s.maskCol}"/>` : "";
+    const patches = (s.patches || []).map((p) => `<path d="${p.d}" fill="${p.col}"/>`).join("");
     const stripes = (s.stripes || [])
       .map((d, idx) => `<path d="${d}" stroke="${s.stripeCol}" stroke-width="${idx === 0 ? 1.3 : 1.2}" stroke-linecap="round"/>`)
       .join("");
@@ -69,7 +71,7 @@
       `<polygon points="30,15 ${36 - s.earTipX},${s.earTipX === 9 ? 2 : 4} 20,11" fill="${s.ear}"/>` +
       innerEars +
       `<circle cx="18" cy="${s.headY}" r="${s.headR}" fill="${s.head}"/>` +
-      bib + stripes +
+      patches + bib + mask + stripes +
       `<ellipse cx="18" cy="24.5" rx="${s.muzzleRx}" ry="${s.muzzleRy}" fill="${s.muzzleCol}"/>` +
       `<circle cx="${s.eyeLx}" cy="${s.eyeY}" r="${s.eyeR}" fill="${s.eyeCol}"/>` +
       `<circle cx="${s.eyeRx}" cy="${s.eyeY}" r="${s.eyeR}" fill="${s.eyeCol}"/>` +
@@ -77,6 +79,14 @@
       `<circle cx="${(s.eyeRx + 0.2).toFixed(1)}" cy="${s.eyeY}" r="${s.pupilR}" fill="${s.pupilCol}"/>` +
       `<polygon points="18,${s.noseY} 16.4,${noseTop} 19.6,${noseTop}" fill="${s.noseCol}"/>`
     );
+  }
+
+  function renderCatForRow(key, catRow) {
+    const CR = (ctx && ctx.CREW) || (typeof window !== "undefined" ? window.PURR_CREW : null);
+    if (CR && CR.getCoatSpecForRow && catRow) {
+      return renderCatSvg(key, CR.getCoatSpecForRow(catRow));
+    }
+    return renderCatSvg(key, CAT_SPECS[key] || CAT_SPECS.cat_hope);
   }
 
   const CRITTER_COLORS = {
@@ -178,11 +188,37 @@
     item_tea:
       `<rect x="7" y="13" width="18" height="15" rx="4" fill="#15803d"/>` +
       `<path d="M25 16 C30 16, 30 24, 25 24" stroke="#15803d" stroke-width="2.5" fill="none"/>` +
-      `<path d="M13 10 Q15 6 13 4 M19 10 Q21 6 19 4" stroke="#64748b" stroke-width="1.5" fill="none"/>`
+      `<path d="M13 10 Q15 6 13 4 M19 10 Q21 6 19 4" stroke="#64748b" stroke-width="1.5" fill="none"/>`,
+    ui_water_drop:
+      `<path d="M18 4 C13 12, 8 18, 8 23 a10 10 0 0 0 20 0 C28 18, 23 12, 18 4 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.8" stroke-linejoin="round"/>` +
+      `<path d="M13 21 c0-3 2-6 4-8" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>`,
+    wx_sun_hours:
+      `<circle cx="18" cy="18" r="7" fill="#facc15" stroke="#d97706" stroke-width="1.6"/>` +
+      `<path d="M18 4v4M18 28v4M4 18h4M28 18h4M8 8l3 3M25 25l3 3M28 8l-3 3M11 25l-3 3" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>`,
+    wx_sunny_morning:
+      `<circle cx="18" cy="19" r="7" fill="#fde047" stroke="#f59e0b" stroke-width="1.4"/>` +
+      `<path d="M6 25 Q12 18 18 23 Q24 18 30 25 Z" fill="#fed7aa" stroke="#ea580c" stroke-width="1.2"/>`,
+    wx_partly_cloudy:
+      `<circle cx="14" cy="14" r="5.5" fill="#facc15" stroke="#d97706" stroke-width="1.2"/>` +
+      `<path d="M11 26 h15 a4.5 4.5 0 0 0 0-9 a6 6 0 0 0-11-2 a4 4 0 0 0-4 11 Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3"/>`,
+    wx_cloudy:
+      `<path d="M9 25 h18 a5 5 0 0 0 0-10 a6.5 6.5 0 0 0-12-2 a4.5 4.5 0 0 0-6 12 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.4"/>`,
+    wx_rain:
+      `<path d="M9 20 h18 a5 5 0 0 0 0-10 a6 6 0 0 0-12-2 a4 4 0 0 0-6 12 Z" fill="#94a3b8" stroke="#475569" stroke-width="1.3"/>` +
+      `<path d="M13 24l-2 5M18 24l-2 5M23 24l-2 5" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>`,
+    wx_mist:
+      `<circle cx="18" cy="17" r="7" fill="#fde68a" opacity="0.7"/>` +
+      `<path d="M6 16 Q12 13 18 16 T30 16 M6 21 Q12 18 18 21 T30 21" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>`,
+    wx_frost:
+      `<path d="M18 5v26M7 11l22 14M29 11L7 25" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>`,
+    wx_breezy:
+      `<path d="M5 15 h17 a3 3 0 1 0-3-3 M5 21 h13 a2.5 2.5 0 1 1-2.5 2.5" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>` +
+      `<ellipse cx="14" cy="11" rx="3" ry="1.6" fill="#4ade80"/>`
   };
   STATIC_SPRITES.item_leaves = STATIC_SPRITES.item_dry_leaves;
   STATIC_SPRITES.item_compost = STATIC_SPRITES.compost;
   STATIC_SPRITES.item_biochar = STATIC_SPRITES.biochar;
+  STATIC_SPRITES.water_drop = STATIC_SPRITES.ui_water_drop;
 
   // Rule of 3: Data-driven bird sprite registry for Bird Feeder & weather banners (US-4.14)
   const BIRD_SPECS = {
@@ -243,7 +279,11 @@
 
   function getSpriteSvg(key) {
     const k = key || "crop_empty";
-    if (CAT_SPECS[k]) return renderCatSvg(k, CAT_SPECS[k]);
+    if (CAT_SPECS[k]) {
+      const CR = (ctx && ctx.CREW) || (typeof window !== "undefined" ? window.PURR_CREW : null);
+      const liveSpec = (CR && CR.getCoatSpecForKey) ? CR.getCoatSpecForKey(k) : null;
+      return renderCatSvg(k, liveSpec || CAT_SPECS[k]);
+    }
     if (BIRD_SPECS[k]) return renderBirdSvg(k, BIRD_SPECS[k]);
     if (k.startsWith("critter_")) {
       const fill = CRITTER_COLORS[k] || "#92400e";
@@ -388,9 +428,20 @@
     moon: `<path d="M12.6 10.3A5.5 5.5 0 0 1 5.7 3.4a5.5 5.5 0 1 0 6.9 6.9Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>`,
     system: `<rect x="2" y="2.8" width="12" height="8.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 13.4h5M8 11.2v2.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>`,
     chop_clippers: `<path d="M2.5 4.2l4.2 3.8-4.2 3.8M3.2 4.8L8.8 8l-5.6 3.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="2.5" cy="4.2" r="1.1" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="2.5" cy="11.8" r="1.1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M12.2 13.5V9.2c0-1.6-.9-2.8-2.2-3.4M12.2 9.4c1-.5 1.8-1.4 2-2.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>`,
-    water_drop: `<path d="M8 2.2C5.9 5.3 4 7.7 4 9.8a4 4 0 0 0 8 0c0-2.1-1.9-4.5-4-7.6Z" fill="currentColor" opacity="0.24" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`,
+    water_drop: `<path d="M8 2.2C5.9 5.3 4 7.7 4 9.8a4 4 0 0 0 8 0c0-2.1-1.9-4.5-4-7.6Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.2 9.4c0-1.2.8-2.4 1.5-3.3" fill="none" stroke="#e0f2fe" stroke-width="1.1" stroke-linecap="round"/>`,
     watering_can: `<path d="M5 6.5h6.5a1 1 0 0 1 1 1v4.8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6.5Z" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.2 6.5V4.8a2 2 0 0 1 4 0v1.7M5 8.5L2.4 6.2M1.8 5.6l1.4-1.2M12.5 8h1.1a1.2 1.2 0 0 1 0 2.4h-1.1" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>`
   };
+
+  function getWeatherSpriteKey(weatherKey, headline) {
+    const raw = `${weatherKey || ""} ${headline || ""}`.toLowerCase();
+    if (raw.includes("frost")) return "wx_frost";
+    if (raw.includes("rain") || raw.includes("shower")) return "wx_rain";
+    if (raw.includes("mist") || raw.includes("fog")) return "wx_mist";
+    if (raw.includes("wind") || raw.includes("breeze")) return "wx_breezy";
+    if (raw.includes("overcast") || (raw.includes("cloudy") && !raw.includes("partly"))) return "wx_cloudy";
+    if (raw.includes("partly")) return "wx_partly_cloudy";
+    return "wx_sunny_morning";
+  }
 
   function getMicroIconSvg(key) {
     const body = MICRO_ICONS[key] || MICRO_ICONS.spark;
@@ -400,8 +451,10 @@
   window.PURR_SPRITES = {
     init(c) { ctx = c; },
     getSpriteSvg,
+    renderCatForRow,
     getSceneSvg,
     getBirdSpriteKey,
+    getWeatherSpriteKey,
     getMicroIconSvg
   };
 })();

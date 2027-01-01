@@ -16,38 +16,35 @@
     const card = cards[introStep];
     const dotsHtml = cards.map((_, i) => `<span class="intro-dot ${i === introStep ? "active" : ""}"></span>`).join("");
 
+    const CR = (ctx && ctx.CREW) || (typeof window !== "undefined" ? window.PURR_CREW : null);
+    const fmt = (s) => (CR && CR.formatCrewText) ? CR.formatCrewText(s) : String(s || "");
     let innerHtml = "";
     if (card.isThemePicker) {
       innerHtml = `
-        <div class="scene-banner">
+        <div class="scene-banner intro-compact-banner">
           <div class="scene-art">${ctx.getSceneSvg(card.scene)}</div>
-          <div>
-            <span class="badge amber u-mb-4">${esc(card.badge)}</span>
-            <div class="u-title-md">${esc(card.subtitle)}</div>
-          </div>
+          <div><span class="badge amber u-mb-4">${esc(card.badge)}</span><div class="u-title-md">${esc(card.subtitle)}</div></div>
         </div>
         <div class="theme-intro-wrap">${ctx.renderThemeSelector ? ctx.renderThemeSelector("intro") : ""}</div>
         <div class="text-size-intro-wrap">${ctx.renderTextSizeSelector ? ctx.renderTextSizeSelector("intro") : ""}</div>
+        <button type="button" class="act-btn secondary compact u-full u-mt-6" data-action="open-cat-customizer" data-from="intro">Customize Your Cats (Optional)</button>
         <p class="u-body modal-intro-tight">${esc(card.body)}</p>
       `;
     } else if (card.isCrewGrid) {
-      innerHtml = `<div class="intro-cat-grid">${ctx.SPRING.cats.map((c) => `
-        <div class="intro-cat-card">
-          <span class="sprite-box lg u-mx-auto">${ctx.getSpriteSvg(c.sprite_key)}</span>
-          <div class="u-name-sm">${esc(c.name)} (${c.age_years}y)</div>
-          <div class="card-sub">${esc(c.role_title)}</div>
-        </div>
-      `).join("")}</div>`;
+      const stageHtml = (CR && CR.renderPorchStage)
+        ? CR.renderPorchStage({ sceneSrc: card.sceneImg, alt: "Sunlit East Porch with your four cats" })
+        : `<div class="intro-cat-grid"></div>`;
+      innerHtml = `${stageHtml}<p class="u-body modal-intro-tight">${esc(fmt(card.subtitle))}</p>`;
+    } else if (card.sceneImg) {
+      innerHtml = `
+        <div class="intro-scene-frame"><img class="intro-scene-img" src="${esc(card.sceneImg)}" alt="${esc(card.title)}" decoding="async"/></div>
+        <div class="u-mt-6"><span class="badge amber u-mb-4">${esc(card.badge)}</span><div class="u-title-md">${esc(fmt(card.subtitle))}</div></div>
+        <p class="u-body modal-intro-tight">${esc(fmt(card.body))}</p>
+      `;
     } else {
       innerHtml = `
-        <div class="scene-banner">
-          <div class="scene-art">${ctx.getSceneSvg(card.scene)}</div>
-          <div>
-            <span class="badge amber u-mb-4">${esc(card.badge)}</span>
-            <div class="u-title-md">${esc(card.subtitle)}</div>
-          </div>
-        </div>
-        <p class="u-body">${esc(card.body)}</p>
+        <div class="scene-banner"><div class="scene-art">${ctx.getSceneSvg(card.scene)}</div><div><span class="badge amber u-mb-4">${esc(card.badge)}</span><div class="u-title-md">${esc(fmt(card.subtitle))}</div></div></div>
+        <p class="u-body">${esc(fmt(card.body))}</p>
       `;
     }
 
@@ -432,7 +429,8 @@
         <button class="act-btn ${largeTextOn ? "selected" : "secondary"}" data-action="toggle-large-text">Large Text: ${largeTextOn ? "On" : "Off"}</button>
         <button class="act-btn ${hapticsOn ? "selected" : "secondary"}" data-action="toggle-haptics">Haptic Vibration: ${hapticsOn ? "On" : "Off"}</button>
         <button class="act-btn ${wxFxOn ? "selected" : "secondary"}" data-action="toggle-weather-fx">Weather Effects: ${wxFxOn ? "On" : "Off"}</button>
-        <button class="act-btn secondary" data-action="open-whats-new">What's New (v${ctx.esc(ctx.APP_VERSION_SHORT || "6.4.0")})</button>
+        <button class="act-btn secondary" data-action="open-cat-customizer" data-from="settings">Customize Crew (Names, Coats &amp; Pronouns)</button>
+        <button class="act-btn secondary" data-action="open-whats-new">What's New (v${ctx.esc(ctx.APP_VERSION_SHORT || "6.5.0")})</button>
         <button class="act-btn secondary" data-action="open-planned-releases">Planned Releases &amp; Roadmap</button>
         <button class="act-btn secondary" data-action="replay-intro">Replay Intro</button>
         ${ctx.ENABLE_PLAYTEST_MODAL

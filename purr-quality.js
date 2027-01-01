@@ -84,7 +84,25 @@
     ITEM_CATMINT_SEED: "crop_catmint",
     ITEM_CREEPING_CHARLIE: "crop_creeping_charlie",
     ITEM_DAIKON: "crop_daikon",
-    ITEM_DAIKON_SEED: "crop_daikon"
+    ITEM_DAIKON_SEED: "crop_daikon",
+    ITEM_CARROT: "crop_carrot",
+    ITEM_CARROT_SEED: "crop_carrot",
+    ITEM_SNAP_BEAN: "crop_bush_bean",
+    ITEM_DRY_BEAN: "crop_bush_bean",
+    ITEM_BEAN_SEED: "crop_bush_bean",
+    ITEM_POLE_SNAP_BEAN: "crop_pole_bean",
+    ITEM_DRY_POLE_BEAN: "crop_pole_bean",
+    ITEM_POLE_BEAN_SEED: "crop_pole_bean",
+    ITEM_SUMMER_SQUASH: "crop_summer_squash",
+    ITEM_SQUASH_SEED: "crop_summer_squash",
+    ITEM_GREEN_ONION: "crop_green_onion",
+    ITEM_ONION_SEED: "crop_green_onion",
+    ITEM_RASPBERRY: "crop_raspberry",
+    ITEM_RASPBERRY_START: "crop_raspberry",
+    ITEM_SUNFLOWER: "crop_sunflower",
+    ITEM_SUNFLOWER_SEED: "crop_sunflower",
+    ITEM_WATERING_CAN: "item_watering_can",
+    ITEM_WINDOW_PANE: "item_window_pane"
   };
 
   // Compostable Browns & Greens registries
@@ -106,27 +124,25 @@
     return COMPOST_POTENCY[Number(tier)] || COMPOST_POTENCY[2];
   }
 
-  // Locked US-3.26 mix matrix:
-  // 0G/0B -> invalid; all-G or all-B -> Tier 1 +1
-  // Mixed 1G+*, *+1B -> Tier 2 +1; 2G+2B, 2G+3B, 3G+2B -> Tier 2 +2; 3G+3B -> Tier 3 +3
+  // US-3.26 + US-3.29 multi-day curing: cureDays equals batch yield (0, 1, 2, or 3 days)
   function computeCompostBatch(greenCount, brownCount) {
     const g = Math.max(0, Math.min(3, Math.floor(Number(greenCount) || 0)));
     const b = Math.max(0, Math.min(3, Math.floor(Number(brownCount) || 0)));
     const total = g + b;
     if (total === 0) {
-      return { valid: false, tier: 0, yieldQty: 0, label: "Add at least 1 Green or Brown", g, b, total };
+      return { valid: false, tier: 0, yieldQty: 0, cureDays: 0, label: "Add at least 1 Green or Brown", g, b, total };
     }
     if (g === 0 || b === 0) {
       const m = getTierMeta(1);
-      return { valid: true, tier: 1, yieldQty: 1, tierLabel: m.label, cls: m.cls, g, b, total, label: "Low (+1)" };
+      return { valid: true, tier: 1, yieldQty: 1, cureDays: 1, tierLabel: m.label, cls: m.cls, g, b, total, label: "Low (+1)" };
     }
     if (g === 3 && b === 3) {
       const m = getTierMeta(3);
-      return { valid: true, tier: 3, yieldQty: 3, tierLabel: m.label, cls: m.cls, g, b, total, label: "Rich (+3)" };
+      return { valid: true, tier: 3, yieldQty: 3, cureDays: 3, tierLabel: m.label, cls: m.cls, g, b, total, label: "Rich (+3)" };
     }
     const y = Math.min(g, b);
     const m = getTierMeta(2);
-    return { valid: true, tier: 2, yieldQty: y, tierLabel: m.label, cls: m.cls, g, b, total, label: `Good (+${y})` };
+    return { valid: true, tier: 2, yieldQty: y, cureDays: y, tierLabel: m.label, cls: m.cls, g, b, total, label: `Good (+${y})` };
   }
 
   function resolveItemId(baseId, tier) {

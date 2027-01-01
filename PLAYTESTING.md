@@ -1,8 +1,8 @@
 # Purrmaculture Playtesting Guide
 
-Thank you for helping test **Purrmaculture (14-Day Spring Season 1, v6.4.0-spring-mvp)**! Your feedback directly shapes our upcoming public Pay-What-You-Want itch.io release.
+Thank you for helping test **Purrmaculture (14-Day Spring Season 1, v6.5.0-spring-mvp)**! This solo indie game is shaped directly by your playtest notes for our upcoming public Pay-What-You-Want itch.io release.
 
-See what changed in the **[Changelog](./changelog.html)** (including **graded Low / Good / Rich Compost** and **tiered Beyond-the-Yard daily forage caps**: 3/day scaling up to 5/day near perimeter, 1/day deep outing), pick your Theme and Standard / Large Text size on the opening Intro screen, and review our zero-tracking **[Privacy Policy](./privacy.html)** anytime. Pick the track below that fits your comfort level.
+See what changed in the **[Changelog](./changelog.html)** (including **optional cat personalization**, **1 to 3 day compost curing**, **retuned Spring XP**, **Pole Beans**, **Parchment Morning Dispatch**, and **new illustrated scenes & beds**), pick your Theme and Standard / Large Text size on the opening Intro screen, and review our zero-tracking **[Privacy Policy](./privacy.html)** anytime. Pick the track below that fits your comfort level.
 
 ---
 

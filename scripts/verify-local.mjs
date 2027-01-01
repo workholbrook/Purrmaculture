@@ -154,6 +154,7 @@ function loadGameRuntime() {
     "spring-data.js",
     "spring-story-expansion.js",
     "purr-config.js",
+    "purr-crew.js",
     "db.js",
     "db-schema.js"
   ];

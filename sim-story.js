@@ -143,9 +143,9 @@
   function getStage1OutsideCap() {
     const row = ctx.qOne("SELECT level FROM skill_buckets WHERE bucket_id = 'BUCKET_GUILDS'");
     const lvl = row ? (Number(row.level) || 1) : 1;
-    if (lvl >= 6) return { cap: 5, level: lvl, nextLevel: 0 };
-    if (lvl >= 4) return { cap: 4, level: lvl, nextLevel: 6 };
-    return { cap: 3, level: lvl, nextLevel: 4 };
+    if (lvl >= 5) return { cap: 5, level: lvl, nextLevel: 0 };
+    if (lvl >= 3) return { cap: 4, level: lvl, nextLevel: 5 };
+    return { cap: 3, level: lvl, nextLevel: 3 };
   }
 
   function getOutsideForageState() {

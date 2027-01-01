@@ -247,6 +247,14 @@
       [0,"COMMON",22,["SEED"],["PS","NS","BF"],["Sp"],1], [1,0,"FRAGILE",42,1,2,["RH"]], [1,3,5,84,0],
       { cultivated:true, wild:false, forageOnly:false, soilBuilder:true, coverCrop:false, tags:["warm_season","n_fixer","three_sisters","spring_pool"] }],
 
+    ["POLE_BEAN", "Pole Bean", "Kentucky Wonder Pole Bean", "Fabaceae", "Legume", "Warm Climbing Nitrogen-Fixer", "PRIMARY",
+      0, 0, 0, [2.5,-1.5,-1.5,-5], [25,45,45,52,45], [6,9,[0,1,2,4,6,9]], ["UPGRADE",2,5],
+      ["POLE_BEAN_SEED", [["POLE_SNAP_BEAN",2]], [["DRY_POLE_BEAN",2],["POLE_BEAN_SEED",2,0]]],
+      ["WARM_SP_SU",0,0,"FROST_KILL"], [["SWEET_CORN","SUMMER_SQUASH","CUCUMBER","CARROT","MARIGOLD"],["GREEN_ONION","FENNEL","KALE"]],
+      ["crop_pole_bean", "Climbing warm-season legume that fixes nitrogen and sets tender pods along a stake or trellis. Complements compact bush beans once outdoor frost passes."],
+      [0,"COMMON",22,["SEED"],["PS","NS","BF"],["Sp"],1], [1,0,"FRAGILE",44,1,2,["RH"]], [1,3,5,84,0],
+      { cultivated:true, wild:false, forageOnly:false, soilBuilder:true, coverCrop:false, tags:["warm_season","n_fixer","three_sisters","spring_pool","climber"] }],
+
     ["SUMMER_SQUASH", "Squash", "Zucchini Summer Squash", "Cucurbitaceae", "Fruiting", "Shading Living-Mulch Vine", "PRIMARY",
       0, 0, 0, [-2.5,-2.0,-2.0,-6], [48,48,48,48,52], [5,8,[0,1,2,3,5,8]], ["TRADE_OFF",1,4],
       ["SQUASH_SEED", [["SUMMER_SQUASH",2]], [["SUMMER_SQUASH",2],["SQUASH_SEED",2,0]]],

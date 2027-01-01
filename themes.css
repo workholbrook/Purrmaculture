@@ -489,5 +489,9 @@ body.large-text .ov-callout {
 :root[data-theme="dark"] .wn-icon-box { background: #193122; border-color: #40925c; color: #9df0b8; }
 :root[data-theme="dark"] .wn-highlight-title { color: var(--ink); }
 :root[data-theme="dark"] .wn-highlight-blurb { color: #d6cbb9; }
+:root[data-theme="dark"] .parchment-dispatch { background: #262018; border-color: #7c6240; color: #f5ead8; }
+:root[data-theme="dark"] .parchment-masthead { color: #e6c690; border-color: #5a462d; }
+:root[data-theme="dark"] .cust-custom-box, :root[data-theme="dark"] .cust-swatch-btn { background: #26201a; border-color: var(--border); color: var(--ink); }
+:root[data-theme="dark"] .cust-name-input { background: #1e1914; color: var(--ink); border-color: var(--border); }
 
 

@@ -218,6 +218,16 @@
     register("open-night-sleep", () => api.openNightSleepStep());
     register("confirm-morning", () => api.confirmAdvanceToMorning());
     register("finish-morning", () => api.finishMorningModal());
+
+    register("open-cat-customizer", (el) => api.openCatCustomizer && api.openCatCustomizer(el.dataset.from || "settings", el.dataset.catId || "CAT_HOPE"));
+    register("cat-custom-select", (el) => api.custSelectCat && api.custSelectCat(el.dataset.catId));
+    register("cat-custom-pronouns", (el) => api.custSetPronouns && api.custSetPronouns(el.dataset.pronouns));
+    register("cat-custom-preset", (el) => api.custSetPreset && api.custSetPreset(el.dataset.preset));
+    register("cat-custom-toggle-mode", () => api.custToggleMode && api.custToggleMode());
+    register("cat-custom-part", (el) => api.custSetPart && api.custSetPart(el.dataset.part, el.dataset.val));
+    register("cat-custom-reset", () => api.custReset && api.custReset());
+    register("cat-custom-done", () => api.custDone && api.custDone());
+    registerChange("cat-custom-name", (el) => api.custSetName && api.custSetName(el.value));
   }
 
   function bind(api) {

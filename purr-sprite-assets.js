@@ -7,7 +7,16 @@
     bird_blue_jay: "bird_bluejay",
     critter_chipmunk: "critter_chipmunk_alert",
     critter_squirrel: "critter_squirrel_sit",
-    critter_turtle: "critter_box_turtle"
+    critter_turtle: "critter_box_turtle",
+    crop_beans: "crop_bush_bean_s3_mature",
+    crop_squash: "crop_summer_squash",
+    crop_onion: "crop_green_onion",
+    cold_frame: "bed_cold_frame",
+    compost: "station_compost_bin",
+    biochar: "station_fire_pit",
+    item_raspberry: "crop_raspberry",
+    item_raspberry_start: "crop_raspberry",
+    water_drop: "ui_water_drop"
   };
 
   let assetVersion = "";
