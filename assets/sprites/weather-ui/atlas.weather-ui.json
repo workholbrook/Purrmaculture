@@ -1,0 +1,197 @@
+{
+  "sheet": "./assets/raw/weather-ui-3x3.png",
+  "output_dir": "./assets/sprites/weather-ui/",
+  "cache_version": "650a",
+  "category": "ui",
+  "grid": {
+    "rows": 3,
+    "cols": 3
+  },
+  "coordinates_type": "pixels",
+  "estimated": false,
+  "source_width": 1024,
+  "source_height": 1024,
+  "detected_alpha": true,
+  "padding_px": 4,
+  "min_area_px": 2,
+  "slicing_method": "connected_components_with_cell_center_primary_and_proximity_merge",
+  "aliases": {
+    "water_drop": "ui_water_drop"
+  },
+  "sprites": [
+    {
+      "sprite_key": "wx_sunny_morning",
+      "file": "./assets/sprites/weather-ui/wx_sunny_morning.webp",
+      "row": 0,
+      "col": 0,
+      "x": 61,
+      "y": 82,
+      "w": 260,
+      "h": 217,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "weather",
+        "sky"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "wx_partly_cloudy",
+      "file": "./assets/sprites/weather-ui/wx_partly_cloudy.webp",
+      "row": 0,
+      "col": 1,
+      "x": 389,
+      "y": 91,
+      "w": 246,
+      "h": 193,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "weather",
+        "sky"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "wx_cloudy",
+      "file": "./assets/sprites/weather-ui/wx_cloudy.webp",
+      "row": 0,
+      "col": 2,
+      "x": 705,
+      "y": 117,
+      "w": 254,
+      "h": 155,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "weather",
+        "sky"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "wx_rain",
+      "file": "./assets/sprites/weather-ui/wx_rain.webp",
+      "row": 1,
+      "col": 0,
+      "x": 74,
+      "y": 405,
+      "w": 235,
+      "h": 229,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "weather",
+        "sky"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "wx_mist",
+      "file": "./assets/sprites/weather-ui/wx_mist.webp",
+      "row": 1,
+      "col": 1,
+      "x": 380,
+      "y": 407,
+      "w": 268,
+      "h": 211,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "weather",
+        "sky"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "wx_frost",
+      "file": "./assets/sprites/weather-ui/wx_frost.webp",
+      "row": 1,
+      "col": 2,
+      "x": 728,
+      "y": 391,
+      "w": 208,
+      "h": 243,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "weather",
+        "sky",
+        "frost"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "wx_breezy",
+      "file": "./assets/sprites/weather-ui/wx_breezy.webp",
+      "row": 2,
+      "col": 0,
+      "x": 70,
+      "y": 741,
+      "w": 243,
+      "h": 186,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "weather",
+        "sky",
+        "wind"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "wx_sun_hours",
+      "file": "./assets/sprites/weather-ui/wx_sun_hours.webp",
+      "row": 2,
+      "col": 1,
+      "x": 396,
+      "y": 717,
+      "w": 231,
+      "h": 232,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "weather",
+        "metric"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    },
+    {
+      "sprite_key": "ui_water_drop",
+      "file": "./assets/sprites/weather-ui/ui_water_drop.webp",
+      "row": 2,
+      "col": 2,
+      "x": 765,
+      "y": 731,
+      "w": 134,
+      "h": 206,
+      "estimated": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "tags": [
+        "ui",
+        "water",
+        "metric"
+      ],
+      "needs_manual_check": false,
+      "reason": ""
+    }
+  ]
+}
