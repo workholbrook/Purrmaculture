@@ -15,7 +15,8 @@
     compost: "station_compost_bin",
     biochar: "station_fire_pit",
     item_raspberry: "crop_raspberry",
-    item_raspberry_start: "crop_raspberry"
+    item_raspberry_start: "crop_raspberry",
+    water_drop: "ui_water_drop"
   };
 
   let assetVersion = "";

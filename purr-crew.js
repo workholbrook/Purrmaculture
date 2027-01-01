@@ -303,7 +303,7 @@
   // Reusable pure-CSS 4-zone porch stage (zero inline style= attributes)
   function renderPorchStage(opts) {
     const o = opts || {};
-    const sceneSrc = o.sceneSrc || "./assets/scenes/scene-intro-porch-stage.webp?v=650";
+    const sceneSrc = o.sceneSrc || "./assets/scenes/scene-intro-porch-stage.webp?v=650a";
     const esc = (ctx && ctx.esc) ? ctx.esc : (s) => String(s || "");
     const getSvg = (ctx && ctx.getSpriteSvg) ? ctx.getSpriteSvg : () => "";
     const crew = getCrewCache();

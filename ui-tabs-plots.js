@@ -212,7 +212,7 @@
 
       const collapsedSub = p.tested_today === 1
         ? `Water: ${ctx.getStoplightTier("water", p.water).label} &middot; Clay: ${ctx.getStoplightTier("clay", p.clay).label} &middot; Mulch ${ctx.roundOne(p.mulch_depth_inches)}"`
-        : `Untested today &middot; Mulch ${ctx.roundOne(p.mulch_depth_inches)}" &middot; Tap Soil Test`;
+        : `Untested today &middot; Mulch ${ctx.roundOne(p.mulch_depth_inches)}" &middot; Tap Test`;
 
       let bodyHtml = "";
       if (isExpanded) {
@@ -232,7 +232,7 @@
           `
           : `
             <div class="untested-soil-box">
-              <span><strong>Soil Hidden:</strong> Tap Soil Test in the top corner to check today's N-P-K, Water, and Clay.</span>
+              <span>Soil hidden. Tap <strong>Test</strong> above to check today's soil.</span>
               ${npkHelp}
             </div>
           `;
@@ -267,21 +267,19 @@
         const needsFlowerWater = slots.some((s) => s.crop_id !== "CROP_EMPTY" && !s.remnant_id && Number(s.growth_stage) === 4 && Number(s.watered_today) !== 1);
         const isSoaked = p.tested_today === 1 && Number(p.water) >= 95 && !needsFlowerWater;
         const hasWaterCan = ctx.getItemQty("ITEM_WATERING_CAN") > 0;
-        const wIconKey = hasWaterCan ? "watering_can" : "water_drop";
-        const wIconSvg = ctx.getMicroIconSvg ? ctx.getMicroIconSvg(wIconKey) : "";
-        const wAria = isSoaked ? "Bed is already soaked" : (hasWaterCan ? "Water bed with Salvaged Watering Can" : "Water bed");
         const wCost = ctx.calcCost(baseWaterCost, "heavy");
-        const bedActions = `
-          <div class="btn-row">
-            <button class="act-btn compact bed-action-btn" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="water" aria-label="${wAria}" title="${wAria}" ${isSoaked ? "disabled" : ""}>${isSoaked ? "Soaked" : `<span class="bed-water-icon" data-water-icon="${wIconKey}">${wIconSvg}</span> &middot; ${wCost}⚡`}</button>
-            <button class="act-btn compact bed-action-btn" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="mulch" aria-label="Add Leaf Mulch (+Mulch, +OM)" title="Add Leaf Mulch (+Mulch, +OM)">${fmt({ label: "+Mulch +OM", resIcon: "item_dry_leaves", resQty: 1, haveQty: leavesHave, energyCost: ctx.calcCost(2, "heavy") })}</button>
-            <button class="act-btn compact bed-action-btn" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="compost" aria-label="Add Compost (+N, +P, +K, +OM, -Clay)" title="Add Compost (+N, +P, +K, +OM, -Clay)">${fmt({ label: "+NPK +OM -Clay", resIcon: "compost", resQty: 1, haveQty: compostHave, energyCost: ctx.calcCost(2, "soil") })}</button>
-            <button class="act-btn compact bed-action-btn" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="biochar" aria-label="Add Charged Biochar (+N, +P, +K, +OM, -Clay, holds moisture)" title="Add Charged Biochar (+N, +P, +K, +OM, -Clay, holds moisture)">${fmt({ label: "+OM -Clay +Hold", resIcon: "biochar", resQty: 1, haveQty: biocharHave, energyCost: ctx.calcCost(2, "soil") })}</button>
-            <button class="act-btn compact bed-action-btn" data-action="apply-plot-action" data-plot-id="${esc(p.plot_id)}" data-kind="wood_ash" aria-label="Add Wood Ash (+P, +K, -Clay)" title="Add Wood Ash (+P, +K, -Clay)">${fmt({ label: "+P +K -Clay", resIcon: "item_wood_ash", resQty: 1, haveQty: ashHave, energyCost: ctx.calcCost(1, "soil") })}</button>
+        const tile = ctx.renderBedActionTile;
+        const bedActions = tile ? `
+          <div class="bed-action-grid">
+            ${tile({ plotId: p.plot_id, kind: "water", label: isSoaked ? "Soaked" : "Water", iconKey: hasWaterCan ? "item_watering_can" : "ui_water_drop", cost: wCost, disabled: isSoaked, isSoaked, ariaLabel: isSoaked ? "Bed is already soaked" : (hasWaterCan ? "Water bed with Salvaged Watering Can" : "Water bed") })}
+            ${tile({ plotId: p.plot_id, kind: "mulch", label: "+Mulch", iconKey: "item_dry_leaves", cost: ctx.calcCost(2, "heavy"), isEmpty: leavesHave < 1, ariaLabel: "Add Leaf Mulch (+Mulch, +OM)" })}
+            ${tile({ plotId: p.plot_id, kind: "compost", label: "+NPK", iconKey: "station_compost_bin", cost: ctx.calcCost(2, "soil"), isEmpty: compostHave < 1, ariaLabel: "Add Compost (+N, +P, +K, +OM, -Clay)" })}
+            ${tile({ plotId: p.plot_id, kind: "biochar", label: "+Hold", iconKey: "station_fire_pit", cost: ctx.calcCost(2, "soil"), isEmpty: biocharHave < 1, ariaLabel: "Add Charged Biochar (+OM, -Clay, holds moisture)" })}
+            ${tile({ plotId: p.plot_id, kind: "wood_ash", label: "+PK", iconKey: "item_wood_ash", cost: ctx.calcCost(1, "soil"), isEmpty: ashHave < 1, ariaLabel: "Add Wood Ash (+P, +K, -Clay)" })}
           </div>
           ${bulkHtml}
           ${mulchHint}
-        `;
+        ` : "";
         const pCount = primarySlots.filter((s) => s.crop_id !== "CROP_EMPTY" && !s.remnant_id).length;
         const cCount = companionSlots.filter((s) => s.crop_id !== "CROP_EMPTY" && !s.remnant_id).length;
         bodyHtml = soilSection + prepNote + bedActions + `
@@ -298,7 +296,7 @@
 
       const soilTestControl = p.tested_today === 1
         ? `<span class="badge green">Tested &#x2713;</span>`
-        : `<button class="act-btn primary compact ${testPulse}" data-action="soil-test-plot" data-plot-id="${esc(p.plot_id)}">${fmt({ label: "Soil Test", energyCost: ctx.calcCost(1, "soil") })}</button>`;
+        : `<button class="act-btn primary compact ${testPulse}" data-action="soil-test-plot" data-plot-id="${esc(p.plot_id)}" aria-label="Run daily Soil Test" title="Run daily Soil Test">${fmt({ label: "Test", energyCost: ctx.calcCost(1, "soil") })}</button>`;
 
       // data-action="noop" prevents clicks inside .plot-head-actions from bubbling to toggle-plot
       const headerRight = `
@@ -315,9 +313,12 @@
         : (Number(p.mulch_depth_inches) || 0) >= 1 ? "bed_mulched" : "bed_fixed";
       html += `
         <div class="card plot-card ${prepBlocked ? "soil-prep-card" : ""}" data-plot-card-id="${esc(p.plot_id)}">
-          <div class="card-head plot-head-toggle" data-action="toggle-plot" data-plot-id="${esc(p.plot_id)}">
-            <div class="card-title-row u-min-w0"><span class="sprite-box sm">${ctx.getSpriteSvg(bedSpriteKey)}</span><div class="u-min-w0"><h3 class="card-title">${esc(p.name)}</h3><p class="card-sub">${collapsedSub}</p></div></div>
-            ${headerRight}
+          <div class="bed-head-grid" data-action="toggle-plot" data-plot-id="${esc(p.plot_id)}">
+            <span class="bed-head-sprite">${ctx.getSpriteSvg(bedSpriteKey)}</span>
+            <div class="bed-head-right">
+              <div class="bed-head-top"><h3 class="card-title">${esc(p.name)}</h3>${headerRight}</div>
+              <p class="card-sub bed-head-sub">${collapsedSub}</p>
+            </div>
           </div>
           ${guildBadges ? `<div class="u-chip-row u-mt-6">${guildBadges}</div>` : ""}
           ${!isExpanded ? `
@@ -406,13 +407,16 @@
         const bonusTxt = st.status === "MASTERED" ? `+${sk.l3_pct}%`
           : st.status === "LEARNING" ? `+${sk.l2_pct}%`
           : st.status === "UNLOCKED" ? `+${sk.l1_pct}%` : sk.gate_text;
+        const CR = (ctx && ctx.CREW) || (typeof window !== "undefined" ? window.PURR_CREW : null);
+        const descTxt = (CR && CR.formatCrewText) ? CR.formatCrewText(sk.desc) : sk.desc;
         return `
           <div class="crew-skill-row">
             <div>
               <strong>${esc(sk.name)}</strong>
               <span class="badge ${tone}">${esc(st.status === "READY_TO_UNLOCK" ? "Ready!" : st.status)}</span>
               <span class="badge neutral">${esc(bonusTxt)}</span>
-              <div class="card-sub">${esc(sk.desc)}</div>
+              <span class="badge blue">+2 Max ⚡</span>
+              <div class="card-sub">${esc(descTxt)}</div>
             </div>
             ${st.status === "READY_TO_UNLOCK" ? `<button class="act-btn primary compact pulse-target" data-action="unlock-skill" data-skill-id="${esc(sk.skill_id)}">Unlock</button>` : ""}
           </div>
@@ -425,7 +429,7 @@
             <div>
               <strong>${esc(forkMeta.shortLabel)}</strong>
               <span class="badge green">Team-Wide</span>
-              <span class="badge blue">+2 Max Energy</span>
+              <span class="badge blue">+2 Max ⚡</span>
               <div class="card-sub">${esc(forkMeta.desc)}</div>
             </div>
           </div>

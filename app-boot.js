@@ -204,6 +204,7 @@
       getSpriteSvg: SPR.getSpriteSvg,
       getSceneSvg: SPR.getSceneSvg,
       getBirdSpriteKey: SPR.getBirdSpriteKey,
+      getWeatherSpriteKey: SPR.getWeatherSpriteKey,
       getMicroIconSvg: SPR.getMicroIconSvg,
       renderPill: UI_PILLS.renderPill,
       renderWindowPill: UI_PILLS.renderWindowPill,
@@ -212,6 +213,8 @@
       renderRotationPill: UI_PILLS.renderRotationPill,
       renderCrowdPill: UI_PILLS.renderCrowdPill,
       formatActionCost: UI_PILLS.formatActionCost,
+      formatWeatherBlock: UI_PILLS.formatWeatherBlock,
+      renderBedActionTile: UI_PILLS.renderBedActionTile,
       showToast: UI_CORE.showToast,
       isModalOpen: UI_CORE.isModalOpen,
       openModal: UI_CORE.openModal,
@@ -384,7 +387,7 @@
   async function boot() {
     try {
       if (SPR_ASSETS && typeof SPR_ASSETS.attach === "function") {
-        SPR_ASSETS.attach({ esc: CFG.esc, version: "650" });
+        SPR_ASSETS.attach({ esc: CFG.esc, version: "650a" });
       }
       const ctx = buildSharedContext();
       wireModules(ctx);
@@ -395,16 +398,17 @@
       });
 
       const atlasUrls = [
-        "./assets/sprites/atlas.yard-critters.json?v=650",
-        "./assets/sprites/plants/atlas.day1-plants.json?v=650",
-        "./assets/sprites/botanical/atlas.botanical-extras.json?v=650",
-        "./assets/sprites/nightshades/atlas.nightshades.json?v=650",
-        "./assets/sprites/items/atlas.compost-items.json?v=650",
-        "./assets/sprites/soil/atlas.sown-soil.json?v=650",
-        "./assets/sprites/spring/atlas.spring-crops-groups.json?v=650",
-        "./assets/sprites/spring-extra/atlas.spring-crops-extra.json?v=650",
-        "./assets/sprites/weeds-salvage/atlas.weeds-and-salvage.json?v=650",
-        "./assets/sprites/stations/atlas.beds-and-stations.json?v=650"
+        "./assets/sprites/atlas.yard-critters.json?v=650a",
+        "./assets/sprites/plants/atlas.day1-plants.json?v=650a",
+        "./assets/sprites/botanical/atlas.botanical-extras.json?v=650a",
+        "./assets/sprites/nightshades/atlas.nightshades.json?v=650a",
+        "./assets/sprites/items/atlas.compost-items.json?v=650a",
+        "./assets/sprites/soil/atlas.sown-soil.json?v=650a",
+        "./assets/sprites/spring/atlas.spring-crops-groups.json?v=650a",
+        "./assets/sprites/spring-extra/atlas.spring-crops-extra.json?v=650a",
+        "./assets/sprites/weeds-salvage/atlas.weeds-and-salvage.json?v=650a",
+        "./assets/sprites/stations/atlas.beds-and-stations.json?v=650a",
+        "./assets/sprites/weather-ui/atlas.weather-ui.json?v=650a"
       ];
       const atlasPromise = (SPR_ASSETS && typeof SPR_ASSETS.loadAtlas === "function")
         ? Promise.all(atlasUrls.map((u) => SPR_ASSETS.loadAtlas(u)))

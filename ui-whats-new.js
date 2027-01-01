@@ -35,11 +35,14 @@
 
   function renderVersionSwitcher(activeVersion) {
     const esc = ctx.esc;
-    const list = getReleaseList().slice().reverse();
+    const list = getReleaseList().slice(-3).reverse();
     if (list.length <= 1) return "";
     return `
-      <div class="filter-row u-mb-8" role="group" aria-label="Release versions">
-        ${list.map((r) => `<button class="filter-pill ${r.version === activeVersion ? "active" : ""}" data-action="open-whats-new" data-version="${esc(r.version)}">v${esc(r.version)}</button>`).join("")}
+      <div class="filter-row wn-pill-bar u-mb-8" role="group" aria-label="Recent release versions">
+        ${list.map((r) => {
+          const isActive = r.version === activeVersion;
+          return `<button type="button" class="filter-pill ${isActive ? "active" : ""}" data-action="open-whats-new" data-version="${esc(r.version)}" aria-pressed="${isActive ? "true" : "false"}">v${esc(r.version)}</button>`;
+        }).join("")}
       </div>
     `;
   }
@@ -60,7 +63,7 @@
     const stepPill = (isCatchUp && total > 1)
       ? `<span class="badge amber">Update ${idx + 1} of ${total}</span> `
       : "";
-    const switcherHtml = isCatchUp ? "" : renderVersionSwitcher(rn.version);
+    const switcherHtml = renderVersionSwitcher(rn.version);
     const anchor = rn.anchorId || ("v" + String(rn.version || "").replace(/\./g, "-"));
 
     const ctaHtml = (isCatchUp && nextEntry)
@@ -70,13 +73,13 @@
     ctx.setModalReopen(null);
     ctx.openModal(rn.title, `
       ${switcherHtml}
-      <div class="u-mb-8">${stepPill}<span class="badge green">v${esc(rn.version)}</span> <strong class="u-name-sm">${esc(rn.subtitle)}</strong></div>
+      <div class="u-mb-8">${stepPill}<strong class="u-name-sm">${esc(rn.subtitle)}</strong></div>
       <div class="wn-highlight-list">${cardsHtml}</div>
       <div class="u-stack-sm u-mt-10">${ctaHtml}</div>
       <div class="privacy-link-row"><a class="privacy-link-subtle" href="./changelog.html#${esc(anchor)}" target="_blank" rel="noopener noreferrer">Full Patch &amp; Technical Details</a></div>
     `, true);
 
-    if (isCatchUp && ctx.setModalOnClose) {
+    if (ctx.setModalOnClose) {
       ctx.setModalOnClose(() => {
         catchUpQueue = [];
         catchUpIdx = 0;

@@ -73,7 +73,7 @@
       }
       const badgeCls = compostFixed ? "green" : "neutral";
       const badgeTxt = !compostFixed ? "Broken" : compostReady ? "Gather!" : "Ready";
-      const sub = !compostFixed ? "Rebuild cedar boards first." : compostReady ? "Batch finished curing! Gather Compost now." : "Mix up to 3 Browns + 3 Greens to craft quality compost.";
+      const sub = !compostFixed ? "Rebuild cedar boards." : compostReady ? "Batch ready to gather." : "Layer Browns + Greens.";
       const leafIcon = ctx.renderResIcon ? ctx.renderResIcon("group_browns") : "";
       const greenIcon = ctx.renderResIcon ? ctx.renderResIcon("group_greens") : "";
       const costChips = compostFixed && !compostReady ? `<div class="cost-chip-row compost-cost-chips"><span class="cost-inline">${leafIcon} ${leafQty}</span><span class="cost-inline">${greenIcon} ${greenQty}</span></div>` : "";
@@ -98,7 +98,10 @@
         html += `<div class="card priority-spotlight" data-yard-station="feeder"><div class="card-head"><div class="card-title-row"><span class="sprite-box">${ctx.getSpriteSvg("station_bird_feeder")}</span><div><h3 class="card-title">East Porch Bird Feeder</h3><p class="card-sub">Check morning weather &amp; seeds.</p></div></div><button class="act-btn primary compact ${pulse("feeder")}" data-action="check-feeder">${fmt({ label: "Check", energyCost: ctx.calcCost(1, "plan") })}</button></div></div>`;
       }
     } else {
-      html += `<div class="tip-banner weather-banner-row"><span class="bird-icon-inline">${ctx.getSpriteSvg(birdKey)}</span><span><strong>Weather:</strong> ${esc(ctx.getFlag("weather_headline", ""))} &middot; Sun ${esc(ctx.getFlag("weather_sun", "7"))}h &middot; Rain +${esc(ctx.getFlag("weather_rain", "0"))}%</span></div>`;
+      const frostActive = ctx.getFlag("season", "Spring") === "Spring" && ctx.getIntFlag("day", 1) <= 5;
+      html += ctx.formatWeatherBlock
+        ? ctx.formatWeatherBlock({ birdKey, weatherKey: ctx.getFlag("weather_key", ""), headline: ctx.getFlag("weather_headline", ""), sun: ctx.getFlag("weather_sun", "7"), rain: ctx.getFlag("weather_rain", "0"), frostActive })
+        : `<div class="tip-banner wx-visual-bar"><span class="wx-bird-portrait">${ctx.getSpriteSvg(birdKey)}</span><span>${esc(ctx.getFlag("weather_headline", ""))}</span></div>`;
     }
 
     const compostPromoted = trUnlocked && compostReady;
@@ -118,15 +121,18 @@
     if (trUnlocked && !compostPromoted) html += buildCompostCard();
 
     if (trUnlocked && totalDay >= 3) {
+      const bioStepBadge = bioDone ? "Done" : `${bioStage + 1}/3`;
       const bioChip = bioDone ? "Done" : bioStage === 0 ? "Idle" : bioStage === 1 ? `Lit ${bioActs}/4` : `Tended ${bioActs}/4`;
+      const lowFuel = bioStage === 0 && dryLeafOnlyQty < 2;
       const bioStepHtml = bioStage === 0
-        ? fmt({ label: "1/3 Light", resIcon: "item_dry_leaves", resQty: 2, haveQty: dryLeafOnlyQty, energyCost: ctx.calcCost(2, "heavy") })
+        ? fmt({ label: "Light", energyCost: ctx.calcCost(2, "heavy") })
         : bioStage === 1
-        ? fmt({ label: "2/3 Tend", energyCost: ctx.calcCost(1, "heavy") })
-        : fmt({ label: "3/3 Quench", energyCost: ctx.calcCost(2, "soil") });
+        ? fmt({ label: "Tend", energyCost: ctx.calcCost(1, "heavy") })
+        : fmt({ label: "Quench", energyCost: ctx.calcCost(2, "soil") });
       const stepLocked = (bioStage === 1 || bioStage === 2) && bioActs < 1;
       const bioHelp = fpCleared ? `<button class="help-btn" data-action="open-field-guide" data-guide-id="biochar" aria-label="Biochar Guide">?</button>` : "";
-      html += `<div class="card ${bioStage > 0 && bioActs >= 2 ? "priority-spotlight" : ""}" data-yard-station="fire_pit"><div class="card-head"><div class="card-title-row"><span class="sprite-box">${ctx.getSpriteSvg("station_fire_pit")}</span><div><h3 class="card-title">Fire Pit (Biochar)</h3><p class="card-sub">${!fpCleared ? "Clear stones to make Biochar." : "Wait 1-4 actions · Burnout at 5."}</p></div></div><div class="u-chip-row-tight"><span class="badge ${bioStage > 0 ? (bioActs >= 4 ? "red" : "amber") : "neutral"}">${esc(bioChip)}</span>${bioHelp}</div></div><div class="btn-row">${!fpCleared ? `<button class="act-btn primary ${pulse("clear_fire_pit")}" data-action="clear-fire-pit">${fmt({ label: "Clear Pit", energyCost: ctx.calcCost(2, "heavy") })}</button>` : `<button class="act-btn ${bioStage > 0 && !stepLocked ? "warn" : "primary"} ${pulse("step_biochar")}" data-action="step-biochar" ${bioDone || stepLocked ? "disabled" : ""}>${stepLocked ? "Wait 1 Action" : bioStepHtml}</button>`}</div></div>`;
+      const bioBtnCls = lowFuel ? "act-btn secondary bed-action-btn--empty" : `act-btn ${bioStage > 0 && !stepLocked ? "warn" : "primary"}`;
+      html += `<div class="card ${bioStage > 0 && bioActs >= 2 ? "priority-spotlight" : ""}" data-yard-station="fire_pit"><div class="card-head"><div class="card-title-row"><span class="sprite-box">${ctx.getSpriteSvg("station_fire_pit")}</span><div><h3 class="card-title">Fire Pit (Biochar)</h3><p class="card-sub">${!fpCleared ? "Clear stones for Biochar." : "Wait 1-4 · Burnout 5"}</p></div></div><div class="u-chip-row-tight"><span class="badge ${bioStage > 0 ? (bioActs >= 4 ? "red" : "amber") : "neutral"}">${esc(bioChip)}</span>${fpCleared && !bioDone ? `<span class="badge neutral">${esc(bioStepBadge)}</span>` : ""}${bioHelp}</div></div><div class="btn-row">${!fpCleared ? `<button class="act-btn primary ${pulse("clear_fire_pit")}" data-action="clear-fire-pit">${fmt({ label: "Clear Pit", energyCost: ctx.calcCost(2, "heavy") })}</button>` : `<button class="${bioBtnCls} ${pulse("step_biochar")}" data-action="step-biochar" aria-label="${lowFuel ? "Need 2 Dry Leaves to light Fire Pit" : bioStepHtml}" title="${lowFuel ? "Need 2 Dry Leaves to light Fire Pit" : ""}" ${bioDone || stepLocked || lowFuel ? "disabled" : ""}>${stepLocked ? "Wait 1 Action" : bioStepHtml}</button>`}</div></div>`;
     }
 
     const forageUsed = ctx.getIntFlag("daily_forage_scouts", 0);
@@ -239,8 +245,29 @@
 
     const Q = ctx.QUALITY;
     let htmlHerbHeaderShown = false;
-    html += `<div class="card"><h3 class="card-title">Backyard Stash</h3>`;
+    const renderGroups = [];
+    const groupByBase = new Map();
     for (const it of items) {
+      const isCompostTier = it.base_item_id === "ITEM_COMPOST" || it.item_id === "ITEM_COMPOST" || it.item_id === "ITEM_COMPOST_LOW" || it.item_id === "ITEM_COMPOST_HIGH";
+      const baseKey = isCompostTier ? "ITEM_COMPOST" : (it.base_item_id || "");
+      if (baseKey) {
+        if (!groupByBase.has(baseKey)) {
+          const g = { key: baseKey, lead: it, totalQty: 0, piles: [], isCompost: isCompostTier };
+          groupByBase.set(baseKey, g);
+          renderGroups.push(g);
+        }
+        const g = groupByBase.get(baseKey);
+        g.totalQty += Number(it.qty) || 0;
+        const tNum = Number(it.quality_tier) || (it.item_id === "ITEM_COMPOST_LOW" ? 1 : it.item_id === "ITEM_COMPOST_HIGH" ? 3 : 2);
+        const tMeta = Q && Q.getTierMeta ? Q.getTierMeta(tNum) : { label: "Good", cls: "okay" };
+        g.piles.push({ tier: tNum, label: tMeta.label, cls: tMeta.cls, qty: Number(it.qty) || 0 });
+      } else {
+        renderGroups.push({ key: it.item_id, lead: it, totalQty: Number(it.qty) || 0, piles: [], isCompost: false });
+      }
+    }
+    html += `<div class="card"><h3 class="card-title">Backyard Stash</h3>`;
+    for (const grp of renderGroups) {
+      const it = grp.lead;
       const tags = JSON.parse(it.tags_json || "{}");
       const isHerbCat = it.category === "Herb" || it.category === "Yard Herb";
       if (isHerbCat && !htmlHerbHeaderShown) {
@@ -248,8 +275,11 @@
         html += `<div class="stash-group-hdr"><span class="sprite-box sm">${ctx.getSpriteSvg("group_herbs")}</span><span>Herbs &amp; Wild Greens</span></div>`;
       }
       const tagBadges = [];
-      if (Q && (it.base_item_id === "ITEM_COMPOST" || it.item_id === "ITEM_COMPOST" || it.item_id === "ITEM_COMPOST_LOW" || it.item_id === "ITEM_COMPOST_HIGH")) {
-        tagBadges.push(Q.renderTierBadge(it.quality_tier || (it.item_id === "ITEM_COMPOST_LOW" ? 1 : it.item_id === "ITEM_COMPOST_HIGH" ? 3 : 2), true));
+      if (grp.piles.length) {
+        grp.piles.sort((a, b) => b.tier - a.tier);
+        for (const pl of grp.piles) {
+          tagBadges.push(`<span class="badge q-badge q-${esc(pl.cls)} is-compact">${esc(pl.label)} x${pl.qty}</span>`);
+        }
       }
       if (tags.cultivated) tagBadges.push(`<span class="badge green">Cultivated</span>`);
       if (tags.wild) tagBadges.push(`<span class="badge amber">Wild</span>`);
@@ -278,7 +308,7 @@
           <div class="u-media-row-tight u-min-w0">
             <span class="sprite-box sm">${ctx.getSpriteSvg(it.sprite_key)}</span>
             <div class="u-min-w0">
-              <strong>${esc(it.name)}</strong> <span class="badge neutral">x${it.qty}</span>
+              <strong>${esc(it.name)}</strong> <span class="badge neutral">x${grp.totalQty}</span>
               <div class="u-chip-row u-mt-2">${tagBadges.join("")}</div>
             </div>
           </div>

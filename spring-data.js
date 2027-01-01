@@ -22,7 +22,7 @@
         step: 2,
         badge: "An Absolute Travesty",
         scene: "intro_screens",
-        sceneImg: "./assets/scenes/scene-intro-travesty.webp?v=650",
+        sceneImg: "./assets/scenes/scene-intro-travesty.webp?v=650a",
         title: "The Humans Forgot the Garden",
         subtitle: "Glowing screens stole all their attention.",
         body: "Dinner bowls run late and the yard sits tangled. Four clever cats are taking charge to wake the living soil."
@@ -31,7 +31,7 @@
         step: 3,
         badge: "Meet Your Crew",
         scene: "intro_crew",
-        sceneImg: "./assets/scenes/scene-intro-porch-stage.webp?v=650",
+        sceneImg: "./assets/scenes/scene-intro-porch-stage.webp?v=650a",
         title: "Four Cats, Four Specialties",
         subtitle: "Each cat saves energy on their specialty and grows a skill tree.",
         isCrewGrid: true
@@ -40,7 +40,7 @@
         step: 4,
         badge: "Day 1 Kickoff",
         scene: "intro_feeder",
-        sceneImg: "./assets/scenes/scene-intro-first-light.webp?v=650",
+        sceneImg: "./assets/scenes/scene-intro-first-light.webp?v=650a",
         title: "First Light on the Porch",
         subtitle: "Watch before you dig.",
         body: "Check the Bird Feeder for weather, clear the yard edge to wake Dora, call Treegle to build Compost and Bed 1, and end Day 1 with Wet Food.",
@@ -677,7 +677,7 @@
         xp_to_learning: 35,
         xp_to_mastered: 140,
         gate_text: "1 Observe Pt (Spring)",
-        desc: "Doc loosens clay deeper with cover crops and gains +2 permanent Max Energy."
+        desc: "Loosens clay deeper with cover crops."
       },
       {
         skill_id: "SKILL_MULCH_RETENTION",
@@ -692,7 +692,7 @@
         xp_to_learning: 35,
         xp_to_mastered: 140,
         gate_text: "1 Energy Pt (Spring)",
-        desc: "Treegle improves mulch moisture savings and gains +2 permanent Max Energy."
+        desc: "Boosts mulch moisture savings."
       },
       {
         skill_id: "SKILL_ROOT_HANDLING",
@@ -707,7 +707,7 @@
         xp_to_learning: 35,
         xp_to_mastered: 140,
         gate_text: "1 Guilds Pt (Spring)",
-        desc: "Dora boosts guild planting survival and gains +2 permanent Max Energy."
+        desc: "Boosts guild planting survival."
       },
       {
         skill_id: "SKILL_YARD_PATTERNS",
@@ -722,7 +722,7 @@
         xp_to_learning: 35,
         xp_to_mastered: 140,
         gate_text: "1 Systems Pt (Spring)",
-        desc: "Hope sharpens yard planning resilience and gains +2 permanent Max Energy."
+        desc: "Sharpens yard planning resilience."
       },
       {
         skill_id: "SKILL_SOIL_DIAGNOSTICS",
@@ -737,7 +737,7 @@
         xp_to_learning: 80,
         xp_to_mastered: 200,
         gate_text: "1 Observe Pt (Summer+)",
-        desc: "Strengthens Doc's soil amendments and grants +2 permanent Max Energy."
+        desc: "Strengthens soil amendments."
       },
       {
         skill_id: "SKILL_HARDENING_OFF",
@@ -752,7 +752,7 @@
         xp_to_learning: 80,
         xp_to_mastered: 200,
         gate_text: "1 Energy Pt (Summer+)",
-        desc: "Protects Treegle's outdoor beds from heat and grants +2 permanent Max Energy."
+        desc: "Shields outdoor beds from heat."
       },
       {
         skill_id: "SKILL_COMPOST_TEA_DIP",
@@ -767,7 +767,7 @@
         xp_to_learning: 90,
         xp_to_mastered: 220,
         gate_text: "1 Guilds Pt (Summer+)",
-        desc: "Coats roots with living microbes on planting and grants Dora +2 Max Energy."
+        desc: "Coats roots with living microbes."
       },
       {
         skill_id: "SKILL_SAPLING_CARE",
@@ -782,7 +782,7 @@
         xp_to_learning: 100,
         xp_to_mastered: 250,
         gate_text: "1 Systems Pt (Autumn+)",
-        desc: "Supports fruit trees and perennial guilds, granting Hope +2 Max Energy."
+        desc: "Supports fruit trees and perennials."
       }
     ],
 

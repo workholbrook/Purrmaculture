@@ -1975,3 +1975,169 @@ body.large-text .scene-cat-sprite svg { width: 38px; height: 38px; }
 .sw-e-amber { background: #facc15; }
 .sw-e-sky { background: #38bdf8; }
 .sw-e-copper { background: #fb923c; }
+
+/* v6.5.0a Mobile UX Polish: Taller Intro Scenes, Dark Customizer, Weather Bar & Bed Grid */
+.intro-scene-frame { height: 218px; }
+body.large-text .intro-scene-frame { height: 184px; }
+.scene-stage { height: 222px; }
+body.large-text .scene-stage { height: 188px; }
+.scene-slot--hope { left: 9%; bottom: 27%; }
+.scene-slot--dora { left: 29%; bottom: 29%; }
+.scene-slot--treegle { left: 50%; bottom: 16%; }
+.scene-slot--doc { right: 11%; bottom: 18%; }
+
+/* Mid-tone neutral portrait backdrop so light & dark coats both pop */
+.cat-cust-portrait {
+  background: #6b7280;
+  border-color: #4b5563;
+}
+:root[data-theme="dark"] .cat-cust-tab,
+:root[data-theme="dark"] .cust-pill {
+  background: #2f2821;
+  color: #f4ece0;
+  border-color: #5c4f40;
+}
+:root[data-theme="dark"] .cat-cust-tab.is-active,
+:root[data-theme="dark"] .cust-pill.is-active {
+  background: #3d7d52;
+  color: #ffffff;
+  border-color: #5ca876;
+}
+:root[data-theme="dark"] .cust-swatch-btn {
+  background: #2f2821;
+  color: #f4ece0;
+  border-color: #5c4f40;
+}
+:root[data-theme="dark"] .cust-swatch-btn.is-active {
+  border-color: #6bc489;
+  box-shadow: 0 0 0 2px rgba(107, 196, 137, 0.35);
+}
+
+/* 2-Row Visual Weather Bar */
+.wx-visual-bar {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 8px 12px;
+}
+.wx-bird-portrait {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.wx-bird-portrait svg,
+.wx-bird-portrait img { width: 46px; height: 46px; object-fit: contain; display: block; }
+.wx-info-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.wx-row-top { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; }
+.wx-sky-icon { width: 22px; height: 22px; flex-shrink: 0; display: inline-flex; }
+.wx-sky-icon svg, .wx-sky-icon img { width: 22px; height: 22px; object-fit: contain; }
+.wx-temp { font-size: 0.96rem; font-weight: 800; line-height: 1.1; }
+.wx-cond { font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wx-row-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.wx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+:root[data-theme="dark"] .wx-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f4ece0;
+}
+.wx-pill--rain { color: #0369a1; }
+:root[data-theme="dark"] .wx-pill--rain { color: #7dd3fc; }
+.wx-pill--frost { color: #0284c7; }
+:root[data-theme="dark"] .wx-pill--frost { color: #bae6fd; }
+.wx-metric-icon { width: 15px; height: 15px; display: inline-flex; }
+.wx-metric-icon svg, .wx-metric-icon img { width: 15px; height: 15px; object-fit: contain; }
+
+/* 2-Column Bed Header */
+.bed-head-grid {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+}
+.bed-head-sprite {
+  width: 62px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bed-head-sprite svg, .bed-head-sprite img { width: 62px; height: 56px; object-fit: contain; display: block; }
+.bed-head-right { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.bed-head-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.bed-head-sub { margin: 0; font-size: 0.78rem; line-height: 1.25; }
+
+/* 5-Tile Visual Bed Action Grid */
+.bed-action-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+.bed-action-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 62px;
+  padding: 5px 2px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface, #fff);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+:root[data-theme="dark"] .bed-action-tile {
+  background: #2b241d;
+  border-color: #54493c;
+  color: #f4ece0;
+}
+body.large-text .bed-action-tile { min-height: 66px; }
+.bat-icon { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; }
+.bat-icon svg, .bat-icon img { width: 28px; height: 28px; object-fit: contain; display: block; }
+.bat-lbl { font-size: 0.66rem; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.bat-cost { font-size: 0.64rem; font-weight: 700; color: var(--muted); line-height: 1.1; }
+
+/* Out-of-stock muted red shortage state */
+.bed-action-btn--empty,
+.bed-action-tile.bed-action-btn--empty:disabled {
+  opacity: 0.72;
+  background: #f5eceb;
+  border-color: #c27c78;
+  color: #6f3b38;
+  cursor: not-allowed;
+}
+:root[data-theme="dark"] .bed-action-btn--empty,
+:root[data-theme="dark"] .bed-action-tile.bed-action-btn--empty:disabled {
+  background: #332423;
+  border-color: #9e5854;
+  color: #e6b8b5;
+}
+.bed-action-btn--soaked:disabled {
+  opacity: 0.68;
+  cursor: not-allowed;
+}
+
+/* What's New single-row pill bar */
+.wn-pill-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.wn-pill-bar .filter-pill { flex: 1; text-align: center; white-space: nowrap; }
+

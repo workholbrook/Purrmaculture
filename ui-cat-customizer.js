@@ -121,7 +121,7 @@
         <div class="cat-cust-hero">
           <div class="cat-cust-portrait">${renderPreviewSvg(d)}</div>
           <div class="cat-cust-fields">
-            <label class="cust-field-lbl" for="cat-cust-name-input">Name (max 12)</label>
+            <label class="cust-field-lbl" for="cat-cust-name-input">Name (max 12 chars)</label>
             <input id="cat-cust-name-input" class="cust-name-input" type="text" maxlength="12" value="${esc(d.name)}" placeholder="${esc(def.name)}" data-change-action="cat-custom-name" />
             <div class="cust-pill-row">${pronounPills}</div>
           </div>
