@@ -115,11 +115,12 @@ function bootHeadless() {
   return { sqlite, win, CFG, PLANT_PACK, SPRING, DB, SCHEMA, QUALITY, CREW, CORE, YARD, STORY, RHYTHM, SPR, shared };
 }
 
-check("?v=650 cache-buster sync & zero stale ?v=640f", () => {
+check("?v=650a cache-buster sync & zero stale ?v=650/?v=640f", () => {
   for (const f of ["index.html", "privacy.html", "changelog.html", "growing-guide.html", "app-boot.js"]) {
     const s = read(f);
-    assert.ok(s.includes("650"), `${f} missing 650`);
+    assert.ok(s.includes("650a"), `${f} missing 650a`);
     assert.ok(!/\?v=640[a-f]?\b/.test(s), `${f} has stale ?v=640*`);
+    assert.ok(!/\?v=650([^a-z0-9]|$)/.test(s), `${f} has stale ?v=650`);
   }
   return "all 5 files synced";
 });
@@ -141,7 +142,7 @@ check("Zero tracked raw PNGs and zero tracked _qa-*-contact.png files", () => {
   return "0 tracked raw/QA PNGs";
 });
 
-check("10 atlases & 3 scene .webp files (<= 110 KB each)", () => {
+check("11 atlases (incl. weather-ui) & 3 scene .webp files (<= 110 KB each)", () => {
   const atlases = [
     "assets/sprites/atlas.yard-critters.json",
     "assets/sprites/plants/atlas.day1-plants.json",
@@ -152,7 +153,8 @@ check("10 atlases & 3 scene .webp files (<= 110 KB each)", () => {
     "assets/sprites/spring/atlas.spring-crops-groups.json",
     "assets/sprites/spring-extra/atlas.spring-crops-extra.json",
     "assets/sprites/weeds-salvage/atlas.weeds-and-salvage.json",
-    "assets/sprites/stations/atlas.beds-and-stations.json"
+    "assets/sprites/stations/atlas.beds-and-stations.json",
+    "assets/sprites/weather-ui/atlas.weather-ui.json"
   ];
   for (const a of atlases) {
     assert.ok(fs.existsSync(path.join(ROOT, a)), `Missing atlas: ${a}`);
@@ -166,7 +168,7 @@ check("10 atlases & 3 scene .webp files (<= 110 KB each)", () => {
     const st = fs.statSync(path.join(ROOT, s));
     assert.ok(st.size <= 110 * 1024, `${s} exceeds 110 KB (${(st.size / 1024).toFixed(1)} KB)`);
   }
-  return `10 atlases, 3 scenes <= 110KB`;
+  return `11 atlases, 3 scenes <= 110KB`;
 });
 
 check("data-action & data-change-action parity across HTML/JS", () => {
@@ -277,6 +279,21 @@ check("CROP_POLE_BEAN data & Plant Library count (48)", () => {
   const totalSpecies = app.PLANT_PACK.crops.filter((c) => c.slot_type !== "SYSTEM").length;
   assert.equal(totalSpecies, 48, `Expected 48 species, got ${totalSpecies}`);
   return "48 species verified";
+});
+
+check("v6.5.0a UX polish: blue drop, WN 3-pill, bed grid, Stash stack, Crew badge, label", () => {
+  const app = bootHeadless();
+  const dropSvg = app.SPR.getMicroIconSvg("water_drop");
+  assert.ok(dropSvg.includes("#38bdf8") && dropSvg.includes("#0284c7"), "water_drop micro-icon must be vibrant blue");
+  assert.ok(read("ui-whats-new.js").includes("slice(-3).reverse()"), "What's New must cap pill bar to newest 3");
+  assert.ok(read("ui-whats-new.js").includes("aria-pressed="), "What's New pills need aria-pressed");
+  assert.ok(read("ui-cat-customizer.js").includes("Name (max 12 chars)"), "Customizer label updated");
+  const plotsSrc = read("ui-tabs-plots.js");
+  assert.ok(plotsSrc.includes('label: "Test"') && plotsSrc.includes("bed-action-grid"), "Test label & bed-action-grid present");
+  assert.ok(plotsSrc.includes("+2 Max ⚡"), "Crew +2 Max ⚡ badge present");
+  assert.ok(read("ui-tabs-yard.js").includes("groupByBase"), "Stacked graded Stash grouping present");
+  assert.ok(!read("ui-tabs-yard.js").includes("<strong>Weather:</strong>"), "Weather: prefix dropped");
+  return "all v6.5.0a UX assertions passed";
 });
 
 console.log(`\nv6.5.0 verify summary: ${passed} passed, ${failed} failed`);
